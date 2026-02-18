@@ -16,13 +16,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { INodeBase, nodeBaseReader } from "@lionweb/class-core"
-import { isReferenceToSet, isUnresolvedReference, LinkSettingCoordinates, Node, SingleRef } from "@lionweb/core"
+import {
+    isReferenceToSet,
+    isUnresolvedReference,
+    LinkSettingCoordinates,
+    Node,
+    Reference,
+    SingleRef
+} from "@lionweb/core"
 
 /**
  * @return a `resolveInfo` string for the given `ref` value of the given `reference`, or an attempt at that.
  * *Note*: for internal use only!
  */
-export const resolveInfoFrom = <RT extends Node>(target: SingleRef<RT>, coordinates: LinkSettingCoordinates<INodeBase>): (string | null) =>
+export const resolveInfoFrom = <RT extends Node>(target: SingleRef<RT>, coordinates: LinkSettingCoordinates<Reference, INodeBase>): (string | null) =>
     (() => {
         if (isReferenceToSet(target)) {
             return undefined

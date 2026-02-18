@@ -59,7 +59,7 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
  * @return the `resolveInfo` for the reference with the given {@link LinkSettingCoordinates coordinates},
  * or `undefined` if there’s no `resolveInfo` found at those coordinates.
  */
-export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinates<INodeBase>) => {
+export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinates<Reference, INodeBase>) => {
     const valueManager = container.getReferenceValueManager(link)
     if (valueManager instanceof SingleReferenceValueManager) {
         if (valueManager.getResolveInfo() !== undefined) {
