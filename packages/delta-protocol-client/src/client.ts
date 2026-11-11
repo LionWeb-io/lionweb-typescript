@@ -210,7 +210,7 @@ export class LionWebClient {
      * and that the `resolve` callback of the associated `Promise` is stored so the promise can be resolved,
      * so that query call can be `await`ed.
      */
-    private readonly makeQuery = (queryRequest: QueryMessage): Promise<QueryMessage> =>
+    private readonly makeQuery = <QMT extends QueryMessage>(queryRequest: QMT): Promise<QueryMessage> =>
         new Promise((resolveResponse: (value: QueryMessage) => void, rejectResponse) => {
             this.messageRelatedClientState.registerMessageReceivers(
                 queryRequest.queryId,
@@ -230,7 +230,7 @@ export class LionWebClient {
             queryId,
             ...parameters,
             additionalInfos: []
-        } as SubscribeToChangingPartitionsRequest)
+        } satisfies SubscribeToChangingPartitionsRequest)
     }
 
     /** § 5.5.2.2 */
@@ -241,7 +241,7 @@ export class LionWebClient {
             ...parameters,
             depthLimit,
             additionalInfos: []
-        } as InformAboutChangingPartitionsRequest)
+        } satisfies InformAboutChangingPartitionsRequest)
     }
 
     /** § 5.5.2.3 */
@@ -251,7 +251,7 @@ export class LionWebClient {
             queryId,
             partition,
             additionalInfos: []
-        } as SubscribeToPartitionContentsRequest) as SubscribeToPartitionContentsResponse
+        } satisfies SubscribeToPartitionContentsRequest) as SubscribeToPartitionContentsResponse
         return response.contents
     }
 
@@ -262,7 +262,7 @@ export class LionWebClient {
             queryId,
             partition,
             additionalInfos: []
-        } as UnsubscribeFromPartitionContentsRequest)
+        } satisfies UnsubscribeFromPartitionContentsRequest)
     }
 
     /** § 5.5.3.1 */
@@ -277,7 +277,7 @@ export class LionWebClient {
             deltaProtocolVersion: "2026.1",
             clientId: this.clientId,
             additionalInfos: []
-        } as SignOnRequest) as SignOnResponse
+        } satisfies SignOnRequest) as SignOnResponse
         this.messageRelatedClientState.signOnWith(response.participationId)
     }
 
@@ -287,23 +287,34 @@ export class LionWebClient {
             messageKind: "SignOffRequest",
             queryId,
             additionalInfos: []
-        } as SignOffRequest)
+        } satisfies SignOffRequest)
         this.messageRelatedClientState.signOff()
     }
 
     /** § 5.5.3.3 */
     async reconnect(queryId: LionWebId): Promise<void> {
-        const response = await this.makeQuery({
+        if (this.messageRelatedClientState.participationId === undefined) {
+            throw new Error(`can’t reconnect without a participation`)
+        }
+        if (this.messageRelatedClientState.lastProcessedSequenceNumber === undefined) {
+            throw new Error(`reconnection doesn’t make sense before any events have been received`)
+        }
+        const _response = await this.makeQuery({
             messageKind: "ReconnectRequest",
             queryId,
             deltaProtocolVersion: "2026.1",
             clientId: this.clientId,
             repositoryId: this.repositoryId,
             participationId: this.messageRelatedClientState.participationId,
-            lastReceivedSequenceNumber: this.messageRelatedClientState.lastReceivedSequenceNumber,
+            lastReceivedSequenceNumber: this.messageRelatedClientState.lastProcessedSequenceNumber,
             additionalInfos: []
-        } as ReconnectRequest) as ReconnectResponse
-        this.messageRelatedClientState.lastReceivedSequenceNumber = response.lastSentSequenceNumber
+        } satisfies ReconnectRequest) as ReconnectResponse
+        /*
+         * The value of lastSentSequenceNumber in the response is ignored,
+         * as the client can’t do anything meaningful with that
+         * without also receiving the missing events —
+         *  for which currently no API is defined.
+         */
     }
 
     /** § 5.5.4.1 */
@@ -313,7 +324,7 @@ export class LionWebClient {
             queryId,
             count,
             additionalInfos: []
-        } as GetAvailableIdsRequest) as GetAvailableIdsResponse
+        } satisfies GetAvailableIdsRequest) as GetAvailableIdsResponse
         return response.ids
     }
 
@@ -324,7 +335,7 @@ export class LionWebClient {
             depthLimit,
             queryId,
             additionalInfos: []
-        } as ListPartitionsRequest) as ListPartitionsResponse
+        } satisfies ListPartitionsRequest) as ListPartitionsResponse
         return response.partitions
     }
 
@@ -334,7 +345,7 @@ export class LionWebClient {
             messageKind: "ListAndSubscribePartitionsRequest",
             queryId,
             additionalInfos: []
-        } as ListAndSubscribePartitionsRequest) as ListAndSubscribePartitionsResponse
+        } satisfies ListAndSubscribePartitionsRequest) as ListAndSubscribePartitionsResponse
         return response.partitions
     }
 

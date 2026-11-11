@@ -48,12 +48,6 @@ export type MessageReceivers = {
 
 
 /**
- * Internal constant to indicate no message have been received yet.
- */
-const NO_MESSAGE_RECEIVED = -1
-
-
-/**
  * Class to encapsulate a client’s state w.r.t. handling of messages.
  * (It does *not* hold any model state.)
  */
@@ -85,11 +79,11 @@ export class MessageRelatedClientState {
     }
 
 
-    /**
-     * *Note*: only modify from the outside if you know what you’re doing.
-     * (Newsflash: you probably don’t...)
-     */
-    public lastReceivedSequenceNumber = NO_MESSAGE_RECEIVED
+    private _lastProcessedSequenceNumber: number | undefined = undefined
+
+    get lastProcessedSequenceNumber() {
+        return this._lastProcessedSequenceNumber
+    }
 
     private readonly issuedCommandIds: string[] = []
 
@@ -119,10 +113,11 @@ export class MessageRelatedClientState {
             if (event.messageKind === "CompositeEvent") {
                 // A CompositeEvent’s parts count as actual events, so have to update sequenceNumber accordingly.
                 const { parts } = event as CompositeEvent
-                this.lastReceivedSequenceNumber = parts[parts.length - 1].sequenceNumber    // (parts appear in order of sequence number)
-                priorityQueue.nextExpectedPriority = this.lastReceivedSequenceNumber + 1
+                const lastSequenceNumber = parts[parts.length - 1].sequenceNumber    // (parts appear in order of sequence number)
+                priorityQueue.nextExpectedPriority = lastSequenceNumber + 1
+                this._lastProcessedSequenceNumber = lastSequenceNumber
             } else {
-                this.lastReceivedSequenceNumber = event.sequenceNumber
+                this._lastProcessedSequenceNumber = event.sequenceNumber
             }
 
             const selfOriginatedCommands = event.originCommands.filter(
