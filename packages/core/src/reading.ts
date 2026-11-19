@@ -1,4 +1,12 @@
-import { Classifier, Enumeration, EnumerationLiteral, Feature, Reference } from "./m3/index.js"
+import {
+    Classifier,
+    Enumeration,
+    EnumerationLiteral,
+    Feature,
+    Link,
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+    Reference
+} from "./m3/index.js"
 import { Node } from "./types.js"
 
 
@@ -8,12 +16,21 @@ import { Node } from "./types.js"
 export type ClassifierDeducer<NT extends Node> = (node: NT) => Classifier
 
 /**
+ * Type def. for objects that serve as “coordinates” for setting a link on a node, at a given index.
+ */
+export type LinkSettingCoordinates<NT extends Node> = {
+    container: NT
+    link: Link
+    index: number
+}
+
+/**
  * Type def. for functions that deduce the string value of the `resolveInfo` field of a
  * {@link LionWebJsonReferenceTarget serialized reference target},
  * or `undefined` to indicate that no `resolveInfo` could be derived.
  * The function’s arguments are the target {@link Node} and its containing {@link Reference}.
  */
-export type ResolveInfoDeducer<NT extends Node> = (node: NT, reference: Reference) => string | undefined
+export type ResolveInfoDeducer<NT extends Node, RT extends Node = NT> = (target: RT, coordinates: LinkSettingCoordinates<NT>) => string | undefined
 
 /**
  * Type def. for functions that, given a runtime encoding of a {@link EnumerationLiteral} of the given {@link Enumeration},
@@ -53,8 +70,9 @@ export interface Reader<NT extends Node, RT extends Node = NT> {
     /**
      * @return The string value of the `resolveInfo` field of a {@link LionWebJsonReferenceTarget serialized reference target},
      * or `undefined` to indicate that no `resolveInfo` could be derived.
+     * Default: return the value of a string-typed `name` property of the target node.
      */
-    resolveInfoFor?: ResolveInfoDeducer<RT>
+    resolveInfoFor?: ResolveInfoDeducer<NT, RT>
 
 }
 

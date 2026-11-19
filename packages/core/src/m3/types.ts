@@ -4,7 +4,6 @@
  */
 
 import { LionWebId, LionWebJsonMetaPointer, LionWebKey } from "@lionweb/json"
-import { ResolveInfoDeducer } from "../reading.js"
 import { MultiRef, referenceToSet, SingleRef } from "../references.js"
 import { Node } from "../types.js"
 
@@ -19,9 +18,6 @@ interface INamed {
 
 const isINamed = (node: object): node is INamed =>
     "name" in node && typeof node.name === "string"
-
-const simpleNameDeducer: ResolveInfoDeducer<Node> =
-    (node: Node) => isINamed(node) ? node.name : undefined
 
 
 interface IKeyed extends INamed {
@@ -339,8 +335,7 @@ export {
     Property,
     Reference,
     StructuredDataType,
-    isINamed,
-    simpleNameDeducer
+    isINamed
 }
 
 export type {

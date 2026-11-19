@@ -52,7 +52,7 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
  * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
  * *Note*: the {@link Reference} passed is not taken into account (yet).
  */
-const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<Node> = (node, _reference) => {
+const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<Node> = (node, _coordinates) => {
     // TODO  put innards in separate function
     if ("name" in node) {
         // evaluating `node.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:

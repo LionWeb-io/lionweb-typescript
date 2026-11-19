@@ -99,6 +99,12 @@
 
 * An `UnresolvedReference` can only be instantiated with at least one of `targetId` or `resolveInfo` given.
 
+* **Breaking changes!** Rework the `ResolveInfoDeducer` type – which is effectively part of the internal-only API – to also take the referenc**ing** node.
+  For that:
+  * Add a `LinkSettingCoordinates` type, consisting of: node on which to set a `Link` feature (which would typically be a referenc**ing** node), link to set on that node, index of the link to set (which is 0 for a single-valued reference).
+  The parameters’ order is now: referenc**ed** target node, instance of `LinkSettingCoordinates`.
+  * Remove the `simpleNameDeducer` function, as it was only used once, and it didn’t deserve the type `ResolveInfoDeducer`.
+
 
 ## Restructure how property values get (de-)serialized
 
