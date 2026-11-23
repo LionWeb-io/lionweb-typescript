@@ -22,7 +22,7 @@ import { nodeBaseReader } from "@lionweb/class-core"
  * @return a `resolveInfo` string for the given `ref` value of the given `reference`, or an attempt at that.
  * *Note*: for internal use only!
  */
-export const resolveInfoFrom = <T extends Node>(ref: SingleRef<T>, reference: Reference): (string | null) =>
+export const resolveInfoFrom = <RT extends Node>(ref: SingleRef<RT>, reference: Reference): (string | null) =>
     (() => {
         if (isReferenceToSet(ref)) {
             return undefined

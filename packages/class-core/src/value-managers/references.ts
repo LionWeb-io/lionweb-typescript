@@ -26,34 +26,34 @@ import { checkIndex, FeatureValueManager } from "./base.js"
 /**
  * An instance manages the value of a particular reference feature on a particular instance of a classifier.
  */
-export abstract class ReferenceValueManager<T extends Node> extends FeatureValueManager<Reference> {
+export abstract class ReferenceValueManager<RT extends Node> extends FeatureValueManager<Reference> {
 
     get reference(): Reference {
         return this.feature
     }
 
-    abstract getDirectly(): (SingleRef<T> | undefined) | (MultiRef<T> | undefined)
+    abstract getDirectly(): (SingleRef<RT> | undefined) | (MultiRef<RT> | undefined)
 
     /**
      * Adds the given target to the reference.
      * For a single-valued reference, this replaces an already-present target.
      * **Note**: this method predominantly exists for the benefit of the deserializer and duplicator!
      */
-    abstract addDirectly(newTarget: SingleRef<T> | undefined): void
+    abstract addDirectly(newTarget: SingleRef<RT> | undefined): void
 
 }
 
 
-export abstract class SingleReferenceValueManager<T extends Node> extends ReferenceValueManager<T> {
+export abstract class SingleReferenceValueManager<RT extends Node> extends ReferenceValueManager<RT> {
 
     protected constructor(reference: Reference, container: INodeBase) {
         super(reference, container)
         this.checkMultiple(false)
     }
 
-    private readonly target = observable.box<SingleRef<T> | undefined>(undefined, {deep: false})
+    private readonly target = observable.box<SingleRef<RT> | undefined>(undefined, {deep: false})
 
-    getDirectly(): SingleRef<T> | undefined {
+    getDirectly(): SingleRef<RT> | undefined {
         return this.target.get()
     }
 
@@ -61,29 +61,29 @@ export abstract class SingleReferenceValueManager<T extends Node> extends Refere
         return this.target.get() !== undefined
     }
 
-    @action setDirectly(newTarget: SingleRef<T> | undefined) {
+    @action setDirectly(newTarget: SingleRef<RT> | undefined) {
         this.target.set(newTarget) // (this _replaces_ an already-set target value)
     }
 
-    @action addDirectly(newTarget: SingleRef<T> | undefined) {
+    @action addDirectly(newTarget: SingleRef<RT> | undefined) {
         this.setDirectly(newTarget)
     }
 
 }
 
 
-export class OptionalSingleReferenceValueManager<T extends Node> extends SingleReferenceValueManager<T> {
+export class OptionalSingleReferenceValueManager<RT extends Node> extends SingleReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
         super(reference, container)
         this.checkRequired(false)
     }
 
-    get(): SingleRef<T> | undefined {
+    get(): SingleRef<RT> | undefined {
         return this.getDirectly()
     }
 
-    @action set(newTarget: SingleRef<T> | undefined) {
+    @action set(newTarget: SingleRef<RT> | undefined) {
         const oldTarget = this.getDirectly()
         if (oldTarget === newTarget) {
             // do nothing as nothing changes
@@ -109,14 +109,14 @@ export class OptionalSingleReferenceValueManager<T extends Node> extends SingleR
 }
 
 
-export class RequiredSingleReferenceValueManager<T extends Node> extends SingleReferenceValueManager<T> {
+export class RequiredSingleReferenceValueManager<RT extends Node> extends SingleReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
         super(reference, container)
         this.checkRequired(true)
     }
 
-    get(): SingleRef<T> {
+    get(): SingleRef<RT> {
         const target = this.getDirectly()
         if (target === undefined) {
             this.throwOnReadOfUnset()
@@ -124,7 +124,7 @@ export class RequiredSingleReferenceValueManager<T extends Node> extends SingleR
         return target
     }
 
-    @action set(newTarget: SingleRef<T> | undefined) {
+    @action set(newTarget: SingleRef<RT> | undefined) {
         const oldTarget = this.getDirectly()
         if (oldTarget === newTarget) {
             // do nothing as nothing changes
@@ -145,20 +145,20 @@ export class RequiredSingleReferenceValueManager<T extends Node> extends SingleR
 }
 
 
-export abstract class MultiReferenceValueManager<T extends Node> extends ReferenceValueManager<T> {
+export abstract class MultiReferenceValueManager<RT extends Node> extends ReferenceValueManager<RT> {
 
     protected constructor(reference: Reference, container: INodeBase) {
         super(reference, container)
         this.checkMultiple(true)
     }
 
-    private readonly targets = observable.array<SingleRef<T>>([], {deep: false})
+    private readonly targets = observable.array<SingleRef<RT>>([], {deep: false})
 
-    getDirectly(): MultiRef<T> {
+    getDirectly(): MultiRef<RT> {
         return this.targets
     }
 
-    get(): MultiRef<T> {
+    get(): MultiRef<RT> {
         return this.getDirectly().slice()  // make defensive copy
     }
 
@@ -166,25 +166,25 @@ export abstract class MultiReferenceValueManager<T extends Node> extends Referen
         return this.targets.length > 0
     }
 
-    @action addDirectly(newTarget: SingleRef<T>) {
+    @action addDirectly(newTarget: SingleRef<RT>) {
         this.targets.push(newTarget)
     }
 
-    @action add(newTarget: SingleRef<T>) {
+    @action add(newTarget: SingleRef<RT>) {
         this.insertAtIndex(newTarget, this.getDirectly().length)
     }
 
-    @action insertAtIndexDirectly(newTarget: SingleRef<T>, index: number) {
+    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number) {
         checkIndex(index, this.targets.length, true)
         this.targets.splice(index, 0, newTarget)
     }
 
-    @action insertAtIndex(newTarget: SingleRef<T>, index: number) {
+    @action insertAtIndex(newTarget: SingleRef<RT>, index: number) {
         this.insertAtIndexDirectly(newTarget, index)
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
     }
 
-    @action removeDirectly(targetToRemove: SingleRef<T>): number {
+    @action removeDirectly(targetToRemove: SingleRef<RT>): number {
         const targets = this.getDirectly()
         const index = targets.findIndex((target) => target === targetToRemove)
         if (index > -1) {
@@ -193,14 +193,14 @@ export abstract class MultiReferenceValueManager<T extends Node> extends Referen
         return index
     }
 
-    abstract remove(targetToRemove: SingleRef<T>): void
+    abstract remove(targetToRemove: SingleRef<RT>): void
 
-    @action removeAtIndexDirectly(index: number): SingleRef<T> {
+    @action removeAtIndexDirectly(index: number): SingleRef<RT> {
         checkIndex(index, this.targets.length, false)
         return this.targets.splice(index, 1)[0]
     }
 
-    @action moveDirectly(oldIndex: number, newIndex: number): SingleRef<T> | undefined {
+    @action moveDirectly(oldIndex: number, newIndex: number): SingleRef<RT> | undefined {
         checkIndex(oldIndex, this.targets.length, false)
         checkIndex(newIndex, this.targets.length, false)
         if (oldIndex !== newIndex) {
@@ -233,14 +233,14 @@ export abstract class MultiReferenceValueManager<T extends Node> extends Referen
 }
 
 
-export class OptionalMultiReferenceValueManager<T extends Node> extends MultiReferenceValueManager<T> {
+export class OptionalMultiReferenceValueManager<RT extends Node> extends MultiReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
         super(reference, container)
         this.checkRequired(false)
     }
 
-    @action remove(targetToRemove: SingleRef<T>) {
+    @action remove(targetToRemove: SingleRef<RT>) {
         const index = this.removeDirectly(targetToRemove)
         if (index > -1) {
             this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
@@ -250,14 +250,14 @@ export class OptionalMultiReferenceValueManager<T extends Node> extends MultiRef
 }
 
 
-export class RequiredMultiReferenceValueManager<T extends Node> extends MultiReferenceValueManager<T> {
+export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
         super(reference, container)
         this.checkRequired(true)
     }
 
-    get(): MultiRef<T> {
+    get(): MultiRef<RT> {
         const targets = this.getDirectly()
         if (targets.length === 0) {
             this.throwOnReadOfUnset()
@@ -265,7 +265,7 @@ export class RequiredMultiReferenceValueManager<T extends Node> extends MultiRef
         return targets
     }
 
-    @action remove(targetToRemove: SingleRef<T>) {
+    @action remove(targetToRemove: SingleRef<RT>) {
         const targets = this.getDirectly()
         const index = targets.findIndex((target) => target === targetToRemove)
         if (index > -1) {
