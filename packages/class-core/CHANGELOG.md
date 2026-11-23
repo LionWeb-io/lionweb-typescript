@@ -50,6 +50,16 @@
 
 * The `nodeBaseResolveInfoDeducer` function – which is part of the *internal API* – now falls through to reflectively trying to access a `name` property from a built-in `INamed` interface, with the `LionCore_builtinsBase` tried first.
 
+* The `resolveInfo` data is now stored by the reference value managers, and the APIs of these (classes) have changed accordingly:
+  * For the `ReferenceValueManager` class:
+    * Add second, optional `resolveInfo` argument to the `addDirectly` method.
+  * For the `SingleReferenceValueManager` class:
+    * Add a `getResolveInfo` method.
+    * Add second, optional `resolveInfo` argument to the `addDirectly` method, and “unwiden” its first argument to `SingleRef<RT>`.
+  * Add second, optional `resolveInfo` argument to the `setDirectly` method.
+  * For the `OptionalSingleReferenceValueManager` class:
+    * Add second, optional `resolveInfo` argument to the `addDirectly` method.
+
 
 ## 0.10.0
 

@@ -191,11 +191,11 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                             `couldn't resolve the target with id="${refId}" (and resolveInfo="${resolveInfo}") of a "${feature.name}" reference on the node with id=${node.id}${metaTypeMessage}`
                         )
                     }
-                    valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined))
+                    valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined), resolveInfo ?? undefined)
                 })
                 return
             }
-            if (feature === null) {
+            if (feature === null) { // ==> annotation
                 const valueManager = node.annotationsValueManager
                 ;(targets as LionWebId[]).forEach((annoId) => {
                     const nodeToInstall = lookupNodeById(annoId)

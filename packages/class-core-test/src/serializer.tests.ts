@@ -21,7 +21,8 @@ import {
     LionCore_builtinsBase,
     NodeBase,
     PropertyValueManager,
-    RequiredPropertyValueManager
+    RequiredPropertyValueManager,
+    SingleReferenceValueManager
 } from "@lionweb/class-core"
 import { LinkTestConcept, TestLanguageBase } from "@lionweb/class-core-test-language"
 import { Property } from "@lionweb/core"
@@ -31,6 +32,26 @@ import { expect } from "chai"
 const testLanguageBase = TestLanguageBase.INSTANCE
 
 describe("nodeBaseResolveInfoDeducer", () => {
+
+    it("works for a 0..1 reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        node2.name = "foo"
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
+        expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
+        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
+        expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 })).to.equal("bar")
+    })
+
+    it("works for a 1 reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        node2.name = "foo"
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
+        expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
+        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
+        expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_1, index: 0 })).to.equal("bar")
+    })
 
     const fakeCoordinates = { container: LinkTestConcept.create("fakeContainer"), link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 }
     it("works for a target with a string name", () => {

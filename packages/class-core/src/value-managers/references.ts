@@ -15,12 +15,33 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { MultiRef, Node, Reference, SingleRef } from "@lionweb/core"
+import { isUnresolvedReference, MultiRef, Node, Reference, SingleRef } from "@lionweb/core"
 import { action, observable } from "mobx"
 
 import { INodeBase } from "../base-types.js"
 import { CompositeDelta, ReferenceAddedDelta, ReferenceChangedDelta, ReferenceDeletedDelta } from "../deltas/index.js"
 import { checkIndex, FeatureValueManager } from "./base.js"
+
+
+/**
+ * *Internal* representation of a reference.
+ */
+type WrappedReference<RT extends Node> = {
+    target: SingleRef<RT>
+    /**
+     * The `resolveInfo` value in case `ref` is either a proper reference or a {@link referenceToSet}.
+     */
+    resolveInfo?: string
+}
+
+const resolveInfoFrom = <RT extends Node>(wrappedRef?: WrappedReference<RT>): string | undefined =>
+    wrappedRef === undefined
+        ? undefined
+        : (
+            isUnresolvedReference(wrappedRef.target)
+                ? wrappedRef.target.resolveInfo
+                : wrappedRef.resolveInfo
+        )
 
 
 /**
@@ -35,11 +56,11 @@ export abstract class ReferenceValueManager<RT extends Node> extends FeatureValu
     abstract getDirectly(): (SingleRef<RT> | undefined) | (MultiRef<RT> | undefined)
 
     /**
-     * Adds the given target to the reference.
+     * Adds the given target to the reference, optionally setting the associated `resolveInfo` value.
      * For a single-valued reference, this replaces an already-present target.
      * **Note**: this method predominantly exists for the benefit of the deserializer and duplicator!
      */
-    abstract addDirectly(newTarget: SingleRef<RT> | undefined): void
+    abstract addDirectly(newTarget: SingleRef<RT> | undefined, resolveInfo?: string): void
 
 }
 
@@ -51,22 +72,26 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         this.checkMultiple(false)
     }
 
-    private readonly target = observable.box<SingleRef<RT> | undefined>(undefined, {deep: false})
+    private readonly wrappedReference = observable.box<WrappedReference<RT>>(undefined, {deep: false})
 
     getDirectly(): SingleRef<RT> | undefined {
-        return this.target.get()
+        return this.wrappedReference.get()?.target
+    }
+
+    getResolveInfo(): string | undefined {
+        return resolveInfoFrom(this.wrappedReference.get())
     }
 
     isSet(): boolean {
-        return this.target.get() !== undefined
+        return this.wrappedReference.get() !== undefined
     }
 
-    @action setDirectly(newTarget: SingleRef<RT> | undefined) {
-        this.target.set(newTarget) // (this _replaces_ an already-set target value)
+    @action setDirectly(newTarget: undefined | SingleRef<RT>, resolveInfo?: string) {
+        this.wrappedReference.set(newTarget === undefined ? undefined : { target: newTarget, resolveInfo })
     }
 
-    @action addDirectly(newTarget: SingleRef<RT> | undefined) {
-        this.setDirectly(newTarget)
+    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
+        this.setDirectly(newTarget, resolveInfo)
     }
 
 }
@@ -83,21 +108,21 @@ export class OptionalSingleReferenceValueManager<RT extends Node> extends Single
         return this.getDirectly()
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined) {
+    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: string) {
         const oldTarget = this.getDirectly()
         if (oldTarget === newTarget) {
             // do nothing as nothing changes
             return
         }
         if (newTarget === undefined) {
-            this.setDirectly(undefined)
+            this.setDirectly(undefined, resolveInfo)
             if (oldTarget === undefined) {
                 // (nothing)
             } else {
                 this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, oldTarget))
             }
         } else {
-            this.setDirectly(newTarget)
+            this.setDirectly(newTarget, resolveInfo)
             if (oldTarget === undefined) {
                 this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget))
             } else {

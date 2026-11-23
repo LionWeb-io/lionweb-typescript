@@ -28,7 +28,7 @@ import {
     serializerWith
 } from "@lionweb/core"
 
-import { INodeBase, LionCore_builtinsBase, NodeBase } from "./index.js"
+import { INodeBase, LionCore_builtinsBase, NodeBase, SingleReferenceValueManager } from "./index.js"
 
 
 /**
@@ -54,8 +54,14 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
  * This function is **export**ed for testing purposes *only*,
  * so don’t export from `index.ts`.
  */
-export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<Node> = (target, _coordinates) => {
-    // TODO  put innards in separate function
+export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (target, coordinates) => {
+    const valueManager = coordinates.container.getReferenceValueManager(coordinates.link)
+    if (valueManager instanceof SingleReferenceValueManager) {
+        if (valueManager.getResolveInfo() !== undefined) {
+            return valueManager.getResolveInfo()
+        }
+    }
+    // TODO  MultiReferenceValueManager
     if ("name" in target) {
         // evaluating `target.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
         try {
