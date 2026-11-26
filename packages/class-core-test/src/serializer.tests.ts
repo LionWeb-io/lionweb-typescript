@@ -19,6 +19,7 @@ import { nodeBaseResolveInfoDeducer } from "@lionweb/class-core/dist/serializer.
 
 import {
     LionCore_builtinsBase,
+    MultiReferenceValueManager,
     NodeBase,
     PropertyValueManager,
     RequiredPropertyValueManager,
@@ -51,6 +52,26 @@ describe("nodeBaseResolveInfoDeducer", () => {
         expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
         ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
         expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_1, index: 0 })).to.equal("bar")
+    })
+
+    it("works for a 0..n reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        node2.name = "foo"
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
+        expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
+        ;(valueManager as MultiReferenceValueManager<LinkTestConcept>).addDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
+        expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
+    })
+
+    it("works for a 1..n reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        node2.name = "foo"
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
+        expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
+        ;(valueManager as MultiReferenceValueManager<LinkTestConcept>).addDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
+        expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
     })
 
     const fakeCoordinates = { container: LinkTestConcept.create("fakeContainer"), link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 }

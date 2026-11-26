@@ -59,6 +59,10 @@
   * Add second, optional `resolveInfo` argument to the `setDirectly` method.
   * For the `OptionalSingleReferenceValueManager` class:
     * Add second, optional `resolveInfo` argument to the `addDirectly` method.
+  * For the `MultiReferenceValueManager` class:
+    * Add a `getResolveInfos` method.
+    * Add second, optional `resolveInfo` argument to the`add`, and `addDirectly` methods.
+    * Add third, optional `resolveInfo` argument to the `insertAtIndex`, and `insertAtIndexDirectly` methods.
 
 
 ## 0.10.0

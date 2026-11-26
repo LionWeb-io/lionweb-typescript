@@ -28,7 +28,13 @@ import {
     serializerWith
 } from "@lionweb/core"
 
-import { INodeBase, LionCore_builtinsBase, NodeBase, SingleReferenceValueManager } from "./index.js"
+import {
+    INodeBase,
+    LionCore_builtinsBase,
+    MultiReferenceValueManager,
+    NodeBase,
+    SingleReferenceValueManager
+} from "./index.js"
 
 
 /**
@@ -60,8 +66,12 @@ export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (
         if (valueManager.getResolveInfo() !== undefined) {
             return valueManager.getResolveInfo()
         }
+    } else if (valueManager instanceof MultiReferenceValueManager) {
+        const retrievedResolveInfo = valueManager.getResolveInfos()[coordinates.index]
+        if (retrievedResolveInfo !== undefined) {
+            return retrievedResolveInfo
+        }
     }
-    // TODO  MultiReferenceValueManager
     if ("name" in target) {
         // evaluating `target.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
         try {

@@ -177,43 +177,48 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.checkMultiple(true)
     }
 
-    private readonly targets = observable.array<SingleRef<RT>>([], {deep: false})
+    protected readonly wrappedReferences = observable.array<WrappedReference<RT>>([], { deep: false })
 
     getDirectly(): MultiRef<RT> {
-        return this.targets
+        return this.wrappedReferences
+            .map((wrappedRef) => wrappedRef.target) as MultiRef<RT>
     }
 
     get(): MultiRef<RT> {
         return this.getDirectly().slice()  // make defensive copy
     }
 
+    getResolveInfos(): (string | undefined)[] {
+        return this.wrappedReferences
+            .map((wrappedReference) => resolveInfoFrom(wrappedReference))
+    }
+
     isSet(): boolean {
-        return this.targets.length > 0
+        return this.wrappedReferences.length > 0
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>) {
-        this.targets.push(newTarget)
+    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
+        this.wrappedReferences.push({ target: newTarget, resolveInfo })
     }
 
-    @action add(newTarget: SingleRef<RT>) {
-        this.insertAtIndex(newTarget, this.getDirectly().length)
+    @action add(newTarget: SingleRef<RT>, resolveInfo?: string) {
+        this.insertAtIndex(newTarget, this.getDirectly().length, resolveInfo)
     }
 
-    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number) {
-        checkIndex(index, this.targets.length, true)
-        this.targets.splice(index, 0, newTarget)
+    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+        checkIndex(index, this.wrappedReferences.length, true)
+        this.wrappedReferences.splice(index, 0, { target: newTarget, resolveInfo })
     }
 
-    @action insertAtIndex(newTarget: SingleRef<RT>, index: number) {
-        this.insertAtIndexDirectly(newTarget, index)
+    @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+        this.insertAtIndexDirectly(newTarget, index, resolveInfo)
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
     }
 
     @action removeDirectly(targetToRemove: SingleRef<RT>): number {
-        const targets = this.getDirectly()
-        const index = targets.findIndex((target) => target === targetToRemove)
+        const index = this.wrappedReferences.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
-            targets.splice(index, 1)
+            this.wrappedReferences.splice(index, 1)
         }
         return index
     }
@@ -221,37 +226,38 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     abstract remove(targetToRemove: SingleRef<RT>): void
 
     @action removeAtIndexDirectly(index: number): SingleRef<RT> {
-        checkIndex(index, this.targets.length, false)
-        return this.targets.splice(index, 1)[0]
+        checkIndex(index, this.wrappedReferences.length, false)
+        const [removed] = this.wrappedReferences.splice(index, 1)
+        return removed.target
     }
 
     @action moveDirectly(oldIndex: number, newIndex: number): SingleRef<RT> | undefined {
-        checkIndex(oldIndex, this.targets.length, false)
-        checkIndex(newIndex, this.targets.length, false)
+        checkIndex(oldIndex, this.wrappedReferences.length, false)
+        checkIndex(newIndex, this.wrappedReferences.length, false)
         if (oldIndex !== newIndex) {
-            const [target] = this.targets.splice(oldIndex, 1)
-            this.targets.splice(newIndex, 0, target)
-            return target
+            const [moved] = this.wrappedReferences.splice(oldIndex, 1)
+            this.wrappedReferences.splice(newIndex, 0, moved)
+            return moved.target
         }
         return undefined
     }
 
     @action move(oldIndex: number, newIndex: number) {
-        const target = this.moveDirectly(oldIndex, newIndex)
-        if (target !== undefined) {
+        const moved = this.moveDirectly(oldIndex, newIndex)
+        if (moved !== undefined) {
             this.emitDelta(() => new CompositeDelta([
-                new ReferenceDeletedDelta(this.container, this.reference, oldIndex, target),
-                new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, target)
+                new ReferenceDeletedDelta(this.container, this.reference, oldIndex, moved),
+                new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, moved)
             ]))
         }
     }
 
     @action moveAndReplaceDirectly(oldIndex: number, newIndex: number) {
-        checkIndex(oldIndex, this.targets.length, false)
-        checkIndex(newIndex, this.targets.length, false)
+        checkIndex(oldIndex, this.wrappedReferences.length, false)
+        checkIndex(newIndex, this.wrappedReferences.length, false)
         if (oldIndex !== newIndex) {
-            this.targets.splice(newIndex, 1, this.targets[oldIndex])
-            this.targets.splice(oldIndex, 1)
+            this.wrappedReferences.splice(newIndex, 1, this.wrappedReferences[oldIndex])
+            this.wrappedReferences.splice(oldIndex, 1)
         }
     }
 
@@ -291,13 +297,12 @@ export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiRe
     }
 
     @action remove(targetToRemove: SingleRef<RT>) {
-        const targets = this.getDirectly()
-        const index = targets.findIndex((target) => target === targetToRemove)
+        const index = this.wrappedReferences.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
-            if (targets.length === 1) {
+            if (this.wrappedReferences.length === 1) {
                 this.throwOnUnset()
             }
-            targets.splice(index, 1)
+            this.wrappedReferences.splice(index, 1)
             this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
         }
     }
