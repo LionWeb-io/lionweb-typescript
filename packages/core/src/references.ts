@@ -13,7 +13,11 @@ import { INamed } from "./m3/index.js"
  * i.e.: the resolved target of an unresolved reference will be a different object!
  */
 export class UnresolvedReference {
-    constructor(public readonly targetId?: LionWebId, public resolveInfo?: string) {}
+    constructor(public readonly targetId?: LionWebId, public resolveInfo?: string) {
+        if (targetId === undefined && resolveInfo === undefined) {
+            throw new Error(`either targetId or resolveInfo have to be given for an unresolved reference`)
+        }
+    }
     toString = () =>
         `unresolved reference to target: ` + stringifyPropertiesOf(this, "targetId", "resolveInfo")
 }

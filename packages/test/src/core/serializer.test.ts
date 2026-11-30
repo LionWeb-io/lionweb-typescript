@@ -14,8 +14,7 @@ import {
     Reference,
     referenceToSet,
     serializeLanguagesFor,
-    serializerWith,
-    UnresolvedReference
+    serializerWith
 } from "@lionweb/core"
 import { LionWebJsonChunk } from "@lionweb/json"
 import { concatenator, lastOf } from "@lionweb/ts-utils"
@@ -393,10 +392,9 @@ describe("serialization of empty (unset) values", () => {
         expect(actualSerializationChunk).to.eql(expectedSerializationChunk)
     })
 
-    it("unresolved references for which no resolveInfo can be derived are skipped", () => {
+    it("references to set are skipped", () => {
         const node = emptyNode()
         node.settings["reference"] = referenceToSet
-        node.settings["references"] = [new UnresolvedReference(undefined, undefined)]
 
         const expectedSerializationChunk: LionWebJsonChunk = {
             serializationFormatVersion: "2023.1",

@@ -97,6 +97,8 @@
   * The `dependingOn` method of the `Language` class now filters out duplicates.
     This method now also allows adding a LionCore built-in language — previously, it filtered these languages out.
 
+* An `UnresolvedReference` can only be instantiated with at least one of `targetId` or `resolveInfo` given.
+
 
 ## Restructure how property values get (de-)serialized
 
