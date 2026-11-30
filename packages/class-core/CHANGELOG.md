@@ -46,6 +46,8 @@
   * Remove the non-offset-based `move[Directly]` methods from the `MultiContainmentValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
   * Remove the non-offset-based `move[AndReplaceAt][Directly]` methods from the `AnnotationsValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
 
+* The `fromRefId` method of the `IdMapping` class now returns an appropriate `UnresolvedReference` instance when invoked with a non-`null`, but unmapped ID (instead of a `referenceToSet`).
+
 
 ## 0.10.0
 

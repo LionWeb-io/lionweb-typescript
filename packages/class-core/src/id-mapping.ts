@@ -15,7 +15,7 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { Node, referenceToSet, SingleRef } from "@lionweb/core"
+import { Node, referenceToSet, SingleRef, UnresolvedReference } from "@lionweb/core"
 import { LionWebId } from "@lionweb/json"
 
 import { INodeBase, NodeBase } from "./base-types.js"
@@ -79,7 +79,7 @@ export class IdMapping {
     fromRefId = (idOrNull: IdOrNull): SingleRef<Node> =>
         idOrNull === null
             ? referenceToSet
-            : (this.nodesById[idOrNull] ?? referenceToSet)
+            : (this.nodesById[idOrNull] ?? new UnresolvedReference(idOrNull, undefined))
 
     /**
      * Updates this {@link IdMapping} with the given `node` *and all its descendants* (recursively).
