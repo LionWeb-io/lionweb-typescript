@@ -51,27 +51,35 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
 /**
  * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
  * *Note*: the {@link Reference} passed is not taken into account (yet).
+ * This function is **export**ed for testing purposes *only*,
+ * so don’t export from `index.ts`.
  */
-const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<Node> = (node, _coordinates) => {
+export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<Node> = (target, _coordinates) => {
     // TODO  put innards in separate function
-    if ("name" in node) {
-        // evaluating `node.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
+    if ("name" in target) {
+        // evaluating `target.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
         try {
-            const value = node.name
-            return typeof value === "string" ? value : undefined
+            const name = target.name
+            if (typeof name === "string") {
+                return name
+            }
+            // (fall through to next if-statement)
         } catch (_) {
-            return undefined
+            // (fall through to next if-statement)
         }
     }
-    if (node instanceof NodeBase) {
-        const allSupertypes = allSuperTypesOf(node.classifier)
-        allLionWebVersions.forEach((lionWebVersion) => {
-            if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
-                return node.getPropertyValueManager(lionWebVersion.builtinsFacade.features.inamed_name).getDirectly() as (string | undefined)
-            }
-        })
+    if (target instanceof NodeBase) {
+        const allSupertypes = allSuperTypesOf(target.classifier)
         if (allSupertypes.indexOf(LionCore_builtinsBase.INSTANCE.INamed) > -1) {
-            return node.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).getDirectly() as (string | undefined)
+            return target.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).getDirectly() as (string | undefined)
+        }
+        for (const lionWebVersion of allLionWebVersions) {
+            if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
+                const name = target.getPropertyValueManager(lionWebVersion.builtinsFacade.features.inamed_name).getDirectly() as (string | undefined)
+                if (name !== undefined) {
+                    return name
+                }
+            }
         }
     }
     return undefined

@@ -48,6 +48,8 @@
 
 * The `fromRefId` method of the `IdMapping` class now returns an appropriate `UnresolvedReference` instance when invoked with a non-`null`, but unmapped ID (instead of a `referenceToSet`).
 
+* The `nodeBaseResolveInfoDeducer` function – which is part of the *internal API* – now falls through to reflectively trying to access a `name` property from a built-in `INamed` interface, with the `LionCore_builtinsBase` tried first.
+
 
 ## 0.10.0
 
