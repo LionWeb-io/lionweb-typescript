@@ -19,20 +19,22 @@ import {
     Containment,
     Feature,
     idOf,
+    isReferenceToSet,
     isUnresolvedReference,
     Link,
     MultiRef,
+    Node,
     Property,
     Reference,
-    SingleRef
+    referenceToSet,
+    SingleRef,
+    UnresolvedReference
 } from "@lionweb/core"
 import { LionWebId } from "@lionweb/json"
 import { asArray } from "@lionweb/ts-utils"
 
-import { INodeBase } from "./base-types.js"
-import { allNodesFrom } from "./convenience.js"
-import { NodesToInstall } from "./linking.js"
-import { getFeatureValue } from "./serializer.js"
+import { allNodesFrom, INodeBase } from "./index.js"
+import { getFeatureValue, nodeBaseResolveInfoDeducer, resolveInfoFrom } from "./serializer.js"
 
 
 /**
@@ -45,6 +47,16 @@ export type NodeDuplicator = (originalNode: INodeBase) => [duplicatedNode: INode
  */
 export type Duplicator = (...nodes: INodeBase[]) => INodeBase[]
 
+
+// convenience types:
+
+type ContainmentsToDuplicate = [ duplicatedNode: INodeBase, containment: Containment, nodesIds: LionWebId[] ]
+
+type ReferencesToDuplicate = [ duplicatedNode: INodeBase, reference: Reference, originalNode: INodeBase, originalReferenceTargets: MultiRef<Node> ]
+
+type AnnotationsToDuplicate = [ duplicatedNode: INodeBase, nodesIds: LionWebId[] ]
+
+
 /**
  * @return a function that deep-duplicates a given forest of {@link INodeBase nodes}.
  * The result is an array of the deep-duplicated versions of the given nodes *in the same order*.
@@ -55,7 +67,9 @@ export type Duplicator = (...nodes: INodeBase[]) => INodeBase[]
 export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
     (...nodes) => {
 
-        const nodesToInstall: NodesToInstall[] = []
+        const containmentsToDuplicate: ContainmentsToDuplicate[] = []
+        const referencesToDuplicate: ReferencesToDuplicate[] = []
+        const annotationsToDuplicate: AnnotationsToDuplicate[] = []
 
         const visit = (node: INodeBase): [id: LionWebId, duplicatedNode: INodeBase] => {
             const [duplicatedNode, featuresToDuplicate] = duplicateNode(node)
@@ -64,23 +78,28 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
                 if (feature instanceof Property) {
                     duplicatedNode.getPropertyValueManager(feature).setDirectly(value)
                 } else if (feature instanceof Link) {
-                    const values = asArray(value as (MultiRef<INodeBase> | SingleRef<INodeBase>))
-                    const resolvedValues = values.filter((value) => !isUnresolvedReference(value)) as INodeBase[]
-                    if (resolvedValues.length > 0) {
-                        nodesToInstall.push([
+                    if (feature instanceof Containment) {
+                        containmentsToDuplicate.push([
                             duplicatedNode,
                             feature,
-                            resolvedValues.map(idOf),
-                            feature instanceof Reference
-                                ? resolvedValues
-                                : undefined
+                            (asArray(value) as INodeBase[]).map(idOf)
                         ])
+                    } else if (feature instanceof Reference) {
+                        const values = asArray(value as (MultiRef<Node> | SingleRef<Node>))
+                        if (values.length > 0) {
+                            referencesToDuplicate.push([
+                                duplicatedNode,
+                                feature,
+                                node,
+                                values
+                            ])
+                        }
                     }
                 }
             }
             featuresToDuplicate.forEach(duplicateFeatureValue)
             if (node.annotations.length > 0) {
-                nodesToInstall.push([duplicatedNode, null, node.annotations.map(idOf)])
+                annotationsToDuplicate.push([duplicatedNode, node.annotations.map(idOf)])
             }
             return [node.id, duplicatedNode]
         }
@@ -89,35 +108,38 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
             nodes.flatMap(allNodesFrom).map(visit)
         )
 
-        nodesToInstall.forEach(([copiedNode, feature, targetIds, originalReferenceTargets]) => {
-            if (feature instanceof Containment) {
-                const valueManager = copiedNode.getContainmentValueManager(feature)
-                ;(targetIds as LionWebId[]).forEach((id) => {
-                    const nodeToInstall = duplicatedNodesByOriginalId[id]
-                    valueManager.addDirectly(nodeToInstall)
-                    nodeToInstall.attachTo(copiedNode, feature)
-                })
-                return
+        for (const [duplicatedNode, containment, targetIds] of containmentsToDuplicate) {
+            const valueManager = duplicatedNode.getContainmentValueManager(containment)
+            for (const id of targetIds) {
+                const nodeToInstall = duplicatedNodesByOriginalId[id]
+                valueManager.addDirectly(nodeToInstall)
+                nodeToInstall.attachTo(duplicatedNode, containment)
             }
-            if (feature instanceof Reference) {
-                const valueManager = copiedNode.getReferenceValueManager(feature)
-                ;(targetIds as LionWebId[]).forEach((id, index) => {
-                    const nodeToInstall = duplicatedNodesByOriginalId[id] ?? originalReferenceTargets![index]
-                    valueManager.addDirectly(nodeToInstall)
-                })
-                return
+        }
+
+        for (const [duplicatedNode, reference, originalNode, originalReferenceTargets] of referencesToDuplicate) {
+            const valueManager = duplicatedNode.getReferenceValueManager(reference)
+            for (let index = 0; index < originalReferenceTargets.length; index++) {
+                const originalReferenceTarget = originalReferenceTargets[index]
+                if (isReferenceToSet(originalReferenceTarget)) {
+                    valueManager.addDirectly(referenceToSet, resolveInfoFrom({ container: originalNode, link: reference, index }))
+                } else if (isUnresolvedReference(originalReferenceTarget)) {
+                    valueManager.addDirectly(new UnresolvedReference(originalReferenceTarget.targetId, originalReferenceTarget.resolveInfo))
+                } else {
+                    const targetToInstall = duplicatedNodesByOriginalId[originalReferenceTarget.id] ?? originalReferenceTarget
+                    valueManager.addDirectly(targetToInstall, nodeBaseResolveInfoDeducer(targetToInstall, { container: originalNode, link: reference, index }))
+                }
             }
-            if (feature === null) {
-                const valueManager = copiedNode.annotationsValueManager
-                ;(targetIds as LionWebId[]).forEach((id) => {
-                    const nodeToInstall = duplicatedNodesByOriginalId[id]
-                    valueManager.addDirectly(nodeToInstall)
-                })
-                return
+        }
+
+        for (const [duplicatedNode, targetIds] of annotationsToDuplicate) {
+            const valueManager = duplicatedNode.annotationsValueManager
+            for (const id of targetIds) {
+                const nodeToInstall = duplicatedNodesByOriginalId[id]
+                valueManager.addDirectly(nodeToInstall)
             }
-        })
+        }
 
         return nodes.map(({ id }) => duplicatedNodesByOriginalId[id])
-
     }
 
