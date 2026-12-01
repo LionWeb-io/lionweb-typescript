@@ -15,8 +15,8 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { readdirSync, readFileSync } from "fs"
-import { join } from "path"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 
 const uniquesAmong = <T>(ts: T[]) => [...new Set(ts)]
 

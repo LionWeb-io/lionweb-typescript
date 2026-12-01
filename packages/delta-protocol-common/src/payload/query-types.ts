@@ -206,9 +206,9 @@ export interface ListAndSubscribePartitionsResponse extends QueryMessage, Splitt
 /*
  * **DEV note**: run
  *
- *  $ node src/code-reading/query-message-kinds.js
+ *  $ node scripts/query-message-kinds.js
  *
- * inside the build package to generate the contents of the following array.
+ * at this repo’s root to generate the contents of the following array.
  */
 
 const queryMessageKinds = [

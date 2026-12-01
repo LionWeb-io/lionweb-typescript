@@ -34,9 +34,9 @@ const { clientInfo, genericWarning } = ansi
 /**
  * **DEV note**: run
  *
- *  $ node src/code-reading/tasks-from-csharp.js
+ *  $ node scripts/tasks-from-csharp.js
  *
-  * inside the build package to generate the contents of the following object.
+  * at this repo’s root to generate the contents of the following object.
  */
 export const recognizedTasks: Record<string, boolean> = {
     "SignOn": true,

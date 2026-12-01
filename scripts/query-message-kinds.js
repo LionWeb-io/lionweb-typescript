@@ -22,7 +22,7 @@
 import { messageKindsExtractedFrom } from "./message-kinds-common.js"
 
 const postfix = "Response"
-messageKindsExtractedFrom("../delta-protocol-common/src/payload/query-types.ts")
+messageKindsExtractedFrom("packages/delta-protocol-common/src/payload/query-types.ts")
     .filter((messageKind) => messageKind.endsWith(postfix))
     .map((messageKind) => messageKind.substring(0, messageKind.length - postfix.length))
     .forEach((messageKind, index, messageKinds) => {

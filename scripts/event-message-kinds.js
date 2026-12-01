@@ -16,18 +16,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Extracts the various tasks that the C# delta protocol test-client knows about.
+ * Extracts the various message kinds from the type definitions of the **events** payloads.
  */
 
-import { readFileSync } from "fs"
+import { messageKindsExtractedFrom } from "./message-kinds-common.js"
 
-const taskNames = readFileSync("../../../lionweb-integration-testing/src/cs/LionWeb.Integration.WebSocket.Client/Tasks.cs", { encoding: "utf8" })
-    .split(/\r*\n/)
-    .map((line) => line.match(/^ {4}(\w+),?$/))
-    .filter((matchOrUndefined) => !!matchOrUndefined)
-    .map((match) => match[1])
-
-taskNames.forEach((taskName, index) => {
-    console.log(`    "${taskName}": true${index < taskNames.length - 1 ? "," : ""}`)
-})
+messageKindsExtractedFrom("packages/delta-protocol-common/src/payload/event-types.ts")
+    .forEach((messageKind, index, messageKinds) => {
+        console.log(`        "${messageKind}"${index < messageKinds.length - 1 ? "," : ""}`)
+    })
 
