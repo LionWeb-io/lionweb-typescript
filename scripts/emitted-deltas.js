@@ -25,7 +25,7 @@ const uniquesAmong = (ts) => [...new Set(ts)]
 
 const extractFromValueManager = (kind) =>
     uniquesAmong(
-        readFileSync(`../class-core/src/value-managers/${kind}.ts`, { encoding: "utf8" })
+        readFileSync(`packages/class-core/src/value-managers/${kind}.ts`, { encoding: "utf8" })
             .split(/\r*\n/)
             .map((line) => line.match(/this\.emitDelta\(\(\) => new (\w+)Delta\(.+?\)/))
             .filter((matchOrUndefined) => !!matchOrUndefined)

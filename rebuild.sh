@@ -120,3 +120,6 @@ cd .. # (/<root>)
 # (doesn't bother with dependency order:)
 npm run lint
 
+# check imports:
+node --no-warnings scripts/check-imports.ts
+

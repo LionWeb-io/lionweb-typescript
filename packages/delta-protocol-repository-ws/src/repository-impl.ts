@@ -86,9 +86,9 @@ export class LionWebRepository {
                 /*
                  * **DEV note**: run
                  *
-                 *  $ node src/code-reading/command-message-kinds.js
+                 *  $ node scripts/command-message-kinds.js
                  *
-                 * inside the build package to generate the following cases.
+                 * at this repo’s root to generate the following cases.
                  */
                 case "AddPartition":
                 case "DeletePartition":

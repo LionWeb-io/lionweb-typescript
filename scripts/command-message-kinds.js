@@ -16,13 +16,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Extracts the various message kinds from the type definitions of the **events** payloads.
+ * Extracts the various message kinds from the type definitions of the **commands** payloads.
  */
 
 import { messageKindsExtractedFrom } from "./message-kinds-common.js"
 
-messageKindsExtractedFrom("../delta-protocol-common/src/payload/event-types.ts")
-    .forEach((messageKind, index, messageKinds) => {
-        console.log(`        "${messageKind}"${index < messageKinds.length - 1 ? "," : ""}`)
+messageKindsExtractedFrom("packages/delta-protocol-common/src/payload/command-types.ts")
+    .forEach((messageKind) => {
+        console.log(`                case "${messageKind}":`)
     })
 

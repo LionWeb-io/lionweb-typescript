@@ -15,8 +15,8 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { readdirSync, readFileSync } from "fs"
-import { join } from "path"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 
 const uniquesAmong = <T>(ts: T[]) => [...new Set(ts)]
 
@@ -47,15 +47,24 @@ const checkPackage = (packagePath: string) => {
                     : dep.substring(0, distIndex)
             })
 
+    const normalized = (dep: string): string => {
+        const match = dep.match(/^(node:)?(\@[-\w]+\/)?([-\w]+)(\/.+)?$/)
+        if (match === null) {
+            throw new Error(`regex failed on dependency identifier: ${dep}`)
+        }
+        return (match[2] ?? "") + match[3]
+    }
+
     const importedDependencies = uniquesAmong(
             readdirSync(sourcePath, { recursive: true })
                 .filter((path) => path.toString().endsWith(".ts"))
                 .flatMap((sourceFile) => harvestImportsFrom(join(sourcePath, sourceFile.toString())))
+                .map(normalized)
         ).sort()
     console.log(`\timported dependencies: ${importedDependencies.join(" ")}`)
 
     const isEnvironmental = (dep: string) => // Node.js, Mocha, Chai
-        ["@types/node", "assert", "chai", "crypto", "fs", "fs/promises", "http", "https", "mocha", "path", "process", "timers"].indexOf(dep) > -1
+        ["@types/node", "assert", "chai", "crypto", "fs", "http", "https", "mocha", "path", "process", "timers"].indexOf(dep) > -1
 
     const importDependenciesNotInPackageJson = importedDependencies
         .filter((dep) => !(dep in (packageJson.dependencies ?? {})))
