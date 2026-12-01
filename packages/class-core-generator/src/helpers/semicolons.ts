@@ -19,6 +19,6 @@ import { GeneratorOptions } from "../generator.js"
 
 export const statementPostfix = (flagOrOptions: boolean | GeneratorOptions) =>
     (flagOrOptions === true || (flagOrOptions as GeneratorOptions).semicolons)
-        ? ":"
+        ? ";"
         : ""
 
