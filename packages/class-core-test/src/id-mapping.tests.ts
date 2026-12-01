@@ -16,7 +16,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { IdMapping } from "@lionweb/class-core"
-import { isReferenceToSet } from "@lionweb/core"
+import { isReferenceToSet, isUnresolvedReference } from "@lionweb/core"
 
 import { DataTypeTestConcept, LinkTestConcept } from "@lionweb/class-core-test-language"
 import { equal, isTrue, throws } from "./assertions.js"
@@ -31,7 +31,8 @@ describe("ID mapping", () => {
         const node = LinkTestConcept.create("node")
         idMapping.updateWith(node)
         equal(idMapping.fromRefId("node"), node)
-        isTrue(isReferenceToSet(idMapping.fromRefId("foo")))
+        isTrue(isUnresolvedReference(idMapping.fromRefId("foo")))
+        isTrue(isReferenceToSet(idMapping.fromRefId(null)))
     })
 
     it("fromId", () => {

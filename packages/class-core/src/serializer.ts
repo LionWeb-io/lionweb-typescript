@@ -20,6 +20,7 @@ import {
     allSuperTypesOf,
     Containment,
     Feature,
+    LinkSettingCoordinates,
     Node,
     Property,
     Reader,
@@ -28,7 +29,13 @@ import {
     serializerWith
 } from "@lionweb/core"
 
-import { INodeBase, LionCore_builtinsBase, NodeBase } from "./index.js"
+import {
+    INodeBase,
+    LionCore_builtinsBase,
+    MultiReferenceValueManager,
+    NodeBase,
+    SingleReferenceValueManager
+} from "./index.js"
 
 
 /**
@@ -49,29 +56,59 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
 }
 
 /**
- * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
- * *Note*: the {@link Reference} passed is not taken into account (yet).
+ * @return the `resolveInfo` for the reference with the given {@link LinkSettingCoordinates coordinates},
+ * or `undefined` if there’s no `resolveInfo` found at those coordinates.
  */
-const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<Node> = (node, _reference) => {
-    // TODO  put innards in separate function
-    if ("name" in node) {
-        // evaluating `node.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
-        try {
-            const value = node.name
-            return typeof value === "string" ? value : undefined
-        } catch (_) {
-            return undefined
+export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinates<INodeBase>) => {
+    const valueManager = container.getReferenceValueManager(link)
+    if (valueManager instanceof SingleReferenceValueManager) {
+        if (valueManager.getResolveInfo() !== undefined) {
+            return valueManager.getResolveInfo()
+        }
+    } else if (valueManager instanceof MultiReferenceValueManager) {
+        const retrievedResolveInfo = valueManager.getResolveInfos()[index]
+        if (retrievedResolveInfo !== undefined) {
+            return retrievedResolveInfo
         }
     }
-    if (node instanceof NodeBase) {
-        const allSupertypes = allSuperTypesOf(node.classifier)
-        allLionWebVersions.forEach((lionWebVersion) => {
-            if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
-                return node.getPropertyValueManager(lionWebVersion.builtinsFacade.features.inamed_name).getDirectly() as (string | undefined)
+    return undefined
+}
+
+/**
+ * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
+ * *Note*: the {@link Reference} passed is not taken into account (yet).
+ * This function is **export**ed for testing purposes *only*,
+ * so don’t export from `index.ts`.
+ */
+export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (target, coordinates) => {
+    const maybeResolvedInfo = resolveInfoFrom(coordinates)
+    if (maybeResolvedInfo !== undefined) {
+        return maybeResolvedInfo
+    }
+    if ("name" in target) {
+        // evaluating `target.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
+        try {
+            const name = target.name
+            if (typeof name === "string") {
+                return name
             }
-        })
+            // (fall through to next if-statement)
+        } catch (_) {
+            // (fall through to next if-statement)
+        }
+    }
+    if (target instanceof NodeBase) {
+        const allSupertypes = allSuperTypesOf(target.classifier)
         if (allSupertypes.indexOf(LionCore_builtinsBase.INSTANCE.INamed) > -1) {
-            return node.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).getDirectly() as (string | undefined)
+            return target.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).getDirectly() as (string | undefined)
+        }
+        for (const lionWebVersion of allLionWebVersions) {
+            if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
+                const name = target.getPropertyValueManager(lionWebVersion.builtinsFacade.features.inamed_name).getDirectly() as (string | undefined)
+                if (name !== undefined) {
+                    return name
+                }
+            }
         }
     }
     return undefined

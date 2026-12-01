@@ -18,8 +18,12 @@
 import {
     collectingDeltaReceiver,
     CompositeDelta,
+    NodeBase,
+    nodeBaseDetailedDeserializerWith,
+    OptionalMultiReferenceValueManager,
     ReferenceAddedDelta,
-    ReferenceDeletedDelta
+    ReferenceDeletedDelta,
+    serializeNodeBases
 } from "@lionweb/class-core"
 
 import {
@@ -29,6 +33,9 @@ import {
     TestLanguageBase
 } from "@lionweb/class-core-test-language"
 import { deepEqual, equal } from "../assertions.js"
+import { expect } from "chai"
+import { AccumulatingProblemReporter, metaPointerForFeature } from "@lionweb/core"
+import { LionWebJsonReference } from "@lionweb/json"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
@@ -181,6 +188,48 @@ describe("[0..n] reference", () => {
         parent.moveReference_0_n(2, 2)
         deepEqual(parent.reference_0_n, [0, 1, 2, 3, 4].map(child))
         equal(deltas.length, nChildren + 3)
+    })
+
+})
+
+
+describe("storing of resolveInfo on a [0..n] reference", () => {
+
+    it("works, including serialization and subsequent deserialization", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        node2.name = "foo"
+        const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
+        expect(valueManager1).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const reference_0_nValueManager1 = valueManager1 as OptionalMultiReferenceValueManager<LinkTestConcept>
+        expect(reference_0_nValueManager1.getDirectly()).to.deep.equal([])
+        expect(reference_0_nValueManager1.getResolveInfos()).to.deep.equal([])
+
+        reference_0_nValueManager1.addDirectly(node2, "bar") // resolveInfo !== "foo" === name of node2
+        expect(reference_0_nValueManager1.getDirectly()).to.deep.equal([node2])
+        expect(reference_0_nValueManager1.getResolveInfos()).to.deep.equal(["bar"])
+
+        const chunk = serializeNodeBases([node1, node2])
+        const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
+        expect(serializedNode1).to.not.be.undefined
+        expect(serializedNode1?.references[0]).to.deep.equal({
+            reference: metaPointerForFeature(testLanguageBase.LinkTestConcept_reference_0_n),
+            targets: [
+                { reference: "node2", resolveInfo: "bar" }
+            ]
+        } satisfies LionWebJsonReference)
+
+        const problemReporter = new AccumulatingProblemReporter()
+        const deserialization = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
+        expect(problemReporter.allProblems).to.deep.equal([])
+        const deserializedNode1 = deserialization.idMapping.fromId("node1")
+        expect(deserializedNode1).to.not.be.undefined
+        expect(deserializedNode1).to.be.instanceof(NodeBase)
+        const valueManager2 = (deserializedNode1 as NodeBase).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
+        expect(valueManager2).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const reference_0_nValueManager2 = valueManager2 as OptionalMultiReferenceValueManager<LinkTestConcept>
+        expect(reference_0_nValueManager2.getDirectly()).to.deep.equal([deserialization.idMapping.fromId("node2")])
+        expect(reference_0_nValueManager2.getResolveInfos()).to.deep.equal(["bar"])
     })
 
 })

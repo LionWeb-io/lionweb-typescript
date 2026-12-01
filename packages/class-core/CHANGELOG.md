@@ -46,6 +46,25 @@
   * Remove the non-offset-based `move[Directly]` methods from the `MultiContainmentValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
   * Remove the non-offset-based `move[AndReplaceAt][Directly]` methods from the `AnnotationsValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
 
+* The `fromRefId` method of the `IdMapping` class now returns an appropriate `UnresolvedReference` instance when invoked with a non-`null`, but unmapped ID (instead of a `referenceToSet`).
+
+* The `nodeBaseResolveInfoDeducer` function – which is part of the *internal API* – now falls through to reflectively trying to access a `name` property from a built-in `INamed` interface, with the `LionCore_builtinsBase` tried first.
+
+* The `resolveInfo` data is now stored by the reference value managers, and the APIs of these (classes) have changed accordingly:
+  * For the `ReferenceValueManager` class:
+    * Add second, optional `resolveInfo` argument to the `addDirectly` method.
+  * For the `SingleReferenceValueManager` class:
+    * Add a `getResolveInfo` method.
+    * Add second, optional `resolveInfo` argument to the `addDirectly` method, and “unwiden” its first argument to `SingleRef<RT>`.
+  * Add second, optional `resolveInfo` argument to the `setDirectly` method.
+  * For the `OptionalSingleReferenceValueManager` class:
+    * Add second, optional `resolveInfo` argument to the `addDirectly` method.
+  * For the `MultiReferenceValueManager` class:
+    * Add a `getResolveInfos` method.
+    * Add second, optional `resolveInfo` argument to the`add`, and `addDirectly` methods.
+    * Add third, optional `resolveInfo` argument to the `insertAtIndex`, and `insertAtIndexDirectly` methods.
+  * The `deepDuplicateWith` function is now aware of the existence of `referenceToSet`, unresolved references, and the persistence of `resolveInfo` on references managed by a `ReferenceValueManager`.
+
 
 ## 0.10.0
 

@@ -77,16 +77,16 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
             return lookup
         }
 
-        const lookupNodeRefFrom = <T extends Node>(nodeRef: SingleRef<T>): SingleRef<T> => {
+        const lookupNodeRefFrom = <RT extends Node>(nodeRef: SingleRef<RT>): SingleRef<RT> => {
             if (idMapping === undefined || isReferenceToSet(nodeRef)) {
                 return nodeRef
             }
             if (isUnresolvedReference(nodeRef)) {
                 return nodeRef.targetId === undefined
                     ? referenceToSet
-                    : idMapping.fromRefId(nodeRef.targetId) as SingleRef<T>
+                    : idMapping.fromRefId(nodeRef.targetId) as SingleRef<RT>
             }
-            return idMapping.fromRefId(nodeRef.id) as SingleRef<T>
+            return idMapping.fromRefId(nodeRef.id) as SingleRef<RT>
         }
 
         const applyDelta = (delta: IDelta): void => {
@@ -380,7 +380,9 @@ export const applyDelta = deltaApplier()
  * ```
  */
 export const applyDeltasWithLookup = (idMapping: IdMapping, deltas: IDelta[], updatablePartitions?: () => INodeBase[]): void => {
-    deltas.forEach((delta) => applyDeltaWithLookup(idMapping, delta, updatablePartitions))
+    for (const delta of deltas) {
+        applyDeltaWithLookup(idMapping, delta, updatablePartitions)
+    }
 }
 
 

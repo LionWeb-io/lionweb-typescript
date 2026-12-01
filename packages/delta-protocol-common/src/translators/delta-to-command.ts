@@ -289,7 +289,7 @@ export const deltaToCommandTranslator = (
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
                 newReference: idFrom(delta.newReference),
-                newResolveInfo: resolveInfoFrom(delta.newReference, delta.reference)
+                newResolveInfo: resolveInfoFrom(delta.newReference, { container: delta.parent, link: delta.reference, index: delta.index })
             })
         }
         if (delta instanceof ReferenceDeletedDelta) {
@@ -298,7 +298,7 @@ export const deltaToCommandTranslator = (
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
                 deletedReference: idFrom(delta.deletedReference),
-                deletedResolveInfo: resolveInfoFrom(delta.deletedReference, delta.reference)
+                deletedResolveInfo: resolveInfoFrom(delta.deletedReference, { container: delta.parent, link: delta.reference, index: delta.index })
             })
         }
         if (delta instanceof ReferenceChangedDelta) {
@@ -307,9 +307,9 @@ export const deltaToCommandTranslator = (
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
                 oldReference: idFrom(delta.oldReference),
-                oldResolveInfo: resolveInfoFrom(delta.oldReference, delta.reference),
+                oldResolveInfo: resolveInfoFrom(delta.oldReference, { container: delta.parent, link: delta.reference, index: delta.index }),
                 newReference: idFrom(delta.newReference),
-                newResolveInfo: resolveInfoFrom(delta.newReference, delta.reference)
+                newResolveInfo: resolveInfoFrom(delta.newReference, { container: delta.parent, link: delta.reference, index: delta.index })
             })
         }
         if (delta instanceof CompositeDelta) {

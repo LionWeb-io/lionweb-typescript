@@ -28,10 +28,9 @@ import { LionWebId, LionWebJsonNode, LionWebJsonReferenceTarget, OnlyNodesOfLion
 import { byIdMap, keepDefineds } from "@lionweb/ts-utils"
 
 import { INodeBase } from "./base-types.js"
+import { nodeBasePropertyValueDeserializerWith, NodeBaseSerializationConfiguration } from "./configuration.js"
 import { IdMapping } from "./id-mapping.js"
 import { combinedLanguageBaseLookupFor } from "./factory.js"
-import { NodesToInstall } from "./linking.js"
-import { nodeBasePropertyValueDeserializerWith, NodeBaseSerializationConfiguration } from "./configuration.js"
 
 
 /**
@@ -76,6 +75,15 @@ export type DetailedDeserialization = {
 }
 
 
+// convenience types:
+
+type ContainmentsToInstall = [ node: INodeBase, containment: Containment, childrenIds: LionWebId[] ]
+
+type ReferencesToInstall = [ node: INodeBase, reference: Reference, targets: LionWebJsonReferenceTarget[] ]
+
+type AnnotationsToInstall = [ node: INodeBase, annotationsIds: LionWebId[] ]
+
+
 /**
  * @return a {@link Deserializer} function that returns a {@link DetailedDeserialization}.
  * @param configuration a {@link DeserializerConfiguration configuration object} for the deserializer.
@@ -90,9 +98,11 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
 
     return (serializationChunk, idMapping): DetailedDeserialization => {
 
-        const nodesToInstall: NodesToInstall[] = []
+        const containmentsToInstall: ContainmentsToInstall[] = []
+        const referencesToInstall: ReferencesToInstall[] = []
+        const annotationsToInstall: AnnotationsToInstall[] = []
 
-        const createNode = ({id, classifier: classifierMetaPointer, properties, containments, references, annotations}: LionWebJsonNode): (INodeBase | undefined) => {
+        const createNode = ({ id, classifier: classifierMetaPointer, properties, containments, references, annotations }: LionWebJsonNode): (INodeBase | undefined) => {
             const languageMessage = `language ${classifierMetaPointer.language} (${classifierMetaPointer.version})`
             const classifier = symbolTable.entityMatching(classifierMetaPointer)
             if (classifier === undefined || !(classifier instanceof Classifier)) {
@@ -102,7 +112,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
 
             const node = languageBaseFor(classifier.language).factory(receiveDelta)(classifier, id)
 
-            properties.forEach(({property: propertyMetaPointer, value}) => {
+            for (const { property: propertyMetaPointer, value } of properties) {
                 const feature = symbolTable.featureMatching(classifierMetaPointer, propertyMetaPointer)
                 if (feature === undefined) {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${propertyMetaPointer.key} in ${languageMessage}: feature not found on classifier ${classifierMetaPointer.key} in language (${classifierMetaPointer.language}, ${classifierMetaPointer.version}) - skipping`)
@@ -111,38 +121,32 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                 } else {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${propertyMetaPointer.key} in ${languageMessage}: feature is not a property - skipping`)
                 }
-            })
+            }
 
-            containments.forEach(({containment: containmentMetaPointer, children}) => {
-                const feature = symbolTable.featureMatching(classifierMetaPointer, containmentMetaPointer)
-                if (feature === undefined) {
+            for (const { containment: containmentMetaPointer, children } of containments) {
+                const containment = symbolTable.featureMatching(classifierMetaPointer, containmentMetaPointer)
+                if (containment === undefined) {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${containmentMetaPointer.key} in ${languageMessage}: feature not found on classifier ${classifierMetaPointer.key} in language (${classifierMetaPointer.language}, ${classifierMetaPointer.version}) - skipping`)
-                } else if (feature instanceof Containment) {
-                    nodesToInstall.push([node, feature, children])
+                } else if (containment instanceof Containment) {
+                    containmentsToInstall.push([node, containment, children])
                 } else {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${containmentMetaPointer.key} in ${languageMessage}: feature is not a containment - skipping`)
                 }
-            })
+            }
 
-            references.forEach(({reference: referenceMetaPointer, targets}) => {
-                const feature = symbolTable.featureMatching(classifierMetaPointer, referenceMetaPointer)
-                if (feature === undefined) {
+            for (const { reference: referenceMetaPointer, targets } of references) {
+                const reference = symbolTable.featureMatching(classifierMetaPointer, referenceMetaPointer)
+                if (reference === undefined) {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${referenceMetaPointer.key} in ${languageMessage}: feature not found on classifier ${classifierMetaPointer.key} in language (${classifierMetaPointer.language}, ${classifierMetaPointer.version}) - skipping`)
-                } else if (feature instanceof Reference) {
-                    nodesToInstall.push(
-                        [
-                            node,
-                            feature,
-                            targets
-                        ]
-                    )
+                } else if (reference instanceof Reference) {
+                    referencesToInstall.push([node, reference, targets])
                 } else {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${referenceMetaPointer.key} in ${languageMessage}: feature is not a reference - skipping`)
                 }
-            })
+            }
 
             if (annotations.length > 0) {
-                nodesToInstall.push([node, null, annotations])
+                annotationsToInstall.push([node, annotations])
             }
 
             return node
@@ -159,56 +163,53 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
         const lookupNodeById = (id: LionWebId): (INodeBase | undefined) =>
             nodesById[id] ?? idMapping?.tryFromId(id)
 
-        nodesToInstall.forEach(([node, feature, targets]) => {
-            if (feature instanceof Containment) {
-                const valueManager = node.getContainmentValueManager(feature)
-                ;(targets as LionWebId[]).forEach((childId) => {
-                    const nodeToInstall = lookupNodeById(childId)
-                    if (nodeToInstall === undefined) {
-                        problemReporter.reportProblem(`couldn't resolve the child with id=${childId} of the "${feature.name}" containment feature on the node with id=${node.id}`)
+        for (const [node, containment, childrenIds] of containmentsToInstall) {
+            const valueManager = node.getContainmentValueManager(containment)
+            for (const childId of childrenIds) {
+                const nodeToInstall = lookupNodeById(childId)
+                if (nodeToInstall === undefined) {
+                    problemReporter.reportProblem(`couldn't resolve the child with id=${childId} of the "${containment.name}" containment feature on the node with id=${node.id}`)
+                } else {
+                    valueManager.addDirectly(nodeToInstall)
+                    nodeToInstall.attachTo(node, containment)
+                }
+            }
+        }
+
+        for (const [node, reference, targets] of referencesToInstall) {
+            const valueManager = node.getReferenceValueManager(reference)
+            for (const { reference: refId, resolveInfo } of targets) {
+                const target = (() => {
+                    if (refId === null) {
+                        return resolveInfo === null
+                            ? undefined
+                            : lionWebVersion.lookUpBuiltinLionCoreNodeBy(resolveInfo)
                     } else {
-                        valueManager.addDirectly(nodeToInstall)
-                        nodeToInstall.attachTo(node, feature)
+                        return lookupNodeById(refId)
                     }
-                })
-                return
+                })()
+                if (target === undefined) {
+                    const metaTypeMessage = "concept" in node ? ` and (meta-)type ${node.concept}` : ""
+                    problemReporter.reportProblem(
+                        `couldn't resolve the target with id="${refId}" (and resolveInfo="${resolveInfo}") of a "${reference.name}" reference on the node with id=${node.id}${metaTypeMessage}`
+                    )
+                }
+                valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined), resolveInfo ?? undefined)
             }
-            if (feature instanceof Reference) {
-                const valueManager = node.getReferenceValueManager(feature)
-                ;(targets as LionWebJsonReferenceTarget[]).forEach(({ reference: refId, resolveInfo }) => {
-                    const target = (() => {
-                        if (refId === null) {
-                            return resolveInfo === null
-                                ? undefined
-                                : lionWebVersion.lookUpBuiltinLionCoreNodeBy(resolveInfo)
-                        } else {
-                            return lookupNodeById(refId)
-                        }
-                    })()
-                    if (target === undefined) {
-                        const metaTypeMessage = "concept" in node ? ` and (meta-)type ${node.concept}` : ""
-                        problemReporter.reportProblem(
-                            `couldn't resolve the target with id="${refId}" (and resolveInfo="${resolveInfo}") of a "${feature.name}" reference on the node with id=${node.id}${metaTypeMessage}`
-                        )
-                    }
-                    valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined))
-                })
-                return
+        }
+
+        for (const [node, annotationsIds] of annotationsToInstall) {
+            const valueManager = node.annotationsValueManager
+            for (const annoId of annotationsIds) {
+                const nodeToInstall = lookupNodeById(annoId)
+                if (nodeToInstall === undefined) {
+                    problemReporter.reportProblem(`couldn't resolve the annotation with id=${annoId} on the node with id=${node.id}`)
+                } else {
+                    valueManager.addDirectly(nodeToInstall)
+                    nodeToInstall.attachTo(node, null)
+                }
             }
-            if (feature === null) {
-                const valueManager = node.annotationsValueManager
-                ;(targets as LionWebId[]).forEach((annoId) => {
-                    const nodeToInstall = lookupNodeById(annoId)
-                    if (nodeToInstall === undefined) {
-                        problemReporter.reportProblem(`couldn't resolve the annotation with id=${annoId} on the node with id=${node.id}`)
-                    } else {
-                        valueManager.addDirectly(nodeToInstall)
-                        nodeToInstall.attachTo(node, feature)
-                    }
-                })
-                return
-            }
-        })
+        }
 
         const orphanedNodes = serializationChunk
             .nodes

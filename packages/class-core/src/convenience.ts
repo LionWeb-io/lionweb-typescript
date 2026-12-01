@@ -18,24 +18,15 @@
 import { incomingReferences as lwIncomingReferences, ReferenceValue } from "@lionweb/core"
 import { LionWebId } from "@lionweb/json"
 import { NodeDuplicator } from "./duplicator.js"
-import { deepDuplicateWith, DeltaReceiver, IdMapping, ILanguageBase, INodeBase } from "./index.js"
-import { nodeBaseReader } from "./serializer.js"
-
-
-/**
- * @return all descendant nodes from the given top node, including that node itself.
- * (The top node is always the first of the array returned.)
- */
-export const allNodesFrom = (topNode: INodeBase): INodeBase[] => {
-    const nodes: INodeBase[] = [topNode]
-    const visit = (node: INodeBase) => {
-        const children = node.children
-        nodes.push(...children)
-        children.forEach(visit)
-    }
-    visit(topNode)
-    return nodes
-}
+import {
+    allNodesFrom,
+    deepDuplicateWith,
+    DeltaReceiver,
+    IdMapping,
+    ILanguageBase,
+    INodeBase,
+    nodeBaseReader
+} from "./index.js"
 
 
 /**

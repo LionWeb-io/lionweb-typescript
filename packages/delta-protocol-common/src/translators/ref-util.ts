@@ -15,21 +15,26 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { isReferenceToSet, isUnresolvedReference, Node, Reference, SingleRef } from "@lionweb/core"
-import { nodeBaseReader } from "@lionweb/class-core"
+import { INodeBase, nodeBaseReader } from "@lionweb/class-core"
+import { isReferenceToSet, isUnresolvedReference, LinkSettingCoordinates, Node, SingleRef } from "@lionweb/core"
 
 /**
  * @return a `resolveInfo` string for the given `ref` value of the given `reference`, or an attempt at that.
  * *Note*: for internal use only!
  */
-export const resolveInfoFrom = <T extends Node>(ref: SingleRef<T>, reference: Reference): (string | null) =>
+export const resolveInfoFrom = <RT extends Node>(target: SingleRef<RT>, coordinates: LinkSettingCoordinates<INodeBase>): (string | null) =>
     (() => {
-        if (isReferenceToSet(ref)) {
+        if (isReferenceToSet(target)) {
             return undefined
         }
-        if (isUnresolvedReference(ref)) {
-            return ref.resolveInfo
+        if (isUnresolvedReference(target)) {
+            return target.resolveInfo
         }
-        return nodeBaseReader.resolveInfoFor!(ref, reference)
+        return nodeBaseReader.resolveInfoFor!(target, coordinates)
+        /*
+         * (nodeBaseReader *has* a `resolveInfoFor` property,
+         * but declaring nodeBaseReader to be of type Reader
+         * obscures that.)
+         */
     })() ?? null
 

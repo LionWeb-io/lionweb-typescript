@@ -74,6 +74,8 @@ export const latchingDeltaReceiverFrom = (receiveDelta: DeltaReceiver): Latching
  */
 export const deltaReceiverForwardingTo = (...deltaReceivers: DeltaReceiver[]): DeltaReceiver =>
     (delta) => {
-        deltaReceivers.forEach((receiveDelta) => receiveDelta(delta))
+        for (const receiveDelta of deltaReceivers) {
+            receiveDelta(delta)
+        }
     }
 

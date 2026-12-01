@@ -7,14 +7,14 @@ import {
     Containment,
     Feature,
     inheritsDirectlyFrom,
+    isINamed,
     Language,
     LionWebVersions,
     Property,
-    Reference,
-    simpleNameDeducer
+    Reference
 } from "./m3/index.js"
 import { PropertyValueSerializerConfiguration, propertyValueSerializerWith } from "./data-types/property-values.js"
-import { Reader } from "./reading.js"
+import { LinkSettingCoordinates, Reader } from "./reading.js"
 import { isReferenceToSet, isResolvedReference, SingleRef, UnresolvedReference } from "./references.js"
 import { Node } from "./types.js"
 
@@ -85,7 +85,7 @@ export const serializerWith = <NT extends Node, RT extends Node = NT>(configurat
             )
         )
 
-    const serializeReferenceTarget = (reference: Reference, target: RT | UnresolvedReference) => {
+    const serializeReferenceTarget = (target: UnresolvedReference | RT, coordinates: LinkSettingCoordinates<NT>) => {
         if (target instanceof UnresolvedReference) {
             return {
                 resolveInfo: target.resolveInfo ?? null,
@@ -113,7 +113,10 @@ export const serializerWith = <NT extends Node, RT extends Node = NT>(configurat
             }
         }
         return {
-            resolveInfo: (reader.resolveInfoFor ? reader.resolveInfoFor(target, reference) : simpleNameDeducer(target, reference)) ?? null,
+            resolveInfo: (reader.resolveInfoFor === undefined
+                ? (isINamed(target) ? target.name : undefined)
+                : reader.resolveInfoFor(target, coordinates)
+            ) ?? null,
             reference: target.id
             // reference will be a non-null string (~(1))
         }
@@ -199,7 +202,7 @@ export const serializerWith = <NT extends Node, RT extends Node = NT>(configurat
                     serializedNode.references.push({
                         reference: featureMetaPointer,
                         targets: targets
-                            .map((target) => serializeReferenceTarget(feature, target))
+                            .map((target, index) => serializeReferenceTarget(target, { container: node, link: feature, index }))
                     })
                     return
                 }
