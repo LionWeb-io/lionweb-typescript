@@ -15,7 +15,7 @@
 // SPDX-FileCopyrightText: 2026 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { nodeBaseResolveInfoDeducer } from "@lionweb/class-core/dist/serializer.js"
+import { nodeBaseResolveInfoDeducer, resolveInfoFrom } from "@lionweb/class-core/dist/serializer.js"
 
 import {
     LionCore_builtinsBase,
@@ -32,9 +32,59 @@ import { expect } from "chai"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
+describe("resolveInfoFrom", () => {
+
+    it("returns the stored resolveInfo of a 0..1 reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
+        expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
+        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 })).to.equal("bar")
+    })
+
+    it("returns the stored resolveInfo of a 1 reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
+        expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
+        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_1, index: 0 })).to.equal("bar")
+    })
+
+    it("returns the stored resolveInfo at the given index of a 0..n reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        const node3 = LinkTestConcept.create("node3")
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
+        expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
+        const multiValueManager = valueManager as MultiReferenceValueManager<LinkTestConcept>
+        multiValueManager.addDirectly(node2, "bar")
+        multiValueManager.addDirectly(node3)  // no resolveInfo stored
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 1 })).to.be.undefined
+    })
+
+    it("returns the stored resolveInfo at the given index of a 1..n reference", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)
+        expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
+        ;(valueManager as MultiReferenceValueManager<LinkTestConcept>).addDirectly(node2, "bar")
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_1_n, index: 0 })).to.equal("bar")
+    })
+
+    it("returns undefined when the reference is unset", () => {
+        const node1 = LinkTestConcept.create("node1")
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 })).to.be.undefined
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.be.undefined
+    })
+
+})
+
 describe("nodeBaseResolveInfoDeducer", () => {
 
-    it("works for a 0..1 reference", () => {
+    it("returns a stored resolveInfo in preference to the target's name", () => {
         const node1 = LinkTestConcept.create("node1")
         const node2 = LinkTestConcept.create("node2")
         node2.name = "foo"
@@ -44,36 +94,7 @@ describe("nodeBaseResolveInfoDeducer", () => {
         expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 })).to.equal("bar")
     })
 
-    it("works for a 1 reference", () => {
-        const node1 = LinkTestConcept.create("node1")
-        const node2 = LinkTestConcept.create("node2")
-        node2.name = "foo"
-        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
-        expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
-        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
-        expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_1, index: 0 })).to.equal("bar")
-    })
-
-    it("works for a 0..n reference", () => {
-        const node1 = LinkTestConcept.create("node1")
-        const node2 = LinkTestConcept.create("node2")
-        node2.name = "foo"
-        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
-        expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
-        ;(valueManager as MultiReferenceValueManager<LinkTestConcept>).addDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
-        expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
-    })
-
-    it("works for a 1..n reference", () => {
-        const node1 = LinkTestConcept.create("node1")
-        const node2 = LinkTestConcept.create("node2")
-        node2.name = "foo"
-        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
-        expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
-        ;(valueManager as MultiReferenceValueManager<LinkTestConcept>).addDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
-        expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
-    })
-
+    // (fakeCoordinates' reference is unset, so resolveInfoFrom(fakeCoordinates) === undefined and the deducer falls through to the target's name)
     const fakeCoordinates = { container: LinkTestConcept.create("fakeContainer"), link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 }
     it("works for a target with a string name", () => {
         const node = {

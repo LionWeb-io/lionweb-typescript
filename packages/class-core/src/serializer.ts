@@ -20,6 +20,7 @@ import {
     allSuperTypesOf,
     Containment,
     Feature,
+    LinkSettingCoordinates,
     Node,
     Property,
     Reader,
@@ -55,22 +56,34 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
 }
 
 /**
+ * @return the `resolveInfo` for the reference with the given {@link LinkSettingCoordinates coordinates},
+ * or `undefined` if there’s no `resolveInfo` found at those coordinates.
+ */
+export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinates<INodeBase>) => {
+    const valueManager = container.getReferenceValueManager(link)
+    if (valueManager instanceof SingleReferenceValueManager) {
+        if (valueManager.getResolveInfo() !== undefined) {
+            return valueManager.getResolveInfo()
+        }
+    } else if (valueManager instanceof MultiReferenceValueManager) {
+        const retrievedResolveInfo = valueManager.getResolveInfos()[index]
+        if (retrievedResolveInfo !== undefined) {
+            return retrievedResolveInfo
+        }
+    }
+    return undefined
+}
+
+/**
  * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
  * *Note*: the {@link Reference} passed is not taken into account (yet).
  * This function is **export**ed for testing purposes *only*,
  * so don’t export from `index.ts`.
  */
 export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (target, coordinates) => {
-    const valueManager = coordinates.container.getReferenceValueManager(coordinates.link)
-    if (valueManager instanceof SingleReferenceValueManager) {
-        if (valueManager.getResolveInfo() !== undefined) {
-            return valueManager.getResolveInfo()
-        }
-    } else if (valueManager instanceof MultiReferenceValueManager) {
-        const retrievedResolveInfo = valueManager.getResolveInfos()[coordinates.index]
-        if (retrievedResolveInfo !== undefined) {
-            return retrievedResolveInfo
-        }
+    const maybeResolvedInfo = resolveInfoFrom(coordinates)
+    if (maybeResolvedInfo !== undefined) {
+        return maybeResolvedInfo
     }
     if ("name" in target) {
         // evaluating `target.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
