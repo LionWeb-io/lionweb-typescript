@@ -179,7 +179,9 @@ export class Forest {
      * Applies the given `deltas`, taking care of updating the state of the internal ID mapping.
      */
     applyDeltas = (deltas: IDelta[]) => {
-        deltas.forEach((delta) => this.applyDelta(delta))
+        for (const delta of deltas) {
+            this.applyDelta(delta)
+        }
     }
 
 }

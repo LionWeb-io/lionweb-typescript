@@ -380,7 +380,9 @@ export const applyDelta = deltaApplier()
  * ```
  */
 export const applyDeltasWithLookup = (idMapping: IdMapping, deltas: IDelta[], updatablePartitions?: () => INodeBase[]): void => {
-    deltas.forEach((delta) => applyDeltaWithLookup(idMapping, delta, updatablePartitions))
+    for (const delta of deltas) {
+        applyDeltaWithLookup(idMapping, delta, updatablePartitions)
+    }
 }
 
 

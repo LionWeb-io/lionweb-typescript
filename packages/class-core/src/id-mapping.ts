@@ -94,8 +94,9 @@ export class IdMapping {
             this.nodesById[node.id] = node
         }
         if (node instanceof NodeBase) {
-            node.children   // recurse into all children
-                .forEach((child) => this.updateWith(child))
+            for (const child of node.children) {
+                this.updateWith(child)
+            }
         }
         // TODO  figure out when it's really necessary to call this, as it's potentially *very* expensive
     }

@@ -30,11 +30,11 @@ import { DeltaReceiver } from "./deltas/index.js"
 export const combinedLanguageBaseLookupFor = (languageBases: ILanguageBase[]): ((language: Language) => ILanguageBase) => {
     // create lookup map:
     const languageKey2version2base: { [key: string]: { [version: string]: ILanguageBase } } = {}
-    languageBases.forEach((languageBase) => {
+    for (const languageBase of languageBases) {
         const {key, version} = languageBase.language
         const version2base = lazyMapGet(languageKey2version2base, key, () => ({}))
         lazyMapGet(version2base, version, () => languageBase)
-    })
+    }
 
     return (language) => {
         const {key, version, name} = language
