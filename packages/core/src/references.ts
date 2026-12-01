@@ -24,8 +24,9 @@ export class UnresolvedReference {
 
 /**
  * A singleton representing an unset reference that’s meant to be set,
- * distinguishing that from a reference that’s intentionally not set
- *  — which can only happen if that reference is (defined as) optional.
+ * distinguishing that from a reference that’s intentionally not set.
+ * This is particularly useful to satisfy requiredness on the level of the TypeScript type system,
+ * e.g. in the definition of the TS types for the LionCore M3.
  */
 export const referenceToSet = Symbol("<unset reference>")
 
