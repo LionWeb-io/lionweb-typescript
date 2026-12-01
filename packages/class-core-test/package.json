@@ -31,7 +31,7 @@
         "@lionweb/ts-utils": "0.11.0-beta.0",
         "chai": "6.2.2",
         "mobx": "6.16.1",
-        "mocha": "11.8.0"
+        "mocha": "12.0.3"
     },
     "devDependencies": {
         "@types/chai": "5.2.3",

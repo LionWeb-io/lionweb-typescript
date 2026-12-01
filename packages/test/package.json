@@ -29,7 +29,7 @@
         "chai": "6.2.2",
         "degit": "3.8.0",
         "jszip": "3.10.2",
-        "mocha": "11.8.0"
+        "mocha": "12.0.3"
     },
     "dependencies": {
         "@lionweb/archive": "0.11.0-beta.0",
