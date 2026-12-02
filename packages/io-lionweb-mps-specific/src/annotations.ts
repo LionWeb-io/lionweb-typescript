@@ -33,8 +33,8 @@ export const ioLionWebMpsSpecificAnnotationsFrom = (node: M3Concept): IoLionWebM
 
 
 /**
- * Replaces stated version "0" of language "io-lionweb-mps-specific" with its actual version.
+ * @return the {@link LionWebJsonChunk chunk} in which every occurrence of version "0" of language "io-lionweb-mps-specific" is replaced with the actual version.
  */
-export const repairIoLionWebMpsSpecificAnnotations = (serializationChunk: LionWebJsonChunk) =>
+export const withRepairedIoLionWebMpsSpecificAnnotations = (serializationChunk: LionWebJsonChunk) =>
     withUpdatedLanguageVersions(serializationChunk, { languages: [ioLionWebMpsSpecificLanguage] })
 

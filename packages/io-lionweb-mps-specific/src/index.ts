@@ -15,7 +15,7 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-export { ioLionWebMpsSpecificAnnotationsFrom, repairIoLionWebMpsSpecificAnnotations } from "./annotations.js"
+export { ioLionWebMpsSpecificAnnotationsFrom, withRepairedIoLionWebMpsSpecificAnnotations } from "./annotations.js"
 export { ioLionWebMpsSpecificClassifiers, ioLionWebMpsSpecificLanguage } from "./definition.js"
 export { deserializeLanguagesWithIoLionWebMpsSpecificFrom } from "./deserializer.js"
 export type { IoLionWebMpsSpecificDeserializationData } from "./deserializer.js"

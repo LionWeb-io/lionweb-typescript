@@ -19,7 +19,7 @@ import { AccumulatingProblemReporter } from "@lionweb/core"
 import {
     deserializeLanguagesWithIoLionWebMpsSpecificFrom,
     ioLionWebMpsSpecificLanguage,
-    repairIoLionWebMpsSpecificAnnotations
+    withRepairedIoLionWebMpsSpecificAnnotations
 } from "@lionweb/io-lionweb-mps-specific"
 import { LionWebJsonChunk } from "@lionweb/json"
 import { readFileAsJsonSync } from "@lionweb/node-utils"
@@ -31,7 +31,7 @@ describe(`repairing w.r.t. ${mpsLanguageName} annotations`, () => {
 
     it(`works on space-demo languages`, () => {
         const languagesJson = readFileAsJsonSync(`artifacts/${mpsLanguageName}/space.languages.json`) as LionWebJsonChunk
-        const repairedLanguagesJson = repairIoLionWebMpsSpecificAnnotations(languagesJson)
+        const repairedLanguagesJson = withRepairedIoLionWebMpsSpecificAnnotations(languagesJson)
         const problemReporter = new AccumulatingProblemReporter()
         deserializeLanguagesWithIoLionWebMpsSpecificFrom({ serializationChunk: repairedLanguagesJson, problemReporter })
         equal(problemReporter.allProblems.length, 0)
