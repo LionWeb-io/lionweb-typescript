@@ -4,6 +4,7 @@
 
 * **Breaking change!** Remove the deprecated (and legacy) `deserializeLanguagesWithIoLionWebMpsSpecific` function — use `deserializeLanguagesWithIoLionWebMpsSpecificFrom` instead.
 * Add support for structured data types in the `textualizationOfAnnotationsIn` textualizer function.
+* **Breaking change!** Rename the `repairIoLionWebMpsSpecificAnnotations` function to `withRepairedIoLionWebMpsSpecificAnnotations` — also to highlight that it returns a chunk, instead of doing in-place replacement.
 
 
 ## 0.10.0
