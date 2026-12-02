@@ -15,8 +15,14 @@
 // SPDX-FileCopyrightText: 2026 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import { Language } from "@lionweb/core"
 import { LionWebJsonChunk, LionWebJsonMetaPointer, LionWebKey, LionWebVersion, chunkTransformerWith } from "@lionweb/json"
 
+
+/**
+ * Type def. for maps from *language key* to *language version _to set to_*.
+ */
+export type VersionMap = Record<LionWebKey, LionWebVersion>
 
 /**
  * Configuration for version replacement.
@@ -25,19 +31,28 @@ import { LionWebJsonChunk, LionWebJsonMetaPointer, LionWebKey, LionWebVersion, c
  * that lists languages for which the version needs to remain stable.
  */
 export type VersionReplacementConfiguration = Partial<{
+
+    /**
+     * Languages to update for, and *to* the stated version of the languages passed.
+     */
+    languages: Language[]
+
     /**
      * A map from *language key* to *language version _to set to_*.
      * Any meta pointer referencing that language gets its version set to the value in the map.
+     * This takes precedence over `languages`.
      */
-    versionMap: Record<LionWebKey, LionWebVersion>,
+    versionMap: VersionMap
+
     /**
      * A version to set in ***every*** meta pointer,
-     * _except_ for meta pointers referencing a language present in `versionMap`
-     * (which takes precedence.)
+     * _except_ for meta pointers referencing a language present in either `versionMap` or `languages`
+     * (which take precedence.)
      *
      * This is useful for migrations of one language, or version-uniform languages.
      */
     overallReplacementVersion: LionWebVersion
+
 }>
 
 /**
@@ -46,10 +61,16 @@ export type VersionReplacementConfiguration = Partial<{
  */
 export const withUpdatedLanguageVersions = (
     chunk: LionWebJsonChunk,
-    { versionMap, overallReplacementVersion }: VersionReplacementConfiguration
+    { languages, versionMap: preVersionMap, overallReplacementVersion }: VersionReplacementConfiguration
 ): LionWebJsonChunk => {
+    const versionMap: VersionMap = {
+        ...(Object.fromEntries(
+            (languages ?? []).map(({ key, version }) => [key, version])
+        )),
+        ...preVersionMap
+    }
     const updatedLanguageTo = (languageKey: LionWebKey, currentVersion: LionWebVersion): LionWebVersion =>
-        versionMap && languageKey in versionMap
+        languageKey in versionMap
             ? versionMap[languageKey]
             : (overallReplacementVersion ?? currentVersion)
     const updatedMetaPointer = ({ language, version, key }: LionWebJsonMetaPointer): LionWebJsonMetaPointer => ({

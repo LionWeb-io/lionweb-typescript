@@ -12,7 +12,7 @@
 
 * Add a `languagesUsedIn` function, to compute which language versions are used by a serialization chunk’s nodes.
 
-* Add a `withUpdatedLanguageVersions` function, and a corresponding `VersionReplacementConfiguration` configuration type, to update stated versions of languages used in a serialization chunk.
+* Add a `withUpdatedLanguageVersions` function, and corresponding `VersionMap` and VersionReplacementConfiguration` configuration types, to update stated versions of languages used in a serialization chunk.
 
 * Improve `looksLikeSerializedLanguages` function to check (against the correct) key and version of a version of the LionCore language.
 
