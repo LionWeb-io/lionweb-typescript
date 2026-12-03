@@ -25,9 +25,8 @@ import {
 } from "@lionweb/class-core"
 import {
     ClientItemLogger,
-    Command,
+    ClientToRepositoryMessage,
     deltaToCommandTranslator,
-    Event,
     eventToDeltaTranslator,
     GetAvailableIdsRequest,
     GetAvailableIdsResponse,
@@ -37,9 +36,11 @@ import {
     ListPartitionsRequest,
     ListPartitionsResponse,
     Message,
-    QueryMessage,
+    QueryRequestMessage,
+    QueryResponseMessage,
     ReconnectRequest,
     ReconnectResponse,
+    RepositoryToClientMessage,
     SemanticLogger,
     semanticLoggerFunctionFrom,
     SignOffRequest,
@@ -59,7 +60,7 @@ import { MessageRelatedClientState } from "./state.js"
 /**
  * Type def. for a {@link LowLevelClientInstantiator} with type arguments suitable for a LionWeb delta protocol-compliant client.
  */
-export type LionWebDeltaProtocolLowLevelClientInstantiator = LowLevelClientInstantiator<Event | QueryMessage, Command | QueryMessage>
+export type LionWebDeltaProtocolLowLevelClientInstantiator = LowLevelClientInstantiator<RepositoryToClientMessage, ClientToRepositoryMessage>
 
 
 /**
@@ -98,7 +99,7 @@ export class LionWebClient {
         public readonly clientId: LionWebId,
         public readonly forest: Forest,
         private readonly messageRelatedClientState: MessageRelatedClientState,
-        private readonly lowLevelClient: LowLevelClient<Command | QueryMessage>
+        private readonly lowLevelClient: LowLevelClient<ClientToRepositoryMessage>
     ) {}
 
     static async create({
@@ -174,7 +175,7 @@ export class LionWebClient {
             lowLevelClientInstantiator({
                 url,
                 clientId,
-                receiveMessageOnClient: messageRelatedClientState.receiveMessageOnClient.bind(messageRelatedClientState)
+                handleMessage: messageRelatedClientState.handleMessage.bind(messageRelatedClientState)
                 /* no logging parameter */
             })
 
@@ -210,8 +211,8 @@ export class LionWebClient {
      * and that the `resolve` callback of the associated `Promise` is stored so the promise can be resolved,
      * so that query call can be `await`ed.
      */
-    private readonly makeQuery = <QMT extends QueryMessage>(queryRequest: QMT): Promise<QueryMessage> =>
-        new Promise((resolveResponse: (value: QueryMessage) => void, rejectResponse) => {
+    private readonly makeQuery = <QReqMT extends QueryRequestMessage, QRespMT extends QueryResponseMessage>(queryRequest: QReqMT): Promise<QRespMT> =>
+        new Promise((resolveResponse: (value: QRespMT) => void, rejectResponse) => {
             this.messageRelatedClientState.registerMessageReceivers(
                 queryRequest.queryId,
                 {

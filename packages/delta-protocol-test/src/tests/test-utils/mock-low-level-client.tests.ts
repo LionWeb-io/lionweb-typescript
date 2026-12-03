@@ -42,11 +42,11 @@ describe("mock low-level client", async function() {
     // positive tests:
 
     const dummyLowLevelClientParametersWith = <TMessageForClient>(
-        receiveMessageOnClient: (message: TMessageForClient) => void
+        handleMessage: (message: TMessageForClient) => void
     ): LowLevelClientParameters<TMessageForClient> => ({
         url: "",
         clientId: "",
-        receiveMessageOnClient
+        handleMessage
     })
 
     it("responds to a query for which it has a response configured", async function() {

@@ -26,13 +26,23 @@ export interface QueryMessage extends DeltaAdditionalInfo {
     queryId: LionWebId
 }
 
+/**
+ * Super interface for just query request messages.
+ */
+export interface QueryRequestMessage extends QueryMessage {}
+
+/**
+ * Super interface for just query response messages.
+ */
+export interface QueryResponseMessage extends QueryMessage {}
+
 
 /**
  * “Abstract” interface for custom queries’ requests.
  *
  * § 5.3.1 (request)
  */
-export interface CustomQueryRequest extends QueryMessage {
+export interface CustomQueryRequest extends QueryRequestMessage {
     messageKind: CustomMessageKind
 }
 
@@ -41,7 +51,7 @@ export interface CustomQueryRequest extends QueryMessage {
  *
  * § 5.3.1 (response)
  */
-export interface CustomQueryResponse extends QueryMessage {
+export interface CustomQueryResponse extends QueryResponseMessage {
     /*
      * messageKind to be specified:
      *  - MUST adhere to the same format as identifiers,
@@ -55,7 +65,7 @@ export interface CustomQueryResponse extends QueryMessage {
 // in order of the specification (§ 5.5):
 
 /** § 5.5.1.1 (response) */
-export interface ErrorResponse extends QueryMessage {
+export interface ErrorResponse extends QueryResponseMessage {
     messageKind: "ErrorResponse"
     errorCode: string
     message: string
@@ -63,7 +73,7 @@ export interface ErrorResponse extends QueryMessage {
 
 
 /** § 5.5.1.2 (response) */
-export interface ContinuedQueryResponse extends QueryMessage, ContinuedChunkMessage {
+export interface ContinuedQueryResponse extends QueryResponseMessage, ContinuedChunkMessage {
     messageKind: "ContinuedQueryResponse"
 }
 
@@ -75,55 +85,55 @@ export interface SubscribeToPartitionChangesParameters {
 
 
 /** § 5.5.2.1 (request) */
-export interface SubscribeToChangingPartitionsRequest extends QueryMessage, SubscribeToPartitionChangesParameters {
+export interface SubscribeToChangingPartitionsRequest extends QueryRequestMessage, SubscribeToPartitionChangesParameters {
     messageKind: "SubscribeToChangingPartitionsRequest"
 }
 
 /** § 5.5.2.1 (response) */
-export interface SubscribeToChangingPartitionsResponse extends QueryMessage {
+export interface SubscribeToChangingPartitionsResponse extends QueryResponseMessage {
     messageKind: "SubscribeToChangingPartitionsResponse"
 }
 
 
 /** § 5.5.2.2 (request) */
-export interface InformAboutChangingPartitionsRequest extends QueryMessage, SubscribeToPartitionChangesParameters {
+export interface InformAboutChangingPartitionsRequest extends QueryRequestMessage, SubscribeToPartitionChangesParameters {
     messageKind: "InformAboutChangingPartitionsRequest"
     depthLimit: number
 }
 
 /** § 5.5.2.2 (response) */
-export interface InformAboutChangingPartitionsResponse extends QueryMessage {
+export interface InformAboutChangingPartitionsResponse extends QueryResponseMessage {
     messageKind: "InformAboutChangingPartitionsResponse"
 }
 
 
 /** § 5.5.2.3 (request) */
-export interface SubscribeToPartitionContentsRequest extends QueryMessage {
+export interface SubscribeToPartitionContentsRequest extends QueryRequestMessage {
     messageKind: "SubscribeToPartitionContentsRequest"
     partition: LionWebId
 }
 
 /** § 5.5.2.3 (response) */
-export interface SubscribeToPartitionContentsResponse extends QueryMessage, SplittableMessage {
+export interface SubscribeToPartitionContentsResponse extends QueryResponseMessage, SplittableMessage {
     messageKind: "SubscribeToPartitionContentsResponse"
     contents: /* single */ LionWebJsonDeltaChunk
 }
 
 
 /** § 5.5.2.4 (request) */
-export interface UnsubscribeFromPartitionContentsRequest extends QueryMessage {
+export interface UnsubscribeFromPartitionContentsRequest extends QueryRequestMessage {
     messageKind: "UnsubscribeFromPartitionContentsRequest"
     partition: LionWebId
 }
 
 /** § 5.5.2.4 (response) */
-export interface UnsubscribeFromPartitionContentsResponse extends QueryMessage {
+export interface UnsubscribeFromPartitionContentsResponse extends QueryResponseMessage {
     messageKind: "UnsubscribeFromPartitionContentsResponse"
 }
 
 
 /** § 5.5.3.1 (request) */
-export interface SignOnRequest extends QueryMessage {
+export interface SignOnRequest extends QueryRequestMessage {
     messageKind: "SignOnRequest"
     deltaProtocolVersion: "2026.1"
     clientId: LionWebId
@@ -131,25 +141,25 @@ export interface SignOnRequest extends QueryMessage {
 }
 
 /** § 5.5.3.1 (response) */
-export interface SignOnResponse extends QueryMessage {
+export interface SignOnResponse extends QueryResponseMessage {
     messageKind: "SignOnResponse"
     participationId: LionWebId
 }
 
 
 /** § 5.5.3.2 (request) */
-export interface SignOffRequest extends QueryMessage {
+export interface SignOffRequest extends QueryRequestMessage {
     messageKind: "SignOffRequest"
 }
 
 /** § 5.5.3.2 (response) */
-export interface SignOffResponse extends QueryMessage {
+export interface SignOffResponse extends QueryResponseMessage {
     messageKind: "SignOffResponse"
 }
 
 
 /** § 5.5.3.3 (request) */
-export interface ReconnectRequest extends QueryMessage {
+export interface ReconnectRequest extends QueryRequestMessage {
     messageKind: "ReconnectRequest"
     deltaProtocolVersion: "2026.1"
     clientId: LionWebId
@@ -159,45 +169,45 @@ export interface ReconnectRequest extends QueryMessage {
 }
 
 /** § 5.5.3.3 (response) */
-export interface ReconnectResponse extends QueryMessage {
+export interface ReconnectResponse extends QueryResponseMessage {
     messageKind: "ReconnectResponse"
     lastSentSequenceNumber: number
 }
 
 
 /** § 5.5.4.1 (request) */
-export interface GetAvailableIdsRequest extends QueryMessage {
+export interface GetAvailableIdsRequest extends QueryRequestMessage {
     messageKind: "GetAvailableIdsRequest"
     count: number
 }
 
 /** § 5.5.4.1 (response) */
-export interface GetAvailableIdsResponse extends QueryMessage {
+export interface GetAvailableIdsResponse extends QueryResponseMessage {
     messageKind: "GetAvailableIdsResponse"
     ids: LionWebId[]
 }
 
 
 /** § 5.5.4.2 (request) */
-export interface ListPartitionsRequest extends QueryMessage {
+export interface ListPartitionsRequest extends QueryRequestMessage {
     messageKind: "ListPartitionsRequest"
     depthLimit: number
 }
 
 /** § 5.5.4.2 (response) */
-export interface ListPartitionsResponse extends QueryMessage, SplittableMessage {
+export interface ListPartitionsResponse extends QueryResponseMessage, SplittableMessage {
     messageKind: "ListPartitionsResponse"
     partitions: /* shallow */ LionWebJsonDeltaChunk
 }
 
 
 /** § 5.5.4.3 (request) */
-export interface ListAndSubscribePartitionsRequest extends QueryMessage {
+export interface ListAndSubscribePartitionsRequest extends QueryRequestMessage {
     messageKind: "ListAndSubscribePartitionsRequest"
 }
 
 /** § 5.5.4.3 (response) */
-export interface ListAndSubscribePartitionsResponse extends QueryMessage, SplittableMessage {
+export interface ListAndSubscribePartitionsResponse extends QueryResponseMessage, SplittableMessage {
     messageKind: "ListAndSubscribePartitionsResponse"
     partitions: /* multi */ LionWebJsonDeltaChunk
 }
@@ -228,7 +238,7 @@ const queryMessageKinds = [
 
 const queryResponseMessageKinds = mapFrom(queryMessageKinds, (str) => `${str}Response`, (_) => true)
 
-export const isQueryResponse = (message: Message): message is QueryMessage =>
+export const isQueryResponse = (message: Message): message is QueryResponseMessage =>
     message.messageKind in queryResponseMessageKinds
 
 export const isErrorResponse = (message: Message): message is ErrorResponse =>
@@ -240,9 +250,9 @@ export const isContinuedQueryResponse = (message: Message): message is Continued
 /**
  * (See § 3.7.1 of the specification of the delta protocol.)
  *
- * @return the name of the property of the given {@link QueryMessage} that holds the chunk that may be split, or `undefined` if the given `message` isn’t splittable.
+ * @return the name of the property of the given {@link QueryResponseMessage} that holds the chunk that may be split, or `undefined` if the given `message` isn’t splittable.
  */
-export const maybeChunkPropertyForSplittableQueryResponse = (message: QueryMessage): (string | undefined) => {
+export const maybeChunkPropertyForSplittableQueryResponse = (message: QueryResponseMessage): (string | undefined) => {
     switch (message.messageKind) {
         case "SubscribeToPartitionContentsResponse": return "contents"
         case "ListPartitions": return "partitions"

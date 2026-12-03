@@ -28,7 +28,7 @@ import {
     maybeChunkPropertyForSplittableEvent,
     maybeChunkPropertyForSplittableQueryResponse,
     Message,
-    QueryMessage,
+    RepositoryToClientMessage,
     SplittableMessage
 } from "@lionweb/delta-protocol-common"
 import { LionWebId } from "@lionweb/json"
@@ -45,6 +45,13 @@ export type MessageReceivers = {
     resolve: (value: Message) => void
     reject: (error: ErrorResponse | Error) => void
 }
+
+
+/**
+ * Type def. for functions that handle messages sent by a repository,
+ * and received by a client.
+ */
+export type RepositoryToClientMessageHandler = (message: RepositoryToClientMessage) => void
 
 
 /**
@@ -102,7 +109,7 @@ export class MessageRelatedClientState {
     private readonly chunkingInfoByQueryId: { [queryId: string]: ChunkingInfo } = {}
     private readonly chunkingInfoByEventSequenceNumber: { [sequenceNumber: number]: ChunkingInfo } = {}
 
-    public readonly receiveMessageOnClient: (message: Event | QueryMessage) => void
+    public readonly handleMessage: RepositoryToClientMessageHandler
 
     constructor(
         processEvent: (event: Event) => void,
@@ -147,7 +154,7 @@ export class MessageRelatedClientState {
         const priorityQueue = new PriorityQueue<Event>(({ sequenceNumber }) => sequenceNumber, 1, _processEvent)
             // Note: sequenceNumber must be a POSITIVE integer according to the specification, so >= 1.
 
-        this.receiveMessageOnClient = (message: Event | QueryMessage) => {
+        this.handleMessage = (message: RepositoryToClientMessage) => {
             clientItemLogger.receivedMessage(message)
             if (isQueryResponse(message)) {
                 const { queryId } = message
