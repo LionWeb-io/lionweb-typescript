@@ -44,8 +44,8 @@ import { LionCore_builtinsBase, PropertyChangedDelta } from "@lionweb/class-core
 import { metaPointerForFeature } from "@lionweb/core"
 import { defaultTestClientParameters } from "../test-utils/client-parameters.js"
 import { asLowLevelClientLogger } from "../test-utils/logging.js"
-import { mockLionWebClientTestFixture } from "../test-utils/mock-client.js"
 import { mockLowLevelClientInstantiator } from "../test-utils/mock-low-level-client.js"
+import { lionWebClientTestFixture } from "../test-utils/test-client.js"
 import { noOpEvent } from "../test-utils/events.js"
 
 
@@ -212,7 +212,7 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("partition gets added to the client’s forest after receiving a PartitionAdded event", async function() {
-        const { lionWebClient, handleMessageReceivedByClient } = await mockLionWebClientTestFixture(semanticConsoleLogger)
+        const { lionWebClient, handleMessageReceivedByClient } = await lionWebClientTestFixture({ semanticLogger: semanticConsoleLogger })
         expect(lionWebClient.forest.partitions.length).to.equal(0)
 
         handleMessageReceivedByClient({
@@ -240,7 +240,7 @@ describe("implementation of LionWeb client", async function() {
 
     it("applies a remote property update to a locally added child", async () => {
         // Arrange:
-        const { lionWebClient, handleMessageReceivedByClient } = await mockLionWebClientTestFixture(semanticConsoleLogger)
+        const { lionWebClient, handleMessageReceivedByClient } = await lionWebClientTestFixture({ semanticLogger: semanticConsoleLogger })
         const { forest } = lionWebClient
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition") as TestPartition
         forest.addPartition(partition)
@@ -269,7 +269,7 @@ describe("implementation of LionWeb client", async function() {
         const { INamed_name } = LionCore_builtinsBase.INSTANCE
 
         // Arrange:
-        const { lionWebClient, handleMessageReceivedByClient, deltasSent } = await mockLionWebClientTestFixture(semanticConsoleLogger)
+        const { lionWebClient, handleMessageReceivedByClient, deltasEmitted } = await lionWebClientTestFixture({ semanticLogger: semanticConsoleLogger })
         const { forest } = lionWebClient
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect((forest as any).receiveDelta).to.not.be.undefined
@@ -306,13 +306,13 @@ describe("implementation of LionWeb client", async function() {
         const testPartition = forest.partitions[0] as TestPartition
         expect(testPartition.receiveDelta).to.not.be.undefined
         expect(testPartition.name).to.equal("my test partition")
-        expect(deltasSent).to.deep.equal([])
+        expect(deltasEmitted).to.deep.equal([])
 
         // Act:
         testPartition.name = "partition name"
 
         // Assert:
-        expect(deltasSent).to.deep.equal([
+        expect(deltasEmitted).to.deep.equal([
             new PropertyChangedDelta(
                 testPartition,  // (also need object equality, not just deep-equality — see next expect-ation)
                 INamed_name,
@@ -320,11 +320,11 @@ describe("implementation of LionWeb client", async function() {
                 "partition name"
             )
         ])
-        expect((deltasSent[0] as PropertyChangedDelta<unknown>).node).to.equal(testPartition)
+        expect((deltasEmitted[0] as PropertyChangedDelta<unknown>).node).to.equal(testPartition)
     })
 
     it("CompositeEvent handling skips queued events (issue #390)", async function() {
-        const { lionWebClient, handleMessageReceivedByClient } = await mockLionWebClientTestFixture()
+        const { lionWebClient, handleMessageReceivedByClient } = await lionWebClientTestFixture()
         const peekLastProcessedSequenceNumber = () =>
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             ((lionWebClient as any).messageRelatedClientState as MessageRelatedClientState).lastReceivedSequenceNumber
@@ -359,7 +359,7 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("reconnect throws when not signed on", async function() {
-        const { lionWebClient } = await mockLionWebClientTestFixture()
+        const { lionWebClient } = await lionWebClientTestFixture()
         return expectError(() => lionWebClient.reconnect("query-reconnect"), `can’t reconnect without a participation`)
     })
 

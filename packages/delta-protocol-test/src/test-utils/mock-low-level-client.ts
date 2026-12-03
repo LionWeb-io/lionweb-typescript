@@ -31,7 +31,7 @@ import {
 } from "@lionweb/delta-protocol-common"
 
 /**
- * @return a {@link LowLevelClientInstantiator} instance that can be passed to {@link LionWebClient}`.createNode(...)`,
+ * @return a {@link LowLevelClientInstantiator} instance that can be passed to {@link LionWebClient}`.create(...)`,
  * so that the latter can instantiate a suitable {@link LowLevelClient} mock instance without the need for an actual WebSocket connection.
  * @param commandResponsesById the {@link Event} responses for commands issued by client, indexed by their command ID.
  * @param queryResponsesById the {@link QueryResponseMessage} responses for queries issued by the client, indexed by their query ID.

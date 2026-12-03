@@ -26,35 +26,56 @@ import { defaultTestClientParameters } from "./client-parameters.js"
 
 
 /**
- * A type def. for a test fixture, consisting of a mock {@link LionWebClient LionWeb client},
- * a `handleMessageReceivedByClient` that can be used to mock a repository sending messages,
- * and the deltas generated from the client’s {@link Forest forest}.
+ * A type def. for a test fixture to test the logic of {@link LionWebClient} with.
  */
-export type MockLionWebClientTestFixture = {
+export type LionWebClientTestFixture = {
+    /**
+     * A {@link LionWebClient LionWeb client} which has a mock low-level client.
+     */
     lionWebClient: LionWebClient
+    /**
+     * A {@link RepositoryToClientMessageHandler function that handles the messages received by `lionWebClient` from the repository}.
+     * Invoke this function to mock a repository.
+     */
     handleMessageReceivedByClient: RepositoryToClientMessageHandler
-    deltasSent: IDelta[]
+    /**
+     * The {@link IDelta deltas} generated from the client’s {@link Forest forest}.
+     */
+    deltasEmitted: IDelta[]
 }
 
 /**
- * @return a {@link MockLionWebClientTestFixture}, with the optionally-passed {@link SemanticLogger} used for semantic logging.
+ * A type def. for the configuration of a {@link LionWebClientTestFixture}.
  */
-export const mockLionWebClientTestFixture = async (semanticLogger?: SemanticLogger): Promise<MockLionWebClientTestFixture> => {
+export type LionWebClientTestFixtureConfiguration = Partial<{
+    semanticLogger: SemanticLogger
+}>
+
+/**
+ * @return a {@link LionWebClientTestFixture}, with the optionally-passed {@link SemanticLogger} used for semantic logging.
+ */
+export const lionWebClientTestFixture = async (configuration?: LionWebClientTestFixtureConfiguration): Promise<LionWebClientTestFixture> => {
+    const { semanticLogger } = configuration ?? {}
+    const messagesSent: ClientToRepositoryMessage[] = []
     let interceptedMessageHandler: RepositoryToClientMessageHandler
-    const lowLevelClientInstantiator: LionWebDeltaProtocolLowLevelClientInstantiator = ({ handleMessageReceivedByClient }) => {
-        interceptedMessageHandler = handleMessageReceivedByClient
-        return Promise.resolve({
-            sendMessage: (_: ClientToRepositoryMessage) => Promise.resolve(),
-            disconnect: () => Promise.resolve()
-        })
-    }
-    const deltasSent: IDelta[] = []
+    const lowLevelClientInstantiator: LionWebDeltaProtocolLowLevelClientInstantiator =
+        ({ handleMessageReceivedByClient }) => {
+            interceptedMessageHandler = handleMessageReceivedByClient
+            return Promise.resolve({
+                sendMessage: (message: ClientToRepositoryMessage) => {
+                    messagesSent.push(message)
+                    return Promise.resolve()
+                },
+                disconnect: () => Promise.resolve()
+            })
+        }
+    const deltasEmitted: IDelta[] = []
     const lionWebClient = await LionWebClient.create({
         ...defaultTestClientParameters,
         lowLevelClientInstantiator,
         instantiateDeltaReceiverForwardingTo: (commandSender) =>
             (delta) => {
-                deltasSent.push(delta)
+                deltasEmitted.push(delta)
                 commandSender(delta)
             },
         semanticLogger
@@ -66,7 +87,7 @@ export const mockLionWebClientTestFixture = async (semanticLogger?: SemanticLogg
     return {
         lionWebClient,
         handleMessageReceivedByClient: interceptedMessageHandler!,
-        deltasSent
+        deltasEmitted
     }
 }
 
