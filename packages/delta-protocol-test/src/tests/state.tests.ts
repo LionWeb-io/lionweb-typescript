@@ -60,13 +60,13 @@ describe("message-related client state", () => {
     it("updates the lastReceivedSequenceNumber", () => {
         const state = newSimpleTestState()
 
-        state.receiveMessageOnClient(noOpEvent(1))
+        state.handleMessage(noOpEvent(1))
         expect(state.lastReceivedSequenceNumber).to.equal(1)
 
-        state.receiveMessageOnClient(noOpEvent(3))
+        state.handleMessage(noOpEvent(3))
         expect(state.lastReceivedSequenceNumber).to.equal(1)
 
-        state.receiveMessageOnClient(noOpEvent(2))
+        state.handleMessage(noOpEvent(2))
         expect(state.lastReceivedSequenceNumber).to.equal(3)
     })
 
@@ -93,14 +93,14 @@ describe("message-related client state", () => {
         const commandId = "cmd-alpha"
         state.registerIssuedCommandId(commandId)
 
-        state.receiveMessageOnClient(noOpEvent(1, { commandId, participationId: participationA }))
+        state.handleMessage(noOpEvent(1, { commandId, participationId: participationA }))
         expect(eventsToProcess).to.deep.equal([])
         expect(clientLogItems.length).to.equal(2)
         expect(clientLogItems[1] instanceof ClientDidNotApplyEventFromOwnCommand).to.equal(true)
         expect((clientLogItems[1] as ClientDidNotApplyEventFromOwnCommand).originatingCommandId).to.equal(commandId)
 
         const event2 = noOpEvent(2, { commandId, participationId: "participation-B" })
-        state.receiveMessageOnClient(event2)
+        state.handleMessage(event2)
         expect(eventsToProcess).to.deep.equal([event2])
         expect(clientLogItems.length).to.equal(3)
     })
@@ -111,7 +111,7 @@ describe("message-related client state", () => {
         const participationId = "participation-A"
         state.signOnWith(participationId)
         const commandId = "command-alt-delete"
-        state.receiveMessageOnClient(noOpEvent(1, { commandId, participationId }))
+        state.handleMessage(noOpEvent(1, { commandId, participationId }))
         expect(clientLogItems.length).to.equal(2)
         expect(clientLogItems[1] instanceof ClientIssuedWarning).to.equal(true)
         expect((clientLogItems[1] as ClientIssuedWarning).message).to.equal(`received an event stating to have this client as origin (through participation ID "participation-A") without a registration of one or more command IDs ("${commandId}")`)
@@ -121,7 +121,7 @@ describe("message-related client state", () => {
         const [state, eventsToProcess, _clientLogItems] = newTestFixture()
 
         const event = noOpEvent(1)
-        state.receiveMessageOnClient(event)
+        state.handleMessage(event)
         expect(eventsToProcess).to.deep.equal([event])
     })
 

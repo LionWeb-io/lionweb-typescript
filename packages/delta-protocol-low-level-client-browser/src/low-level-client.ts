@@ -35,7 +35,7 @@ type ClientState = "connecting" | "connected" | "disconnected"
  * @param optionalLoggingParameters Optional parameters regarding logging.
  */
 export const createBrowserLowLevelClient = async <TMessageForClient, TMessageToServer>(
-    { url, clientId, receiveMessageOnClient }: LowLevelClientParameters<TMessageForClient>,
+    { url, clientId, handleMessage }: LowLevelClientParameters<TMessageForClient>,
     optionalLogger?: LowLevelClientLogger<TMessageForClient, TMessageToServer>
 ): Promise<LowLevelClient<TMessageToServer>> => {
     const webSocket = new WebSocket(url)
@@ -73,7 +73,7 @@ export const createBrowserLowLevelClient = async <TMessageForClient, TMessageToS
             const { data } = event  // FIXME  inspect event.type &c.
             const message = tryParseJson(data, (message) => log({ message })) as TMessageForClient
             log({ receivedOnClient: message })
-            receiveMessageOnClient(message)
+            handleMessage(message)
         })
         webSocket.addEventListener("error", (event) => {
             const { error } = event as ErrorEvent

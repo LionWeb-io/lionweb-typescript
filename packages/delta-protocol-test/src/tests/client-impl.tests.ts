@@ -19,13 +19,21 @@ import { throws } from "assert"
 import { expect } from "chai"
 import { expectError } from "../test-utils/async.js"
 
-import { LionWebClient } from "@lionweb/delta-protocol-client"
 import {
+    LionWebClient,
+    MessageRelatedClientState,
+    RepositoryToClientMessageHandler
+} from "@lionweb/delta-protocol-client"
+import {
+    ClientToRepositoryMessage,
     CompositeEvent,
     Event,
     PartitionAddedEvent,
     PartitionDeletedEvent,
     PropertyAddedEvent,
+    QueryResponseMessage,
+    ReconnectRequest,
+    ReconnectResponse,
     semanticConsoleLogger,
     SignOffResponse,
     SignOnResponse,
@@ -204,10 +212,10 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("partition gets added to the client’s forest after receiving a PartitionAdded event", async function() {
-        const { lionWebClient, receiveMessageOnClient } = await mockLionWebClientTestFixture(semanticConsoleLogger)
+        const { lionWebClient, handleMessage } = await mockLionWebClientTestFixture(semanticConsoleLogger)
         expect(lionWebClient.forest.partitions.length).to.equal(0)
 
-        receiveMessageOnClient({
+        handleMessage({
             messageKind: "PartitionAdded",
             newPartition: {
                 nodes: [
@@ -232,7 +240,7 @@ describe("implementation of LionWeb client", async function() {
 
     it("applies a remote property update to a locally added child", async () => {
         // Arrange:
-        const { lionWebClient, receiveMessageOnClient } = await mockLionWebClientTestFixture(semanticConsoleLogger)
+        const { lionWebClient, handleMessage } = await mockLionWebClientTestFixture(semanticConsoleLogger)
         const { forest } = lionWebClient
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition") as TestPartition
         forest.addPartition(partition)
@@ -242,7 +250,7 @@ describe("implementation of LionWeb client", async function() {
         // Act:
         const child = forest.createNode(testLanguageBase.DataTypeTestConcept, "child") as DataTypeTestConcept
         partition.data = child
-        receiveMessageOnClient({
+        handleMessage({
             messageKind: "PropertyAdded",
             sequenceNumber: 1,
             node: "child",
@@ -261,13 +269,13 @@ describe("implementation of LionWeb client", async function() {
         const { INamed_name } = LionCore_builtinsBase.INSTANCE
 
         // Arrange:
-        const { lionWebClient, receiveMessageOnClient, deltasSent } = await mockLionWebClientTestFixture(semanticConsoleLogger)
+        const { lionWebClient, handleMessage, deltasSent } = await mockLionWebClientTestFixture(semanticConsoleLogger)
         const { forest } = lionWebClient
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect((forest as any).receiveDelta).to.not.be.undefined
 
         // Act:
-        receiveMessageOnClient({
+        handleMessage({
             messageKind: "PartitionAdded",
             newPartition: {
                 nodes: [
@@ -316,27 +324,27 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("CompositeEvent handling skips queued events (issue #390)", async function() {
-        const { lionWebClient, receiveMessageOnClient } = await mockLionWebClientTestFixture()
-        const peekLastReceivedSequenceNumber = () =>
+        const { lionWebClient, handleMessage } = await mockLionWebClientTestFixture()
+        const peekLastProcessedSequenceNumber = () =>
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (lionWebClient as any).messageRelatedClientState.lastReceivedSequenceNumber
+            ((lionWebClient as any).messageRelatedClientState as MessageRelatedClientState).lastReceivedSequenceNumber
 
-        receiveMessageOnClient(noOpEvent(2))
-        expect(peekLastReceivedSequenceNumber()).to.equal(-1)
+        handleMessage(noOpEvent(2))
+        expect(peekLastProcessedSequenceNumber()).to.be.undefined
 
-        receiveMessageOnClient(noOpEvent(4))
-        expect(peekLastReceivedSequenceNumber()).to.equal(-1)
+        handleMessage(noOpEvent(4))
+        expect(peekLastProcessedSequenceNumber()).to.be.undefined
 
-        receiveMessageOnClient(noOpEvent(1))
-        expect(peekLastReceivedSequenceNumber()).to.equal(2)
+        handleMessage(noOpEvent(1))
+        expect(peekLastProcessedSequenceNumber()).to.equal(2)
 
-        receiveMessageOnClient(noOpEvent(9))
-        expect(peekLastReceivedSequenceNumber()).to.equal(2)
+        handleMessage(noOpEvent(9))
+        expect(peekLastProcessedSequenceNumber()).to.equal(2)
 
-        receiveMessageOnClient(noOpEvent(3))
-        expect(peekLastReceivedSequenceNumber()).to.equal(4)
+        handleMessage(noOpEvent(3))
+        expect(peekLastProcessedSequenceNumber()).to.equal(4)
 
-        receiveMessageOnClient({
+        handleMessage({
             messageKind: "CompositeEvent",
             sequenceNumber: 5,
             parts: [
@@ -347,7 +355,74 @@ describe("implementation of LionWeb client", async function() {
             originCommands: [],
             additionalInfos: []
         } satisfies CompositeEvent as Event)
-        expect(peekLastReceivedSequenceNumber()).to.equal(9)
+        expect(peekLastProcessedSequenceNumber()).to.equal(9)
+    })
+
+    it("reconnect throws when not signed on", async function() {
+        const { lionWebClient } = await mockLionWebClientTestFixture()
+        return expectError(() => lionWebClient.reconnect("query-reconnect"), `can’t reconnect without a participation`)
+    })
+
+    it("reconnect throws when no events have been processed yet", async function() {
+        const lionWebClient = await LionWebClient.create({
+            ...defaultTestClientParameters,
+            lowLevelClientInstantiator: mockLowLevelClientInstantiator(
+                {},
+                {
+                    "query-1": {
+                        messageKind: "SignOnResponse",
+                        queryId: "query-1",
+                        participationId: "participation-a",
+                        additionalInfos: []
+                    } as SignOnResponse
+                }
+            )
+        })
+        await lionWebClient.signOn("query-1", "myRepo")
+        return expectError(() => lionWebClient.reconnect("query-reconnect"), `reconnection doesn’t make sense before any events have been received`)
+    })
+
+    it("reconnect sends the last processed sequence number, and ignores the lastSentSequenceNumber of the response", async function() {
+        const sentMessages: ClientToRepositoryMessage[] = []
+        let handleMessageOnClient: RepositoryToClientMessageHandler = () => {
+            throw new Error(`handleMessage not initialized`)
+        }
+        const lionWebClient = await LionWebClient.create({
+            ...defaultTestClientParameters,
+            lowLevelClientInstantiator: ({ handleMessage: intercepted }) => {
+                handleMessageOnClient = intercepted
+                return Promise.resolve({
+                    sendMessage: (message: ClientToRepositoryMessage) => {
+                        sentMessages.push(message)
+                        if ("queryId" in message) {
+                            const { queryId } = message
+                            if (message.messageKind === "SignOnRequest") {
+                                handleMessageOnClient({ messageKind: "SignOnResponse", queryId, participationId: "participation-a", additionalInfos: [] } satisfies SignOnResponse as QueryResponseMessage)
+                            } else if (message.messageKind === "ReconnectRequest") {
+                                handleMessageOnClient({ messageKind: "ReconnectResponse", queryId, lastSentSequenceNumber: 999, additionalInfos: [] } satisfies ReconnectResponse as QueryResponseMessage)
+                            }
+                        }
+                        return Promise.resolve()
+                    },
+                    disconnect: () => Promise.resolve()
+                })
+            }
+        })
+        await lionWebClient.signOn("query-1", "myRepo")
+        handleMessageOnClient(noOpEvent(1))
+        handleMessageOnClient(noOpEvent(2))
+
+        await lionWebClient.reconnect("query-reconnect")
+
+        const reconnectRequest = sentMessages.find((message) => "queryId" in message && message.messageKind === "ReconnectRequest") as ReconnectRequest | undefined
+        expect(reconnectRequest).to.not.be.undefined
+        expect(reconnectRequest!.lastReceivedSequenceNumber).to.equal(2)  // the last *processed* sequence number
+        expect(reconnectRequest!.participationId).to.equal("participation-a")
+        expect(reconnectRequest!.clientId).to.equal("A")
+        expect(reconnectRequest!.repositoryId).to.equal("myRepo")
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const lastReceivedSequenceNumber = ((lionWebClient as any).messageRelatedClientState as MessageRelatedClientState).lastReceivedSequenceNumber
+        expect(lastReceivedSequenceNumber).to.equal(2)  // (the response’s lastSentSequenceNumber=999 is ignored)
     })
 
 })

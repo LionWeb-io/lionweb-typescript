@@ -113,7 +113,7 @@ describe("WebSocket-driven client and repository", async function() {
 
         const [ lowLevelServer, lowLevelClient ] = await Promise.all([  // (do in parallel)
             createWebSocketServer<void, Payload, void, Payload>(port, (_) => undefined, receiveMessageOnServer, repositoryLogger),
-            createWSLowLevelClient<Payload, Payload>({ url: wsLocalhostUrl(port), clientId, receiveMessageOnClient }, asLowLevelClientLogger(clientLogger))
+            createWSLowLevelClient<Payload, Payload>({ url: wsLocalhostUrl(port), clientId, handleMessage: receiveMessageOnClient }, asLowLevelClientLogger(clientLogger))
         ])
 
         const serializeDelta = deltaSerializer(propertyValueSerializerWith({
@@ -227,7 +227,7 @@ describe("WebSocket-driven client and repository including translation, without 
                 }
             }
 
-            const lowLevelClient = await createWSLowLevelClient<Event, Command>({ url: wsLocalhostUrl(port), clientId, receiveMessageOnClient })
+            const lowLevelClient = await createWSLowLevelClient<Event, Command>({ url: wsLocalhostUrl(port), clientId, handleMessage: receiveMessageOnClient })
 
             return [lowLevelClient, model]
         }

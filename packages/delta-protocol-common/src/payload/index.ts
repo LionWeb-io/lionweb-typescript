@@ -15,9 +15,10 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-export * from "./command-types.js"
-export * from "./common.js"
+export type * from "./command-types.js"
+export { isValidCustomMessageKind } from "./common.js"
 export type * from "./common.js"
 export * from "./event-types.js"
+export type { ClientToRepositoryMessage, RepositoryToClientMessage } from "./overall-types.js"
 export * from "./query-types.js"
 

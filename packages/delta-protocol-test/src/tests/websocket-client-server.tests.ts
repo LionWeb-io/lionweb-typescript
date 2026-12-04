@@ -57,7 +57,7 @@ describe("WebSocket-driven client and server (in isolation and abstraction)", as
             createWSLowLevelClient<TestPayload, TestPayload>({
                     url: wsLocalhostUrl(port),
                     clientId,
-                    receiveMessageOnClient: (message) => {
+                    handleMessage: (message) => {
                         messagesReceivedByClient.push(message)
                     }
                 },
@@ -81,7 +81,7 @@ describe("WebSocket-driven client and server (in isolation and abstraction)", as
         const url = wsLocalhostUrl(nextPort())  // (differs from already-started servers)
         return expectError(
             () =>
-                createWSLowLevelClient({ url, clientId: "client-A", receiveMessageOnClient: noOpProcedure }),
+                createWSLowLevelClient({ url, clientId: "client-A", handleMessage: noOpProcedure }),
             `could not connect to WebSocket server at ${url}`
         )
     })
@@ -90,7 +90,7 @@ describe("WebSocket-driven client and server (in isolation and abstraction)", as
         const port = nextPort()
 
         const [client, server] = await Promise.all([
-            createWSLowLevelClient({ url: wsLocalhostUrl(port), clientId: "client-A", receiveMessageOnClient: noOpProcedure }),
+            createWSLowLevelClient({ url: wsLocalhostUrl(port), clientId: "client-A", handleMessage: noOpProcedure }),
             createWebSocketServer(port, (_) => undefined, noOpProcedure)
         ])
 
@@ -104,7 +104,7 @@ describe("WebSocket-driven client and server (in isolation and abstraction)", as
         const port = nextPort()
 
         const [client, server] = await Promise.all([
-            createWSLowLevelClient({ url: wsLocalhostUrl(port), clientId: "client-A", receiveMessageOnClient: noOpProcedure }),
+            createWSLowLevelClient({ url: wsLocalhostUrl(port), clientId: "client-A", handleMessage: noOpProcedure }),
             createWebSocketServer(port, (_) => undefined, noOpProcedure)
         ])
 

@@ -16,19 +16,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { IDelta } from "@lionweb/class-core"
-import { LionWebClient, LionWebDeltaProtocolLowLevelClientInstantiator } from "@lionweb/delta-protocol-client"
-import { Command, Event, QueryMessage, SemanticLogger } from "@lionweb/delta-protocol-common"
+import {
+    LionWebClient,
+    LionWebDeltaProtocolLowLevelClientInstantiator,
+    RepositoryToClientMessageHandler
+} from "@lionweb/delta-protocol-client"
+import { ClientToRepositoryMessage, SemanticLogger } from "@lionweb/delta-protocol-common"
 import { defaultTestClientParameters } from "./client-parameters.js"
 
 
 /**
  * A type def. for a test fixture, consisting of a mock {@link LionWebClient LionWeb client},
- * a `receiveMessageOnClient` that can be used to mock a repository sending messages,
+ * a `handleMessage` that can be used to mock a repository sending messages,
  * and the deltas generated from the client’s {@link Forest forest}.
  */
 export type MockLionWebClientTestFixture = {
-    lionWebClient: LionWebClient,
-    receiveMessageOnClient: (message: (Event | QueryMessage)) => void,
+    lionWebClient: LionWebClient
+    handleMessage: RepositoryToClientMessageHandler
     deltasSent: IDelta[]
 }
 
@@ -36,11 +40,11 @@ export type MockLionWebClientTestFixture = {
  * @return a {@link MockLionWebClientTestFixture}, with the optionally-passed {@link SemanticLogger} used for semantic logging.
  */
 export const mockLionWebClientTestFixture = async (semanticLogger?: SemanticLogger): Promise<MockLionWebClientTestFixture> => {
-    let receiveMessageOnClientIntercepted: (message: Event | QueryMessage) => void
-    const lowLevelClientInstantiator: LionWebDeltaProtocolLowLevelClientInstantiator = ({ receiveMessageOnClient }) => {
-        receiveMessageOnClientIntercepted = receiveMessageOnClient
+    let interceptedMessageHandler: RepositoryToClientMessageHandler
+    const lowLevelClientInstantiator: LionWebDeltaProtocolLowLevelClientInstantiator = ({ handleMessage }) => {
+        interceptedMessageHandler = handleMessage
         return Promise.resolve({
-            sendMessage: (_: Command | QueryMessage) => Promise.resolve(),
+            sendMessage: (_: ClientToRepositoryMessage) => Promise.resolve(),
             disconnect: () => Promise.resolve()
         })
     }
@@ -55,13 +59,13 @@ export const mockLionWebClientTestFixture = async (semanticLogger?: SemanticLogg
             },
         semanticLogger
     })
-    // @ts-expect-error avoid “Variable receiveMessageOnClientIntercepted is used before being assigned”: this will work because of async, and otherwise we throw anyway.
-    if (receiveMessageOnClientIntercepted === undefined) {
-        throw new Error(`didn’t intercept receiveMessageOnClient in client`)
+    // @ts-expect-error avoid “Variable interceptedMessageHandler is used before being assigned”: this will work because of async, and otherwise we throw anyway.
+    if (interceptedMessageHandler === undefined) {
+        throw new Error(`didn’t intercept handleMessage in client`)
     }
     return {
         lionWebClient,
-        receiveMessageOnClient: receiveMessageOnClientIntercepted!,
+        handleMessage: interceptedMessageHandler!,
         deltasSent
     }
 }

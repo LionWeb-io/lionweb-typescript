@@ -11,6 +11,10 @@
   * The `DeltaToEventTranslatorConfiguration` type – which is the type of the 1 mandatory argument of the `deltaToEventTranslator` function – lost its optional `lionWebVersion` property, which is now effectively encapsulated by the `propertyValueSerializer` property.
   * The `eventToDeltaTranslator` function now has 1 mandatory argument which is the `NodeBaseSerializationConfiguration` type minus the `primitiveValueSerializerRegistry` property.
 
+* Sharpen message types — with changes propagated to the entire codebase:
+  * Introduce the `QueryRequestMessage` and `QueryResponseMessage` interfaces: all concrete query request and response message types now extend those, instead of `QueryMessage` directly.
+  * Introduce the `ClientToRepositoryMessage` (= sum of the `Command` and `QueryRequestMessage`), and `RepositoryToClientMessage` (= sum of the `Event` and `QueryResponseMessage`) message types.
+
 
 ## 0.10.0
 
