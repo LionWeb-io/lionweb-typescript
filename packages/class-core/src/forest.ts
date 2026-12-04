@@ -15,7 +15,7 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { Classifier, isPartition } from "@lionweb/core"
+import { Classifier, isPartition, isUnresolvedReference, ProblemReporter } from "@lionweb/core"
 import { LionWebId, OnlyNodesOfLionWebJsonChunk } from "@lionweb/json"
 import { action, makeObservable, observable } from "mobx"
 
@@ -24,14 +24,21 @@ import {
     applyDeltaWithLookup,
     DeltaReceiver,
     IDelta,
+    maybeAddedNodeOf,
     PartitionAddedDelta,
     PartitionDeletedDelta,
     updateIdMappingWithDelta
 } from "./deltas/index.js"
-import { Deserializer, DetailedDeserialization, nodeBaseDetailedDeserializerWith } from "./deserializer.js"
+import {
+    Deserializer,
+    DetailedDeserialization,
+    nodeBaseDetailedDeserializerWith,
+    UnresolvedReferencesById
+} from "./deserializer.js"
 import { combinedFactoryFor } from "./factory.js"
 import { IdMapping } from "./id-mapping.js"
 import { NodeBaseSerializationConfiguration } from "./configuration.js"
+import { MultiReferenceValueManager, SingleReferenceValueManager } from "./value-managers/index.js"
 
 
 const containingRoot = (node: INodeBase): INodeBase => {
@@ -75,6 +82,8 @@ export class Forest {
      */
     readonly idMapping: IdMapping   // We need to expose this to be able to instantiate an EventToDeltaTranslator!
 
+    private unresolvedReferencesById: UnresolvedReferencesById = {}
+
     /**
      * A {@link NodeBaseFactory factory} for nodes with classifiers from the {@link ILanguageBase language bases} passed during instantiation of `this` forest.
      * This factory method installs the {@link DeltaReceiver} that may be passed during instantiation of `this` forest.
@@ -89,6 +98,7 @@ export class Forest {
      */
     readonly deserialize: Deserializer<DetailedDeserialization>
 
+    private readonly problemReporter?: ProblemReporter
 
     constructor(configuration: Omit<NodeBaseSerializationConfiguration, "primitiveValueSerializerRegistry">) {
         const { languageBases, receiveDelta } = configuration
@@ -114,11 +124,71 @@ export class Forest {
         this.createNode = (classifier: Classifier, id: LionWebId) => {
             const node = factory(classifier, id)
             this.idMapping.updateWith(node)
+            this.resolveUnresolvedReferencesWith(node)
             return node
         }
         this.deserialize = nodeBaseDetailedDeserializerWith(configuration)
+        this.problemReporter = configuration.problemReporter
     }
 
+    private resolveUnresolvedReferencesWith = (target: INodeBase) => {
+        if (target.id in this.unresolvedReferencesById) {
+            for (const installation of this.unresolvedReferencesById[target.id]) {
+                const [resolveInfo, coordinates] = installation
+                const { container, link, index } = coordinates
+                const valueManager = container.getReferenceValueManager(link)
+                if (valueManager instanceof SingleReferenceValueManager) {
+                    if (index > 0 && this.problemReporter !== undefined) {
+                        this.problemReporter.reportProblem(
+                            `unexpected index ${index} for a pending "${link.name}" reference on the node with ID="${container.id}": the reference is single-valued, so only index 0 is possible - ignoring the index`
+                        )
+                    }
+                    const currentValue = valueManager.getDirectly()
+                    if (isUnresolvedReference(currentValue)) {
+                        if (currentValue.targetId === target.id && currentValue.resolveInfo === resolveInfo) {
+                            valueManager.setDirectly(target, resolveInfo)
+                            continue
+                        } else if (this.problemReporter !== undefined) {
+                            this.problemReporter.reportProblem(
+                                `couldn't resolve the pending "${link.name}" reference on the node with ID="${container.id}": the node with ID="${target.id}" was added, but the installed unresolved reference (targetId="${currentValue.targetId}", resolveInfo="${currentValue.resolveInfo}") doesn't match the pending resolveInfo="${resolveInfo}" - leaving the reference unresolved`
+                            )
+                        }
+                    }
+                } else if (valueManager instanceof MultiReferenceValueManager) {
+                    const currentValue = valueManager.getDirectly()[index]
+                    if (isUnresolvedReference(currentValue)) {
+                        if (currentValue.targetId === target.id && currentValue.resolveInfo === resolveInfo) {
+                            valueManager.replaceAtIndexDirectly(target, index, resolveInfo)
+                            continue
+                        } else if (this.problemReporter !== undefined) {
+                            this.problemReporter.reportProblem(
+                                `couldn't resolve the pending "${link.name}" reference at index ${index} on the node with ID="${container.id}": the node with ID="${target.id}" was added, but the installed unresolved reference (targetId="${currentValue.targetId}", resolveInfo="${currentValue.resolveInfo}") doesn't match the pending resolveInfo="${resolveInfo}" - leaving the reference unresolved`
+                            )
+                        }
+                    }
+                } else {
+                    throw new Error(`couldn’t obtain reference value manager for reference "${link.name}" on node with ID="${container.id}" and classifier "${container.classifier.name}" of language "${container.classifier.language.name}"`)
+                }
+            }
+            delete this.unresolvedReferencesById[target.id]
+        }
+    }
+
+    private resolveUnresolvedReferencesWithAllNodesFrom = (target: INodeBase) => {
+        this.resolveUnresolvedReferencesWith(target)
+        for (const child of target.children) {
+            this.resolveUnresolvedReferencesWithAllNodesFrom(child)
+        }
+    }
+
+    private mergeUnresolveds = (newUnresolvedReferencesByRefId: UnresolvedReferencesById) => {
+        for (const [refId, installations] of Object.entries(newUnresolvedReferencesByRefId)) {
+            if (!(refId in this.unresolvedReferencesById)) {
+                this.unresolvedReferencesById[refId] = []
+            }
+            this.unresolvedReferencesById[refId].push(...installations)
+        }
+    }
 
     private emitDelta = (thunk: () => IDelta) => {
         if (this.receiveDelta) {
@@ -137,6 +207,7 @@ export class Forest {
         if (this.partitions.indexOf(partition) === -1) {
             this.partitions.push(partition)
             this.idMapping.updateWith(partition)
+            this.resolveUnresolvedReferencesWithAllNodesFrom(partition)
             this.emitDelta(() => new PartitionAddedDelta(partition))
         } // else: ignore; already done
     }
@@ -161,9 +232,17 @@ export class Forest {
      * The `serializationChunk` only needs to contain the `nodes` field, but not the `serializationFormationVersion` and `languages` fields.
      */
     deserializeInto = (serializationChunk: OnlyNodesOfLionWebJsonChunk): INodeBase[] => {
-        const { roots: newRoots, idMapping: newIdMapping } = this.deserialize(serializationChunk, this.idMapping)
+        const { roots: newRoots, idMapping: newIdMapping, unresolvedReferencesByRefId: newUnresolvedReferencesByRefId } = this.deserialize(serializationChunk, this.idMapping)
         this.partitions.push(...newRoots.filter((newRoot) => isPartition(newRoot.classifier)))
+        for (const target of newIdMapping.nodes as INodeBase[]) {
+            /*
+             * This cast is safe, because the class-core deserializer can only instantiate new [I]NodeBase-s,
+             * and only new instances end up in newIdMapping.
+             */
+            this.resolveUnresolvedReferencesWith(target)
+        }
         this.idMapping.mergeIn(newIdMapping)    // also merge in new unattached, non-partition roots
+        this.mergeUnresolveds(newUnresolvedReferencesByRefId)
         return newRoots
     }
 
@@ -173,6 +252,10 @@ export class Forest {
     applyDelta = (delta: IDelta) => {
         applyDeltaWithLookup(this.idMapping, delta, () => this.partitions)
         updateIdMappingWithDelta(this.idMapping, delta)
+        const addedNode = maybeAddedNodeOf(delta)
+        if (addedNode !== undefined) {
+            this.resolveUnresolvedReferencesWithAllNodesFrom(addedNode)
+        }
     }
 
     /**

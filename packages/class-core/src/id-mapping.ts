@@ -120,5 +120,14 @@ export class IdMapping {
         }
     }
 
+    /**
+     * All nodes in {@link IdMapping this ID mapping}.
+     * *Note*: not all of these need to still be in the model,
+     * i.e.: could contain deleted nodes.
+     */
+    get nodes() {
+        return Object.values(this.nodesById)
+    }
+
 }
 

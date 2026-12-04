@@ -215,6 +215,11 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
     }
 
+    @action replaceAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+        checkIndex(index, this.wrappedReferences.length, false)
+        this.wrappedReferences.splice(index, 1, { target: newTarget, resolveInfo })
+    }
+
     @action removeDirectly(targetToRemove: SingleRef<RT>): number {
         const index = this.wrappedReferences.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {

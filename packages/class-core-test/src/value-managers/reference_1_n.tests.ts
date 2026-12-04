@@ -20,6 +20,7 @@ import {
     CompositeDelta,
     NodeBase,
     nodeBaseDetailedDeserializerWith,
+    OptionalMultiReferenceValueManager,
     ReferenceAddedDelta,
     ReferenceDeletedDelta,
     RequiredMultiReferenceValueManager,
@@ -194,6 +195,28 @@ describe("[1..n] reference", () => {
         parent.moveReference_1_n(2, 2)
         deepEqual(parent.reference_1_n, [0, 1, 2, 3, 4].map(child))
         equal(deltas.length, nChildren + 3)
+    })
+
+    it("replaceAtIndexDirectly replaces the target and resolveInfo at the given index, without emitting a delta", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        const node3 = LinkTestConcept.create("node3")
+        const node4 = LinkTestConcept.create("node4")
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+        valueManager.addDirectly(node2, "ri2")  // index = 0
+        valueManager.addDirectly(node3)                    // index = 1
+        deepEqual(valueManager.getResolveInfos(), ["ri2", undefined])
+
+        // action:
+        valueManager.replaceAtIndexDirectly(node4, 1, "ri4")
+        equal(valueManager.getDirectly()[0], node2)
+        equal(valueManager.getDirectly()[1], node4)
+        deepEqual(valueManager.getResolveInfos(), ["ri2", "ri4"])
+
+        throws(
+            () => valueManager.replaceAtIndexDirectly(node4, 5),
+            `the largest valid index for an array with 2 elements is 1, but got: 5`
+        )
     })
 
 })

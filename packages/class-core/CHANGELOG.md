@@ -68,7 +68,11 @@
     * Add third, optional `resolveInfo` argument to the `insertAtIndex`, and `insertAtIndexDirectly` methods.
   * The `deepDuplicateWith` function is now aware of the existence of `referenceToSet`, unresolved references, and the persistence of `resolveInfo` on references managed by a `ReferenceValueManager`.
 
-* A `DetailedDeserialization` instance – as returned by `nodeBaseDetailedDeserializerWith(...)` – now also contains the unresolved references, as the `unresolvedReferencesById` field.
+* For resolving (previously-)unresolved references:
+  * A `DetailedDeserialization` instance – as returned by `nodeBaseDetailedDeserializerWith(...)` – now also contains the unresolved references, as the `unresolvedReferencesById` field.
+  * Add a `replaceAtIndexDirectly` method to the `MultiReferenceValueManager` class.
+  * Add a `nodes` property to the `IdMapping` class that returns all mapped nodes.
+  * An instance of the `Forest` class tries to resolve unresolved references as part of invocations of the `createNode`, `addPartition`, `deserializeInto`, and `applyDelta` methods.
 
 
 ## 0.10.0
