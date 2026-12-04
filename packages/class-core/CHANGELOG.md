@@ -65,6 +65,8 @@
     * Add third, optional `resolveInfo` argument to the `insertAtIndex`, and `insertAtIndexDirectly` methods.
   * The `deepDuplicateWith` function is now aware of the existence of `referenceToSet`, unresolved references, and the persistence of `resolveInfo` on references managed by a `ReferenceValueManager`.
 
+* A `DetailedDeserialization` instance – as returned by `nodeBaseDetailedDeserializerWith(...)` – now also contains the unresolved references, as the `unresolvedReferencesById` field.
+
 
 ## 0.10.0
 
