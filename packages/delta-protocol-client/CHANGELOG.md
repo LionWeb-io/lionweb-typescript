@@ -17,11 +17,8 @@
   * The client doesn’t stall anymore after receiving a `CompositeEvent`.
   * (Turn the internal `PriorityQueueAcceptor` type into a `PriorityQueue` class.)
 
-* Rename the `lastReceivedSequenceNumber` property of the `MessageRelatedClientState` &rarr; `lastProcessedSequenceNumber` — for clarity.
-  The type is widened to have `undefined` represent that no events were processed (yet).
-  Also:
-  * The `reconnect` method of the `LionWebClient` class sends the sequence number of the last _processed_ event as the value of the `lastReceivedSequenceNumber` property of the `ReconnectRequest` query message.
-    It also ignores the `lastSentSequenceNumber` property of the `ReconnectResponse` query message, and doesn’t update the `lastProcessedSequenceNumber` with it anymore.
+* The type of the `lastReceivedSequenceNumber` property of the `MessageRelatedClientState` is widened to have `undefined` represent that no events were received (and processed) so far.
+  Also, the `reconnect` method ignores the `lastSentSequenceNumber` property of the `ReconnectResponse` query message, and doesn’t update the `lastReceivedSequenceNumber` with it anymore, as there’s no API to retrieve any missing events.
 
   Technically, these are breaking changes, but this effectively only concerns internal API.
 

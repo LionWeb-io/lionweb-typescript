@@ -37,7 +37,6 @@ export type LowLevelClientParameters<TMessageForClient> = {
     clientId: LionWebId
     /** A function that handles the message received by the client. */
     handleMessage: (message: TMessageForClient) => void
-    /** An optional {@link TextualLogger textual logger}. */
 }
 
 /**

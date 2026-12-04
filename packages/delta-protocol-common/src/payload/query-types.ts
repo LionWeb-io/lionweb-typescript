@@ -52,6 +52,7 @@ export interface CustomQueryRequest extends QueryRequestMessage {
  * § 5.3.1 (response)
  */
 export interface CustomQueryResponse extends QueryResponseMessage {
+    messageKind: CustomMessageKind
     /*
      * messageKind to be specified:
      *  - MUST adhere to the same format as identifiers,

@@ -297,7 +297,7 @@ export class LionWebClient {
         if (this.messageRelatedClientState.participationId === undefined) {
             throw new Error(`can’t reconnect without a participation`)
         }
-        if (this.messageRelatedClientState.lastProcessedSequenceNumber === undefined) {
+        if (this.messageRelatedClientState.lastReceivedSequenceNumber === undefined) {
             throw new Error(`reconnection doesn’t make sense before any events have been received`)
         }
         const _response = await this.makeQuery({
@@ -307,7 +307,7 @@ export class LionWebClient {
             clientId: this.clientId,
             repositoryId: this.repositoryId,
             participationId: this.messageRelatedClientState.participationId,
-            lastReceivedSequenceNumber: this.messageRelatedClientState.lastProcessedSequenceNumber,
+            lastReceivedSequenceNumber: this.messageRelatedClientState.lastReceivedSequenceNumber,
             additionalInfos: []
         } satisfies ReconnectRequest) as ReconnectResponse
         /*

@@ -86,10 +86,10 @@ export class MessageRelatedClientState {
     }
 
 
-    private _lastProcessedSequenceNumber: number | undefined = undefined
+    private _lastReceivedSequenceNumber: number | undefined = undefined
 
-    get lastProcessedSequenceNumber() {
-        return this._lastProcessedSequenceNumber
+    get lastReceivedSequenceNumber() {
+        return this._lastReceivedSequenceNumber
     }
 
     private readonly issuedCommandIds: string[] = []
@@ -122,9 +122,9 @@ export class MessageRelatedClientState {
                 const { parts } = event as CompositeEvent
                 const lastSequenceNumber = parts[parts.length - 1].sequenceNumber    // (parts appear in order of sequence number)
                 priorityQueue.nextExpectedPriority = lastSequenceNumber + 1
-                this._lastProcessedSequenceNumber = lastSequenceNumber
+                this._lastReceivedSequenceNumber = lastSequenceNumber
             } else {
-                this._lastProcessedSequenceNumber = event.sequenceNumber
+                this._lastReceivedSequenceNumber = event.sequenceNumber
             }
 
             const selfOriginatedCommands = event.originCommands.filter(

@@ -57,17 +57,17 @@ describe("message-related client state", () => {
         expect(state.participationId).to.equal(undefined)
     })
 
-    it("updates the lastProcessedSequenceNumber", () => {
+    it("updates the lastReceivedSequenceNumber", () => {
         const state = newSimpleTestState()
 
         state.handleMessage(noOpEvent(1))
-        expect(state.lastProcessedSequenceNumber).to.equal(1)
+        expect(state.lastReceivedSequenceNumber).to.equal(1)
 
         state.handleMessage(noOpEvent(3))
-        expect(state.lastProcessedSequenceNumber).to.equal(1)
+        expect(state.lastReceivedSequenceNumber).to.equal(1)
 
         state.handleMessage(noOpEvent(2))
-        expect(state.lastProcessedSequenceNumber).to.equal(3)
+        expect(state.lastReceivedSequenceNumber).to.equal(3)
     })
 
 

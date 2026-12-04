@@ -327,7 +327,7 @@ describe("implementation of LionWeb client", async function() {
         const { lionWebClient, handleMessage } = await mockLionWebClientTestFixture()
         const peekLastProcessedSequenceNumber = () =>
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            ((lionWebClient as any).messageRelatedClientState as MessageRelatedClientState).lastProcessedSequenceNumber
+            ((lionWebClient as any).messageRelatedClientState as MessageRelatedClientState).lastReceivedSequenceNumber
 
         handleMessage(noOpEvent(2))
         expect(peekLastProcessedSequenceNumber()).to.be.undefined
@@ -421,8 +421,8 @@ describe("implementation of LionWeb client", async function() {
         expect(reconnectRequest!.clientId).to.equal("A")
         expect(reconnectRequest!.repositoryId).to.equal("myRepo")
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const lastProcessedSequenceNumber = ((lionWebClient as any).messageRelatedClientState as MessageRelatedClientState).lastProcessedSequenceNumber
-        expect(lastProcessedSequenceNumber).to.equal(2)  // (the response’s lastSentSequenceNumber=999 is ignored)
+        const lastReceivedSequenceNumber = ((lionWebClient as any).messageRelatedClientState as MessageRelatedClientState).lastReceivedSequenceNumber
+        expect(lastReceivedSequenceNumber).to.equal(2)  // (the response’s lastSentSequenceNumber=999 is ignored)
     })
 
 })
