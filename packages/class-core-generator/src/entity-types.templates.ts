@@ -120,31 +120,37 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
                 ])
             ]),
             when(multiple)([
-                `add${nameWithFirstUpper}(newValue: ${tsTypeForClassifier_}) {`,
-                indent(`this._${name}.add(newValue)${sp}`),
-                `}`,
-                `remove${nameWithFirstUpper}(valueToRemove: ${tsTypeForClassifier_}) {`,
-                indent(`this._${name}.remove(valueToRemove)${sp}`),
-                `}`,
-                `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number) {`,
-                indent(`this._${name}.insertAtIndex(newValue, index)${sp}`),
-                `}`,
-                when(link instanceof Reference)([
-                    `move${nameWithFirstUpper}(oldIndex: number, newIndex: number) {`,
-                    indent(`this._${name}.move(oldIndex, newIndex)${sp}`),
-                    `}`
-                ]),
                 when(link instanceof Containment)([
-                    `replace${nameWithFirstUpper}AtIndex(movedChild: ${tsTypeForClassifier_}, newIndex: number) {`,
-                    indent(`this._${name}.replaceAtIndex(movedChild, newIndex)${sp}`),
+                    `add${nameWithFirstUpper}(newValue: ${tsTypeForClassifier_}) {`,
+                    indent(`this._${name}.add(newValue)${sp}`),
+                    `}`,
+                    `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number) {`,
+                    indent(`this._${name}.insertAtIndex(newValue, index)${sp}`),
                     `}`,
                     `move${nameWithFirstUpper}(oldIndex: number, indexOffset: number) {`,
                     indent(`this._${name}.move(oldIndex, indexOffset)${sp}`),
                     `}`,
                     `moveAndReplace${nameWithFirstUpper}(oldIndex: number, indexOffset: number) {`,
                     indent(`this._${name}.moveAndReplace(oldIndex, indexOffset)${sp}`),
+                    `}`,
+                    `replace${nameWithFirstUpper}AtIndex(movedChild: ${tsTypeForClassifier_}, newIndex: number) {`,
+                    indent(`this._${name}.replaceAtIndex(movedChild, newIndex)${sp}`),
+                    `}`,
+                ]),
+                when(link instanceof Reference)([
+                    `add${nameWithFirstUpper}(newValue: ${tsTypeForClassifier_}, resolveInfo?: string) {`,
+                    indent(`this._${name}.add(newValue, resolveInfo)${sp}`),
+                    `}`,
+                    `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number, resolveInfo?: string) {`,
+                    indent(`this._${name}.insertAtIndex(newValue, index, resolveInfo)${sp}`),
+                    `}`,
+                    `move${nameWithFirstUpper}(oldIndex: number, newIndex: number) {`,
+                    indent(`this._${name}.move(oldIndex, newIndex)${sp}`),
                     `}`
-                ])
+                ]),
+                `remove${nameWithFirstUpper}(valueToRemove: ${tsTypeForClassifier_}) {`,
+                indent(`this._${name}.remove(valueToRemove)${sp}`),
+                `}`,
             ])
         ]
     }

@@ -8,6 +8,7 @@
 * **Breaking change!** Clean up the generated APIs w.r.t. move methods — this is [issue #343](https://github.com/LionWeb-io/lionweb-typescript/issues/343):
   * Don’t generate the non-offset-based `move` methods, and generate the offset-based move methods without the `OffsetBased` infix.
 * Add a `semicolons` flag to the `GeneratorOptions` type that determines whether to generate semicolons or not — with default `true`.
+* Add an optional `resolveInfo` argument to the generated `add<R>`, and `add<R>AtIndex` functions, where `<R>` is a multi-valued reference.
 
 
 ## 0.10.0

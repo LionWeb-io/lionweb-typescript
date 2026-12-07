@@ -407,20 +407,20 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
     addContainment_0_n(newValue: LinkTestConcept) {
         this._containment_0_n.add(newValue)
     }
-    removeContainment_0_n(valueToRemove: LinkTestConcept) {
-        this._containment_0_n.remove(valueToRemove)
-    }
     addContainment_0_nAtIndex(newValue: LinkTestConcept, index: number) {
         this._containment_0_n.insertAtIndex(newValue, index)
-    }
-    replaceContainment_0_nAtIndex(movedChild: LinkTestConcept, newIndex: number) {
-        this._containment_0_n.replaceAtIndex(movedChild, newIndex)
     }
     moveContainment_0_n(oldIndex: number, indexOffset: number) {
         this._containment_0_n.move(oldIndex, indexOffset)
     }
     moveAndReplaceContainment_0_n(oldIndex: number, indexOffset: number) {
         this._containment_0_n.moveAndReplace(oldIndex, indexOffset)
+    }
+    replaceContainment_0_nAtIndex(movedChild: LinkTestConcept, newIndex: number) {
+        this._containment_0_n.replaceAtIndex(movedChild, newIndex)
+    }
+    removeContainment_0_n(valueToRemove: LinkTestConcept) {
+        this._containment_0_n.remove(valueToRemove)
     }
 
     private readonly _containment_1: $lwClassCore.RequiredSingleContainmentValueManager<LinkTestConcept>
@@ -441,20 +441,20 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
     addContainment_1_n(newValue: LinkTestConcept) {
         this._containment_1_n.add(newValue)
     }
-    removeContainment_1_n(valueToRemove: LinkTestConcept) {
-        this._containment_1_n.remove(valueToRemove)
-    }
     addContainment_1_nAtIndex(newValue: LinkTestConcept, index: number) {
         this._containment_1_n.insertAtIndex(newValue, index)
-    }
-    replaceContainment_1_nAtIndex(movedChild: LinkTestConcept, newIndex: number) {
-        this._containment_1_n.replaceAtIndex(movedChild, newIndex)
     }
     moveContainment_1_n(oldIndex: number, indexOffset: number) {
         this._containment_1_n.move(oldIndex, indexOffset)
     }
     moveAndReplaceContainment_1_n(oldIndex: number, indexOffset: number) {
         this._containment_1_n.moveAndReplace(oldIndex, indexOffset)
+    }
+    replaceContainment_1_nAtIndex(movedChild: LinkTestConcept, newIndex: number) {
+        this._containment_1_n.replaceAtIndex(movedChild, newIndex)
+    }
+    removeContainment_1_n(valueToRemove: LinkTestConcept) {
+        this._containment_1_n.remove(valueToRemove)
     }
 
     private readonly _name: $lwClassCore.RequiredPropertyValueManager<string>
@@ -488,17 +488,17 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
     get reference_0_n(): $lwCore.MultiRef<LinkTestConcept> {
         return this._reference_0_n.get()
     }
-    addReference_0_n(newValue: LinkTestConcept) {
-        this._reference_0_n.add(newValue)
+    addReference_0_n(newValue: LinkTestConcept, resolveInfo?: string) {
+        this._reference_0_n.add(newValue, resolveInfo)
     }
-    removeReference_0_n(valueToRemove: LinkTestConcept) {
-        this._reference_0_n.remove(valueToRemove)
-    }
-    addReference_0_nAtIndex(newValue: LinkTestConcept, index: number) {
-        this._reference_0_n.insertAtIndex(newValue, index)
+    addReference_0_nAtIndex(newValue: LinkTestConcept, index: number, resolveInfo?: string) {
+        this._reference_0_n.insertAtIndex(newValue, index, resolveInfo)
     }
     moveReference_0_n(oldIndex: number, newIndex: number) {
         this._reference_0_n.move(oldIndex, newIndex)
+    }
+    removeReference_0_n(valueToRemove: LinkTestConcept) {
+        this._reference_0_n.remove(valueToRemove)
     }
 
     private readonly _reference_1: $lwClassCore.RequiredSingleReferenceValueManager<LinkTestConcept>
@@ -513,17 +513,17 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
     get reference_1_n(): $lwCore.MultiRef<LinkTestConcept> {
         return this._reference_1_n.get()
     }
-    addReference_1_n(newValue: LinkTestConcept) {
-        this._reference_1_n.add(newValue)
+    addReference_1_n(newValue: LinkTestConcept, resolveInfo?: string) {
+        this._reference_1_n.add(newValue, resolveInfo)
     }
-    removeReference_1_n(valueToRemove: LinkTestConcept) {
-        this._reference_1_n.remove(valueToRemove)
-    }
-    addReference_1_nAtIndex(newValue: LinkTestConcept, index: number) {
-        this._reference_1_n.insertAtIndex(newValue, index)
+    addReference_1_nAtIndex(newValue: LinkTestConcept, index: number, resolveInfo?: string) {
+        this._reference_1_n.insertAtIndex(newValue, index, resolveInfo)
     }
     moveReference_1_n(oldIndex: number, newIndex: number) {
         this._reference_1_n.move(oldIndex, newIndex)
+    }
+    removeReference_1_n(valueToRemove: LinkTestConcept) {
+        this._reference_1_n.remove(valueToRemove)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -691,20 +691,20 @@ export class TestPartition extends $lwClassCore.NodeBase implements $lwClassCore
     addLinks(newValue: LinkTestConcept) {
         this._links.add(newValue)
     }
-    removeLinks(valueToRemove: LinkTestConcept) {
-        this._links.remove(valueToRemove)
-    }
     addLinksAtIndex(newValue: LinkTestConcept, index: number) {
         this._links.insertAtIndex(newValue, index)
-    }
-    replaceLinksAtIndex(movedChild: LinkTestConcept, newIndex: number) {
-        this._links.replaceAtIndex(movedChild, newIndex)
     }
     moveLinks(oldIndex: number, indexOffset: number) {
         this._links.move(oldIndex, indexOffset)
     }
     moveAndReplaceLinks(oldIndex: number, indexOffset: number) {
         this._links.moveAndReplace(oldIndex, indexOffset)
+    }
+    replaceLinksAtIndex(movedChild: LinkTestConcept, newIndex: number) {
+        this._links.replaceAtIndex(movedChild, newIndex)
+    }
+    removeLinks(valueToRemove: LinkTestConcept) {
+        this._links.remove(valueToRemove)
     }
 
     private readonly _name: $lwClassCore.RequiredPropertyValueManager<string>

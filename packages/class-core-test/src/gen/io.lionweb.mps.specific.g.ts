@@ -236,17 +236,17 @@ export class KeyedDescription extends $lwClassCore.NodeBase {
     get seeAlso(): $lwCore.MultiRef<$lwCore.Node> {
         return this._seeAlso.get()
     }
-    addSeeAlso(newValue: $lwCore.Node) {
-        this._seeAlso.add(newValue)
+    addSeeAlso(newValue: $lwCore.Node, resolveInfo?: string) {
+        this._seeAlso.add(newValue, resolveInfo)
     }
-    removeSeeAlso(valueToRemove: $lwCore.Node) {
-        this._seeAlso.remove(valueToRemove)
-    }
-    addSeeAlsoAtIndex(newValue: $lwCore.Node, index: number) {
-        this._seeAlso.insertAtIndex(newValue, index)
+    addSeeAlsoAtIndex(newValue: $lwCore.Node, index: number, resolveInfo?: string) {
+        this._seeAlso.insertAtIndex(newValue, index, resolveInfo)
     }
     moveSeeAlso(oldIndex: number, newIndex: number) {
         this._seeAlso.move(oldIndex, newIndex)
+    }
+    removeSeeAlso(valueToRemove: $lwCore.Node) {
+        this._seeAlso.remove(valueToRemove)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
