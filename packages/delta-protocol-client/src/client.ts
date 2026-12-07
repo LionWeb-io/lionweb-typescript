@@ -175,7 +175,7 @@ export class LionWebClient {
             lowLevelClientInstantiator({
                 url,
                 clientId,
-                handleMessage: messageRelatedClientState.handleMessage.bind(messageRelatedClientState)
+                handleMessageReceivedByClient: messageRelatedClientState.handleMessageReceivedByClient.bind(messageRelatedClientState)
                 /* no logging parameter */
             })
 

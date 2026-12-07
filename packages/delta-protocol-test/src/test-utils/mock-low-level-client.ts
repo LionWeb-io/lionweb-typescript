@@ -42,7 +42,7 @@ export const mockLowLevelClientInstantiator = (
     queryResponsesById: { [queryId: string]: QueryResponseMessage },
     optionalClientLogger?: LowLevelClientLogger<RepositoryToClientMessage, ClientToRepositoryMessage>
 ): LionWebDeltaProtocolLowLevelClientInstantiator =>
-    ({ handleMessage }: LowLevelClientParameters<RepositoryToClientMessage>) => {
+    ({ handleMessageReceivedByClient }: LowLevelClientParameters<RepositoryToClientMessage>) => {
         const log = optionalClientLogger ?? noOpLowLevelClientLogger
         let connected = true
         return Promise.resolve({
@@ -54,7 +54,7 @@ export const mockLowLevelClientInstantiator = (
                 if ("queryId" in message) {
                     const { queryId } = message
                     if (queryId in queryResponsesById) {
-                        handleMessage(queryResponsesById[queryId])
+                        handleMessageReceivedByClient(queryResponsesById[queryId])
                         return Promise.resolve()
                     }
                     const textMessageToLog = `mock low-level client doesn't have a response configured for query with ID="${queryId}"`
@@ -64,7 +64,7 @@ export const mockLowLevelClientInstantiator = (
                 const { commandId } = message
                 if (commandId in commandResponsesById) {
                     const responseMessage = commandResponsesById[commandId]
-                    handleMessage(responseMessage)
+                    handleMessageReceivedByClient(responseMessage)
                     log({ receivedOnClient: responseMessage })
                     return Promise.resolve()
                 }

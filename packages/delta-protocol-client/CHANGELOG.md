@@ -22,7 +22,7 @@
 
   Technically, these are breaking changes, but this effectively only concerns internal API.
 
-* **Breaking change!** Rename the `receiveMessageOnClient` property of the `LowLevelClientParameters` type to `handleMessage`, and propagate this change to the entire codebase.
+* **Breaking change!** Rename the `receiveMessageOnClient` property of the `LowLevelClientParameters` type to `handleMessageReceivedByClient`, and propagate this change to the entire codebase.
 
 
 ## 0.10.0

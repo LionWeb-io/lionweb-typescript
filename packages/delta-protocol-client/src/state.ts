@@ -109,7 +109,7 @@ export class MessageRelatedClientState {
     private readonly chunkingInfoByQueryId: { [queryId: string]: ChunkingInfo } = {}
     private readonly chunkingInfoByEventSequenceNumber: { [sequenceNumber: number]: ChunkingInfo } = {}
 
-    public readonly handleMessage: RepositoryToClientMessageHandler
+    public readonly handleMessageReceivedByClient: RepositoryToClientMessageHandler
 
     constructor(
         processEvent: (event: Event) => void,
@@ -154,7 +154,7 @@ export class MessageRelatedClientState {
         const priorityQueue = new PriorityQueue<Event>(({ sequenceNumber }) => sequenceNumber, 1, _processEvent)
             // Note: sequenceNumber must be a POSITIVE integer according to the specification, so >= 1.
 
-        this.handleMessage = (message: RepositoryToClientMessage) => {
+        this.handleMessageReceivedByClient = (message: RepositoryToClientMessage) => {
             clientItemLogger.receivedMessage(message)
             if (isQueryResponse(message)) {
                 const { queryId } = message

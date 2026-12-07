@@ -27,12 +27,12 @@ import { defaultTestClientParameters } from "./client-parameters.js"
 
 /**
  * A type def. for a test fixture, consisting of a mock {@link LionWebClient LionWeb client},
- * a `handleMessage` that can be used to mock a repository sending messages,
+ * a `handleMessageReceivedByClient` that can be used to mock a repository sending messages,
  * and the deltas generated from the client’s {@link Forest forest}.
  */
 export type MockLionWebClientTestFixture = {
     lionWebClient: LionWebClient
-    handleMessage: RepositoryToClientMessageHandler
+    handleMessageReceivedByClient: RepositoryToClientMessageHandler
     deltasSent: IDelta[]
 }
 
@@ -41,8 +41,8 @@ export type MockLionWebClientTestFixture = {
  */
 export const mockLionWebClientTestFixture = async (semanticLogger?: SemanticLogger): Promise<MockLionWebClientTestFixture> => {
     let interceptedMessageHandler: RepositoryToClientMessageHandler
-    const lowLevelClientInstantiator: LionWebDeltaProtocolLowLevelClientInstantiator = ({ handleMessage }) => {
-        interceptedMessageHandler = handleMessage
+    const lowLevelClientInstantiator: LionWebDeltaProtocolLowLevelClientInstantiator = ({ handleMessageReceivedByClient }) => {
+        interceptedMessageHandler = handleMessageReceivedByClient
         return Promise.resolve({
             sendMessage: (_: ClientToRepositoryMessage) => Promise.resolve(),
             disconnect: () => Promise.resolve()
@@ -61,11 +61,11 @@ export const mockLionWebClientTestFixture = async (semanticLogger?: SemanticLogg
     })
     // @ts-expect-error avoid “Variable interceptedMessageHandler is used before being assigned”: this will work because of async, and otherwise we throw anyway.
     if (interceptedMessageHandler === undefined) {
-        throw new Error(`didn’t intercept handleMessage in client`)
+        throw new Error(`didn’t intercept handleMessageReceivedByClient in client`)
     }
     return {
         lionWebClient,
-        handleMessage: interceptedMessageHandler!,
+        handleMessageReceivedByClient: interceptedMessageHandler!,
         deltasSent
     }
 }
