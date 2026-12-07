@@ -55,10 +55,13 @@
     * Add second, optional `resolveInfo` argument to the `addDirectly` method.
   * For the `SingleReferenceValueManager` class:
     * Add a `getResolveInfo` method.
-    * Add second, optional `resolveInfo` argument to the `addDirectly` method, and “unwiden” its first argument to `SingleRef<RT>`.
-  * Add second, optional `resolveInfo` argument to the `setDirectly` method.
+    * Add a second, optional `resolveInfo` argument to the `addDirectly` method, and “unwiden” its first argument to `SingleRef<RT>`.
+    * Add second, optional `resolveInfo` argument to the `setDirectly` method.
   * For the `OptionalSingleReferenceValueManager` class:
     * Add second, optional `resolveInfo` argument to the `addDirectly` method.
+    * Add a second, optional `resolveInfo` argument to the `set` method.
+  * For the `RequiredSingleReferenceValueManager` class:
+    * Add a second, optional `resolveInfo` argument to the `set` method.
   * For the `MultiReferenceValueManager` class:
     * Add a `getResolveInfos` method.
     * Add second, optional `resolveInfo` argument to the`add`, and `addDirectly` methods.

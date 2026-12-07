@@ -149,7 +149,7 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         return target
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined) {
+    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: string) {
         const oldTarget = this.getDirectly()
         if (oldTarget === newTarget) {
             // do nothing as nothing changes
@@ -158,7 +158,7 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         if (newTarget === undefined) {
             this.throwOnUnset()
         } else {
-            this.setDirectly(newTarget)
+            this.setDirectly(newTarget, resolveInfo)
             if (oldTarget === undefined) {
                 this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget))
             } else {

@@ -229,6 +229,37 @@ describe("storing of resolveInfo on a [1] reference works, including serializati
         expect(reference_1ValueManager2.getResolveInfo()).to.equal("bar")
     })
 
+    it("with an actual node, set via the set method with a resolveInfo", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        node2.name = "foo"
+        const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
+        expect(valueManager1).to.be.instanceof(RequiredSingleReferenceValueManager)
+        const reference_1ValueManager1 = valueManager1 as RequiredSingleReferenceValueManager<LinkTestConcept>
+
+        reference_1ValueManager1.set(node2, "bar") // resolveInfo !== "foo" === name of node2
+        expect(reference_1ValueManager1.getDirectly()).to.equal(node2)
+        expect(reference_1ValueManager1.getResolveInfo()).to.equal("bar")
+
+        // serialization carries the resolveInfo, and deserialization restores it:
+        const chunk = serializeNodeBases([node1, node2])
+        const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
+        expect(serializedNode1).to.not.be.undefined
+        expect(serializedNode1?.references[0]).to.deep.equal({
+            reference: metaPointerForFeature(testLanguageBase.LinkTestConcept_reference_1),
+            targets: [
+                { reference: "node2", resolveInfo: "bar" }
+            ]
+        } satisfies LionWebJsonReference)
+
+        const problemReporter = new AccumulatingProblemReporter()
+        const deserialization = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
+        expect(problemReporter.allProblems).to.deep.equal([])
+        const reference_1ValueManager2 = (deserialization.idMapping.fromId("node1") as NodeBase).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1) as RequiredSingleReferenceValueManager<LinkTestConcept>
+        expect(reference_1ValueManager2.getDirectly()).to.equal(deserialization.idMapping.fromId("node2"))
+        expect(reference_1ValueManager2.getResolveInfo()).to.equal("bar")
+    })
+
     const checkWithUnresolvedReference = (targetId?: string, resolveInfo?: string) => {
         const node1 = LinkTestConcept.create("node1")
         const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
