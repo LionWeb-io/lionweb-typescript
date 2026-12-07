@@ -36,7 +36,7 @@ type ClientState = "connecting" | "connected" | "disconnected"
  * @param optionalLoggingParameters Optional parameters regarding logging.
  */
 export const createWSLowLevelClient = async <TMessageForClient, TMessageToServer>(
-    { url, clientId, receiveMessageOnClient }: LowLevelClientParameters<TMessageForClient>,
+    { url, clientId, handleMessageReceivedByClient }: LowLevelClientParameters<TMessageForClient>,
     optionalLogger?: LowLevelClientLogger<TMessageForClient, TMessageToServer>
 ): Promise<LowLevelClient<TMessageToServer>> => {
     const webSocket = new WebSocket(url)
@@ -75,7 +75,7 @@ export const createWSLowLevelClient = async <TMessageForClient, TMessageToServer
             .on("message", (messageText: string) => {
                 const message = tryParseJson(messageText, (message) => log({ message })) as TMessageForClient
                 log({ receivedOnClient: message })
-                receiveMessageOnClient(message)
+                handleMessageReceivedByClient(message)
             })
             .on("error", (error) => {
                 log({ message: `error occurred: ${error}`, error: true })

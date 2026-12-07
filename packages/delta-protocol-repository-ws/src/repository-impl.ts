@@ -16,9 +16,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {
+    ClientToRepositoryMessage,
     Command,
     Event,
-    QueryMessage,
+    QueryResponseMessage,
     RepositoryReceivedMessage,
     SemanticLogger,
     semanticLoggerFunctionFrom,
@@ -51,7 +52,7 @@ export class LionWebRepository {
         const log = semanticLoggerFunctionFrom(semanticLogger)
 
         let nextParticipationIdSequenceNumber = 0
-        const receiveMessageOnRepository = (clientMetadata: Partial<ClientMetadata>, message: Command | QueryMessage) => {
+        const receiveMessageOnRepository = (clientMetadata: Partial<ClientMetadata>, message: ClientToRepositoryMessage) => {
             log(new RepositoryReceivedMessage({ ...clientMetadata}, message))
             const checkedClientMetadata = (): ClientMetadata => {
                 if (clientMetadata.participationId === undefined) {
@@ -124,7 +125,7 @@ export class LionWebRepository {
                     throw new Error(`can't handle message of kind "${message.messageKind}"`)   // TODO  instead: log an item, and fall through
             }
         }
-        const lowLevelServer = createWebSocketServer<Partial<ClientMetadata>, (Command | QueryMessage), (void | QueryMessage), Event>(
+        const lowLevelServer = createWebSocketServer<Partial<ClientMetadata>, ClientToRepositoryMessage, (void | QueryResponseMessage), Event>(
             port,
             (_) => ({}), // (leave values undefined – they're set later)
             receiveMessageOnRepository

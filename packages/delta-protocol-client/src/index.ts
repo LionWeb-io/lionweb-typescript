@@ -25,5 +25,6 @@ export type { MessageReceivedOnClient, MessageSentToServer, TextualLogItem, LowL
 
 export type { LowLevelClient, LowLevelClientInstantiator, LowLevelClientLoggingParameters, LowLevelClientParameters } from "./low-level-client.js"
 
-export { type MessageReceivers, MessageRelatedClientState } from "./state.js"
+export { MessageRelatedClientState } from "./state.js"
+export type { RepositoryToClientMessageHandler, MessageReceivers } from "./state.js"
 

@@ -50,11 +50,11 @@ describe("combining delta protocol and an “adjacent” delta receiver", () => 
                 ))
                 return compositorToCreate.upstreamReceiveDelta
             },
-            lowLevelClientInstantiator: ({ receiveMessageOnClient }) =>
+            lowLevelClientInstantiator: ({ handleMessageReceivedByClient }) =>
                 Promise.resolve({
                     sendMessage: (message) => {
                         if (message.messageKind === "SignOnRequest") {
-                            receiveMessageOnClient({
+                            handleMessageReceivedByClient({
                                 messageKind: "SignOnResponse",
                                 queryId: "q1",
                                 participationId: "participation-1"

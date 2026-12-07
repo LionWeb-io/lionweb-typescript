@@ -96,7 +96,7 @@ describe("WebSocket-driven client and repository", async function() {
         const receiveMessageOnServer = (_: void, payload: Payload) =>
             receiveMessageOnRepository(payload)
 
-        const receiveMessageOnClient = combine<Payload>(
+        const handleMessageReceivedByClient = combine<Payload>(
             (message) => {
                 eventsReceivedByClient.push(message)  // for assertions
             },
@@ -113,7 +113,7 @@ describe("WebSocket-driven client and repository", async function() {
 
         const [ lowLevelServer, lowLevelClient ] = await Promise.all([  // (do in parallel)
             createWebSocketServer<void, Payload, void, Payload>(port, (_) => undefined, receiveMessageOnServer, repositoryLogger),
-            createWSLowLevelClient<Payload, Payload>({ url: wsLocalhostUrl(port), clientId, receiveMessageOnClient }, asLowLevelClientLogger(clientLogger))
+            createWSLowLevelClient<Payload, Payload>({ url: wsLocalhostUrl(port), clientId, handleMessageReceivedByClient }, asLowLevelClientLogger(clientLogger))
         ])
 
         const serializeDelta = deltaSerializer(propertyValueSerializerWith({
@@ -218,7 +218,7 @@ describe("WebSocket-driven client and repository including translation, without 
             const eventAsDelta = eventToDeltaTranslator({ languageBases })
             loading = false
 
-            const receiveMessageOnClient = (event: Event) => {
+            const handleMessageReceivedByClient = (event: Event) => {
                 if (event.originCommands.every(({ commandId }) => commandIds.indexOf(commandId) === -1)) {
                     const delta = eventAsDelta(event, idMapping)
                     if (delta !== undefined) {
@@ -227,7 +227,7 @@ describe("WebSocket-driven client and repository including translation, without 
                 }
             }
 
-            const lowLevelClient = await createWSLowLevelClient<Event, Command>({ url: wsLocalhostUrl(port), clientId, receiveMessageOnClient })
+            const lowLevelClient = await createWSLowLevelClient<Event, Command>({ url: wsLocalhostUrl(port), clientId, handleMessageReceivedByClient })
 
             return [lowLevelClient, model]
         }

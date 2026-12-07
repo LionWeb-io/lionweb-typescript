@@ -28,7 +28,7 @@ import {
     maybeChunkPropertyForSplittableEvent,
     maybeChunkPropertyForSplittableQueryResponse,
     Message,
-    QueryMessage,
+    RepositoryToClientMessage,
     SplittableMessage
 } from "@lionweb/delta-protocol-common"
 import { LionWebId } from "@lionweb/json"
@@ -48,9 +48,10 @@ export type MessageReceivers = {
 
 
 /**
- * Internal constant to indicate no message have been received yet.
+ * Type def. for functions that handle messages sent by a repository,
+ * and received by a client.
  */
-const NO_MESSAGE_RECEIVED = -1
+export type RepositoryToClientMessageHandler = (message: RepositoryToClientMessage) => void
 
 
 /**
@@ -85,11 +86,11 @@ export class MessageRelatedClientState {
     }
 
 
-    /**
-     * *Note*: only modify from the outside if you know what you’re doing.
-     * (Newsflash: you probably don’t...)
-     */
-    public lastReceivedSequenceNumber = NO_MESSAGE_RECEIVED
+    private _lastReceivedSequenceNumber: number | undefined = undefined
+
+    get lastReceivedSequenceNumber() {
+        return this._lastReceivedSequenceNumber
+    }
 
     private readonly issuedCommandIds: string[] = []
 
@@ -108,7 +109,7 @@ export class MessageRelatedClientState {
     private readonly chunkingInfoByQueryId: { [queryId: string]: ChunkingInfo } = {}
     private readonly chunkingInfoByEventSequenceNumber: { [sequenceNumber: number]: ChunkingInfo } = {}
 
-    public readonly receiveMessageOnClient: (message: Event | QueryMessage) => void
+    public readonly handleMessageReceivedByClient: RepositoryToClientMessageHandler
 
     constructor(
         processEvent: (event: Event) => void,
@@ -119,10 +120,11 @@ export class MessageRelatedClientState {
             if (event.messageKind === "CompositeEvent") {
                 // A CompositeEvent’s parts count as actual events, so have to update sequenceNumber accordingly.
                 const { parts } = event as CompositeEvent
-                this.lastReceivedSequenceNumber = parts[parts.length - 1].sequenceNumber    // (parts appear in order of sequence number)
-                priorityQueue.nextExpectedPriority = this.lastReceivedSequenceNumber + 1
+                const lastSequenceNumber = parts[parts.length - 1].sequenceNumber    // (parts appear in order of sequence number)
+                priorityQueue.nextExpectedPriority = lastSequenceNumber + 1
+                this._lastReceivedSequenceNumber = lastSequenceNumber
             } else {
-                this.lastReceivedSequenceNumber = event.sequenceNumber
+                this._lastReceivedSequenceNumber = event.sequenceNumber
             }
 
             const selfOriginatedCommands = event.originCommands.filter(
@@ -152,7 +154,7 @@ export class MessageRelatedClientState {
         const priorityQueue = new PriorityQueue<Event>(({ sequenceNumber }) => sequenceNumber, 1, _processEvent)
             // Note: sequenceNumber must be a POSITIVE integer according to the specification, so >= 1.
 
-        this.receiveMessageOnClient = (message: Event | QueryMessage) => {
+        this.handleMessageReceivedByClient = (message: RepositoryToClientMessage) => {
             clientItemLogger.receivedMessage(message)
             if (isQueryResponse(message)) {
                 const { queryId } = message

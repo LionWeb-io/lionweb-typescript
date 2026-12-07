@@ -23,25 +23,30 @@ import {
     LowLevelClientParameters,
     noOpLowLevelClientLogger
 } from "@lionweb/delta-protocol-client"
-import { Command, Event, QueryMessage } from "@lionweb/delta-protocol-common"
+import {
+    ClientToRepositoryMessage,
+    Event,
+    QueryResponseMessage,
+    RepositoryToClientMessage
+} from "@lionweb/delta-protocol-common"
 
 /**
  * @return a {@link LowLevelClientInstantiator} instance that can be passed to {@link LionWebClient}`.createNode(...)`,
  * so that the latter can instantiate a suitable {@link LowLevelClient} mock instance without the need for an actual WebSocket connection.
  * @param commandResponsesById the {@link Event} responses for commands issued by client, indexed by their command ID.
- * @param queryResponsesById the {@link QueryMessage} responses for queries issued by the client, indexed by their query ID.
+ * @param queryResponsesById the {@link QueryResponseMessage} responses for queries issued by the client, indexed by their query ID.
  * @param optionalClientLogger (optional:) {@link LowLevelClientLogger low-level client logger implementation}.
  */
 export const mockLowLevelClientInstantiator = (
     commandResponsesById: { [commandId: string]: Event },
-    queryResponsesById: { [queryId: string]: QueryMessage },
-    optionalClientLogger?: LowLevelClientLogger<Event | QueryMessage, Command | QueryMessage>
+    queryResponsesById: { [queryId: string]: QueryResponseMessage },
+    optionalClientLogger?: LowLevelClientLogger<RepositoryToClientMessage, ClientToRepositoryMessage>
 ): LionWebDeltaProtocolLowLevelClientInstantiator =>
-    ({ receiveMessageOnClient }: LowLevelClientParameters<Event | QueryMessage>) => {
+    ({ handleMessageReceivedByClient }: LowLevelClientParameters<RepositoryToClientMessage>) => {
         const log = optionalClientLogger ?? noOpLowLevelClientLogger
         let connected = true
         return Promise.resolve({
-            sendMessage: (message: Command | QueryMessage) => {
+            sendMessage: (message: ClientToRepositoryMessage) => {
                 if (!connected) {
                     return Promise.reject(new Error(`low-level client not connected to repository`))
                 }
@@ -49,7 +54,7 @@ export const mockLowLevelClientInstantiator = (
                 if ("queryId" in message) {
                     const { queryId } = message
                     if (queryId in queryResponsesById) {
-                        receiveMessageOnClient(queryResponsesById[queryId])
+                        handleMessageReceivedByClient(queryResponsesById[queryId])
                         return Promise.resolve()
                     }
                     const textMessageToLog = `mock low-level client doesn't have a response configured for query with ID="${queryId}"`
@@ -59,7 +64,7 @@ export const mockLowLevelClientInstantiator = (
                 const { commandId } = message
                 if (commandId in commandResponsesById) {
                     const responseMessage = commandResponsesById[commandId]
-                    receiveMessageOnClient(responseMessage)
+                    handleMessageReceivedByClient(responseMessage)
                     log({ receivedOnClient: responseMessage })
                     return Promise.resolve()
                 }

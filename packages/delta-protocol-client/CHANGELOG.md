@@ -17,6 +17,13 @@
   * The client doesn’t stall anymore after receiving a `CompositeEvent`.
   * (Turn the internal `PriorityQueueAcceptor` type into a `PriorityQueue` class.)
 
+* The type of the `lastReceivedSequenceNumber` property of the `MessageRelatedClientState` is widened to have `undefined` represent that no events were received (and processed) so far.
+  Also, the `reconnect` method ignores the `lastSentSequenceNumber` property of the `ReconnectResponse` query message, and doesn’t update the `lastReceivedSequenceNumber` with it anymore, as there’s no API to retrieve any missing events.
+
+  Technically, these are breaking changes, but this effectively only concerns internal API.
+
+* **Breaking change!** Rename the `receiveMessageOnClient` property of the `LowLevelClientParameters` type to `handleMessageReceivedByClient`, and propagate this change to the entire codebase.
+
 
 ## 0.10.0
 
