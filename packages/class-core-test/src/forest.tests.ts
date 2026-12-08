@@ -291,9 +291,44 @@ describe("Forest", () => {
         const multiRefOf = (forest: Forest, id: string) =>
             (forest.idMapping.fromId(id) as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
 
+        /** @return a fixture in which the given chunk has been deserialized into the forest. */
+        const fixtureWithChunk = (chunk: ReturnType<typeof chunkWithReferencesToMissing>): Fixture => {
+            const fixtureResult = fixture()
+            fixtureResult[0].deserializeInto(chunk)
+            return fixtureResult
+        }
+
+        /**
+         * @return a fixture with an {@link AccumulatingProblemReporter} in which the given chunk has been deserialized into the forest,
+         * plus the number of problems reported during that deserialization (the deserializer reports each unresolvable target itself).
+         */
+        const fixtureWithChunkAndReporter = (chunk: ReturnType<typeof chunkWithReferencesToMissing>) => {
+            const problemReporter = new AccumulatingProblemReporter()
+            const [forest] = fixture(problemReporter)
+            forest.deserializeInto(chunk)
+            return { forest, problemReporter, problemsAfterDeserialization: problemReporter.allProblems.length }
+        }
+
+        /** @return the problems reported since the given baseline (as returned by {@link fixtureWithChunkAndReporter}). */
+        const addedProblemsSince = (problemReporter: AccumulatingProblemReporter, problemsAfterDeserialization: number) =>
+            problemReporter.allProblems.slice(problemsAfterDeserialization)
+
+        /**
+         * @return the exact text of the problem the forest reports when a pending unresolved-reference entry doesn't match
+         * the installed unresolved reference.  (Literal copy of the message template in `forest.ts`.)
+         */
+        const mismatchProblem = (link: { name: string }, index: number | undefined, containerId: string, targetId: string, installed: UnresolvedReference, pendingResolveInfo: string | undefined) =>
+            `couldn't resolve the pending "${link.name}" reference${index === undefined ? "" : ` at index ${index}`} on the node with ID="${containerId}": the node with ID="${targetId}" was added, but the installed unresolved reference (targetId="${installed.targetId}", resolveInfo="${installed.resolveInfo}") doesn't match the pending resolveInfo="${pendingResolveInfo}" - leaving the reference unresolved`
+
+        /**
+         * @return the exact text of the problem the forest reports when a pending unresolved-reference entry
+         * for a single-valued reference has an index > 0.  (Literal copy of the message template in `forest.ts`.)
+         */
+        const unexpectedIndexProblem = (index: number, link: { name: string }, containerId: string) =>
+            `unexpected index ${index} for a pending "${link.name}" reference on the node with ID="${containerId}": the reference is single-valued, so only index 0 is possible - ignoring the index`
+
         it("createNode resolves pending unresolved references targeting the new node's ID", () => {
-            const [forest] = fixture()
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
+            const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
             // pre-check: both references to "link3" are unresolved:
@@ -310,8 +345,7 @@ describe("Forest", () => {
         })
 
         it("addPartition resolves pending unresolved references against all nodes in the added partition's tree", () => {
-            const [forest] = fixture()
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
+            const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
 
@@ -329,8 +363,7 @@ describe("Forest", () => {
         })
 
         it("deserializeInto resolves pending unresolved references against newly deserialized nodes", () => {
-            const [forest] = fixture()
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
+            const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
 
@@ -344,8 +377,7 @@ describe("Forest", () => {
         })
 
         it("applyDelta resolves pending unresolved references when the delta adds the target node", () => {
-            const [forest] = fixture()
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
+            const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
             // pre-check: both references to "link3" are unresolved:
@@ -368,8 +400,7 @@ describe("Forest", () => {
         })
 
         it("applyDelta resolves pending unresolved references against the whole subtree of the added node", () => {
-            const [forest] = fixture()
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
+            const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
 
@@ -389,8 +420,7 @@ describe("Forest", () => {
         })
 
         it("doesn’t resolve a pending unresolved reference when the installed unresolved reference doesn’t match it", () => {
-            const [forest] = fixture()
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
+            const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
 
             // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("customRI"):
@@ -404,10 +434,7 @@ describe("Forest", () => {
         })
 
         it("reports a problem when a pending [0..1] unresolved reference doesn’t match the installed one", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
-            const numberOfProblemsAfterDeserialization = problemReporter.allProblems.length  // (the deserializer reports each unresolvable target itself)
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
 
             // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("customRI"):
@@ -418,19 +445,13 @@ describe("Forest", () => {
             // => the reference is left as-is, and exactly one problem got reported:
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
             equal((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo, "differentRI")
-            equal(problemReporter.allProblems.length, numberOfProblemsAfterDeserialization + 1)
-            // (the reported problem has exactly this text:)
-            equal(
-                problemReporter.allProblems[numberOfProblemsAfterDeserialization],
-                `couldn't resolve the pending "reference_0_1" reference on the node with ID="link1": the node with ID="link3" was added, but the installed unresolved reference (targetId="link3", resolveInfo="differentRI") doesn't match the pending resolveInfo="customRI" - leaving the reference unresolved`
-            )
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
+            ])
         })
 
         it("reports a problem when a pending [0..n] unresolved reference doesn’t match the installed one, but resolves matching entries without a problem", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
-            const numberOfProblemsAfterDeserialization = problemReporter.allProblems.length
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
 
@@ -445,19 +466,13 @@ describe("Forest", () => {
             // => the mismatching [0..n] entry is left as-is, and reported exactly once:
             isTrue(isUnresolvedReference(ref_0_n.getDirectly()[1]))
             equal((ref_0_n.getDirectly()[1] as UnresolvedReference).resolveInfo, "differentRI")
-            equal(problemReporter.allProblems.length, numberOfProblemsAfterDeserialization + 1)
-            // (the reported problem has exactly this text:)
-            equal(
-                problemReporter.allProblems[numberOfProblemsAfterDeserialization],
-                `couldn't resolve the pending "reference_0_n" reference at index 1 on the node with ID="link1": the node with ID="link3" was added, but the installed unresolved reference (targetId="link3", resolveInfo="differentRI") doesn't match the pending resolveInfo="third" - leaving the reference unresolved`
-            )
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_n, 1, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "third")
+            ])
         })
 
         it("reports a problem when the installed unresolved reference targets another ID", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
-            const numberOfProblemsAfterDeserialization = problemReporter.allProblems.length
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
 
@@ -469,33 +484,23 @@ describe("Forest", () => {
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
             equal((ref_0_1.getDirectly() as UnresolvedReference).targetId, "another-id")
             isFalse(isUnresolvedReference(ref_0_n.getDirectly()[1]))
-            equal(problemReporter.allProblems.length, numberOfProblemsAfterDeserialization + 1)
-            // (the reported problem has exactly this text:)
-            equal(
-                problemReporter.allProblems[numberOfProblemsAfterDeserialization],
-                `couldn't resolve the pending "reference_0_1" reference on the node with ID="link1": the node with ID="link3" was added, but the installed unresolved reference (targetId="another-id", resolveInfo="customRI") doesn't match the pending resolveInfo="customRI" - leaving the reference unresolved`
-            )
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("another-id", "customRI"), "customRI")
+            ])
         })
 
         it("doesn’t report a problem when pending unresolved references match and get resolved", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
-            const numberOfProblemsAfterDeserialization = problemReporter.allProblems.length
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
 
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             equal(singleRefOf(forest, "link1").getDirectly(), link3)
             equal(multiRefOf(forest, "link1").getDirectly()[1], link3)
-            equal(problemReporter.allProblems.length, numberOfProblemsAfterDeserialization)  // (no new problems reported)
-            deepEqual(problemReporter.allProblems.slice(numberOfProblemsAfterDeserialization), [])
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [])  // (no new problems reported)
         })
 
         it("doesn’t report a problem when the installed reference value is no longer unresolved", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
-            const numberOfProblemsAfterDeserialization = problemReporter.allProblems.length
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
 
             // replace the installed unresolved reference by an actual node:
@@ -505,15 +510,11 @@ describe("Forest", () => {
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             equal(ref_0_1.getDirectly(), link2)  // (untouched)
-            equal(problemReporter.allProblems.length, numberOfProblemsAfterDeserialization)  // (no new problems reported)
-            deepEqual(problemReporter.allProblems.slice(numberOfProblemsAfterDeserialization), [])
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [])  // (no new problems reported)
         })
 
         it("applyDelta reports a problem when a pending unresolved reference doesn’t match the installed one", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithReferencesToMissing("link3"))
-            const numberOfProblemsAfterDeserialization = problemReporter.allProblems.length
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             ref_0_1.setDirectly(new UnresolvedReference("link3", "differentRI"))
 
@@ -525,19 +526,13 @@ describe("Forest", () => {
 
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
             equal((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo, "differentRI")
-            equal(problemReporter.allProblems.length, numberOfProblemsAfterDeserialization + 1)
-            // (the reported problem has exactly this text:)
-            equal(
-                problemReporter.allProblems[numberOfProblemsAfterDeserialization],
-                `couldn't resolve the pending "reference_0_1" reference on the node with ID="link1": the node with ID="link3" was added, but the installed unresolved reference (targetId="link3", resolveInfo="differentRI") doesn't match the pending resolveInfo="customRI" - leaving the reference unresolved`
-            )
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
+            ])
         })
 
         it("reports a problem when a pending entry for a single-valued reference has an index > 0, but still resolves it", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithTwoTargetsOnSingleRef("link3"))
-            const numberOfProblemsAfterDeserialization = problemReporter.allProblems.length
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithTwoTargetsOnSingleRef("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
 
@@ -546,19 +541,13 @@ describe("Forest", () => {
             // => the reference got resolved (the index is ignored for a single-valued reference), but a problem was reported about the index:
             equal(ref_0_1.getDirectly(), link3)
             equal(ref_0_1.getResolveInfo(), "customRI")
-            equal(problemReporter.allProblems.length, numberOfProblemsAfterDeserialization + 1)
-            // (the reported problem has exactly this text:)
-            equal(
-                problemReporter.allProblems[numberOfProblemsAfterDeserialization],
-                `unexpected index 1 for a pending "reference_0_1" reference on the node with ID="link1": the reference is single-valued, so only index 0 is possible - ignoring the index`
-            )
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+                unexpectedIndexProblem(1, testLanguageBase.LinkTestConcept_reference_0_1, "link1")
+            ])
         })
 
         it("reports a problem for an index > 0 as well as for a mismatch on a single-valued reference", () => {
-            const problemReporter = new AccumulatingProblemReporter()
-            const [forest] = fixture(problemReporter)
-            forest.deserializeInto(chunkWithTwoTargetsOnSingleRef("link3"))
-            const numberOfnumberOfProblemsAfterDeserialization = problemReporter.allProblems.length
+            const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithTwoTargetsOnSingleRef("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
             ref_0_1.setDirectly(new UnresolvedReference("link3", "differentRI"))
 
@@ -567,12 +556,10 @@ describe("Forest", () => {
             // => the reference is left as-is, and 3 problems got reported: a mismatch for the entry at index 0, and an index>0 + mismatch for the entry at index 1:
             isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
             equal((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo, "differentRI")
-            equal(problemReporter.allProblems.length, numberOfnumberOfProblemsAfterDeserialization + 3)
-            // (the 3 added problems have exactly these texts: a mismatch report for the entry at index 0, an unexpected-index report, and a mismatch report for the entry at index 1:)
-            deepEqual(problemReporter.allProblems.slice(numberOfnumberOfProblemsAfterDeserialization), [
-                `couldn't resolve the pending "reference_0_1" reference on the node with ID="link1": the node with ID="link3" was added, but the installed unresolved reference (targetId="link3", resolveInfo="differentRI") doesn't match the pending resolveInfo="customRI" - leaving the reference unresolved`,
-                `unexpected index 1 for a pending "reference_0_1" reference on the node with ID="link1": the reference is single-valued, so only index 0 is possible - ignoring the index`,
-                `couldn't resolve the pending "reference_0_1" reference on the node with ID="link1": the node with ID="link3" was added, but the installed unresolved reference (targetId="link3", resolveInfo="differentRI") doesn't match the pending resolveInfo="customRI" - leaving the reference unresolved`
+            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI"),
+                unexpectedIndexProblem(1, testLanguageBase.LinkTestConcept_reference_0_1, "link1"),
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
             ])
         })
 
