@@ -46,6 +46,7 @@
         "./packages/ts-utils",
         "./packages/textgen-utils",
         "./packages/json",
+        "./packages/json-parser",
         "./packages/json-utils",
         "./packages/json-diff",
         "./packages/core",

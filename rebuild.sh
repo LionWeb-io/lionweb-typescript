@@ -21,6 +21,10 @@ cd json
 npm run build
 cd ..
 
+cd json-parser
+npm run build
+cd ..
+
 cd json-utils
 npm run build
 cd ..
