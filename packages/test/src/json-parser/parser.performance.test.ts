@@ -1,9 +1,9 @@
-import { type JsonParseResult, parseJson } from "@lionweb/json-parser"
+import { type JsonParseResult, parseJsonWithErrorRecoveryAndReporting } from "@lionweb/json-parser"
 import { expect } from "chai"
 import { performance } from "node:perf_hooks"
 
 /**
- * Performance (“smoke”) tests for {@link parseJson}, compared against native `JSON.parse`.
+ * Performance (“smoke”) tests for {@link parseJsonWithErrorRecoveryAndReporting}, compared against native `JSON.parse`.
  *
  * Next to correctness, each test computes the *factor* between the average duration of `parseJson`
  * and of native `JSON.parse` on the same (or equivalently-sized) input, and asserts it stays below
@@ -47,7 +47,7 @@ const averageDurationMs = (fn: () => unknown, minDurationMs = 50): number => {
 const compareWithNative = (text: string, nativeText: string = text) => {
     let result!: JsonParseResult
     const parseJsonMs = averageDurationMs(() => {
-        result = parseJson(text)
+        result = parseJsonWithErrorRecoveryAndReporting(text)
     })
     const nativeMs = averageDurationMs(() => JSON.parse(nativeText))
     return { result, parseJsonMs, nativeMs, factor: parseJsonMs / nativeMs }

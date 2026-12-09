@@ -14,17 +14,28 @@ $ npm add @lionweb/json-parser
 ```
 It contains:
 
-* An error-recovering JSON parser: `parseJson` parses JSON text into a JavaScript value.
-* Instead of throwing on the first problem, it recovers from typical mistakes: trailing commas, missing commas or colons, single-quoted or unquoted strings/keys, comments, missing closing brackets, invalid numbers or literals, duplicate keys in an object, ...
+* An error-recovering and -reporting JSON parser: `parseJsonWithErrorRecoveryAndReporting` parses JSON text into a JavaScript value.
+* Instead of throwing on the first problem, it recovers from typical mistakes.
 It reports every problem it encountered as an issue with a message and a line and column number.
+Typical mistakes are:
+  * trailing commas,
+  * missing commas between members or elements,
+  * missing colons,
+  * single-quoted or unterminated strings,
+  * unquoted keys,
+  * comments,
+  * missing closing `}` or `]`,
+  * leading zeros or leading `+` in numbers,
+  * unknown literals,
+  * and unexpected characters.
 
 
 ## Usage
 
 ```typescript
-import { parseJson } from "@lionweb/json-parser"
+import { parseJsonWithErrorRecoveryAndReporting } from "@lionweb/json-parser"
 
-const { value, issues } = parseJson('{ "a": 1, }')
+const { value, issues } = parseJsonWithErrorRecoveryAndReporting('{ "a": 1, }')
 // value === { a: 1 }
 // issues === [{ message: "Trailing comma …", line: 1, column: 10 }]
 ```

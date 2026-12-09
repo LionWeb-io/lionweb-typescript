@@ -19,7 +19,7 @@ export type JsonParseIssue = {
 }
 
 /**
- * Type def. for the result of parsing JSON text with {@link parseJson}.
+ * Type def. for the result of parsing JSON text with {@link parseJsonWithErrorRecoveryAndReporting}.
  */
 export type JsonParseResult = {
     /**

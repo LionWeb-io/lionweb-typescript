@@ -30,7 +30,7 @@ type Failed = typeof FAILED
  *
  * @param text the JSON text to parse
  */
-export function parseJson(text: string): JsonParseResult {
+export const parseJsonWithErrorRecoveryAndReporting = (text: string): JsonParseResult => {
     return new Parser(text).parse()
 }
 
