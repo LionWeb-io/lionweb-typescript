@@ -16,7 +16,7 @@ It contains:
 
 * An error-recovering JSON parser: `parseJson` parses JSON text into a JavaScript value.
 * Instead of throwing on the first problem, it recovers from typical mistakes: trailing commas, missing commas or colons, single-quoted or unquoted strings/keys, comments, missing closing brackets, invalid numbers or literals, duplicate keys in an object, ...
-It reports every problem it encountered as an issue with a message and a 1-based line and column number.
+It reports every problem it encountered as an issue with a message and a line and column number.
 
 
 ## Usage

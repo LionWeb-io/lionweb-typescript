@@ -8,15 +8,25 @@ const FAILED = Symbol("failed")
 type Failed = typeof FAILED
 
 /**
- * Parses JSON text into a JavaScript value, recovering from (typical) errors in the JSON.
+ * Parses JSON text into a JavaScript value, recovering from and reporting (typical) errors in the JSON.
+ * Instead of throwing on the first problem, the parser recovers and continues,
+ * and reports every problem it encountered as a {@link JsonParseIssue} with a line and column number.
  *
- * Instead of throwing on the first problem, the parser recovers and continues, and reports
- * every problem it encountered as a {@link JsonParseIssue} with a 1-based line and column number.
+ * Typical errors it recovers from include:
+ *  - trailing commas,
+ *  - missing commas between members or elements,
+ *  - missing colons,
+ *  - single-quoted or unterminated strings,
+ *  - unquoted keys,
+ *  - comments,
+ *  - missing closing `}` or `]`,
+ *  - leading zeros or leading `+` in numbers,
+ *  - unknown literals,
+ *  - and unexpected characters.
  *
- * Typical errors it recovers from include: trailing commas, missing commas between members
- * or elements, missing colons, single-quoted or unterminated strings, unquoted keys, comments,
- * missing closing `}` or `]`, leading zeros or leading `+` in numbers, unknown literals,
- * and unexpected characters.
+ * *Note*: the intended purpose is _debugging_ and validation.
+ * Especially being able to spot duplicate keys in an object is useful,
+ * because typically, the last key “wins”, leading to confusion and much suffering.
  *
  * @param text the JSON text to parse
  */
