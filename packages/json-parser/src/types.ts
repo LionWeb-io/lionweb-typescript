@@ -1,5 +1,5 @@
 /**
- * A problem encountered while parsing JSON text.
+ * Type def. for a problem encountered while parsing JSON text.
  * The parser recovers from the problem and continues parsing,
  * so a parse result can contain multiple issues.
  */
@@ -19,7 +19,7 @@ export type JsonParseIssue = {
 }
 
 /**
- * The result of parsing JSON text with {@link parseJson}.
+ * Type def. for the result of parsing JSON text with {@link parseJson}.
  */
 export type JsonParseResult = {
     /**
@@ -34,3 +34,4 @@ export type JsonParseResult = {
      */
     issues: JsonParseIssue[]
 }
+

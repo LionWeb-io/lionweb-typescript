@@ -25,9 +25,11 @@ export function parseJson(text: string): JsonParseResult {
 }
 
 class Parser {
-    private pos = 0
+
+    private position = 0
     private line = 1
     private column = 1
+
     private readonly issues: JsonParseIssue[] = []
 
     constructor(private readonly text: string) {}
@@ -46,18 +48,22 @@ class Parser {
         return { value: value === FAILED ? null : value, issues: this.issues }
     }
 
-    // ----- low-level cursor helpers -----
-
     private atEnd(): boolean {
-        return this.pos >= this.text.length
+        return this.position >= this.text.length
     }
 
     private peek(offset = 0): string {
-        return this.text[this.pos + offset] ?? ""
+        return this.text[this.position + offset] ?? ""
     }
 
+    /**
+     * Consumes and returns the character at the current position,
+     * updating the line and column tracking.
+     *
+     * @returns the consumed character
+     */
     private advance(): string {
-        const ch = this.text[this.pos++]
+        const ch = this.text[this.position++]
         if (ch === "\n") {
             this.line++
             this.column = 1
@@ -79,6 +85,13 @@ class Parser {
         return /[A-Za-z0-9_$]/.test(ch)
     }
 
+    /**
+     * Checks whether the given character can begin a JSON value
+     * (an object, array, string, number, or literal).
+     *
+     * @param ch the character to test
+     * @returns `true` if the character can start a value
+     */
     private canStartValue(ch: string): boolean {
         return (
             ch === "{" ||
@@ -97,8 +110,10 @@ class Parser {
         return ch === '"' || ch === "'" || /[A-Za-z_$]/.test(ch)
     }
 
-    // ----- trivia: whitespace and (invalid-in-JSON, but recovered) comments -----
-
+    /**
+     * Skips whitespace, and consumes and reports comments, which are not allowed in JSON.
+     * Recovers from line comments, block comments, and unterminated block comments.
+     */
     private skipTrivia(): void {
         while (!this.atEnd()) {
             const ch = this.peek()
@@ -138,8 +153,13 @@ class Parser {
         }
     }
 
-    // ----- values -----
-
+    /**
+     * Parses a single JSON value at the current position,
+     * dispatching to the appropriate parse method based on the leading character.
+     * On failure, reports the problem and returns the `FAILED` sentinel.
+     *
+     * @returns the parsed value, or the `FAILED` sentinel if no value could be recovered
+     */
     private parseValue(): unknown | Failed {
         this.skipTrivia()
         if (this.atEnd()) {
@@ -157,6 +177,12 @@ class Parser {
         return FAILED
     }
 
+    /**
+     * Parses a word literal (`true`, `false`, or `null`) starting at the current position.
+     * Unknown words are reported and recovered from on a best-effort basis from their first letter.
+     *
+     * @returns the parsed literal value
+     */
     private parseWord(): unknown {
         const { line, column } = this
         let word = ""
@@ -173,6 +199,15 @@ class Parser {
         return null
     }
 
+    /**
+     * Parses a JSON number at the current position,
+     * recovering from common mistakes such as:
+     *  - a leading `+`, leading zeros,
+     *  - a leading decimal point,
+     *  - missing digits in the fractional or exponent part.
+     *
+     * @returns the parsed number, or `null` if the scanned text is not a valid number
+     */
     private parseNumber(): unknown {
         const { line, column } = this
         let text = ""
@@ -182,24 +217,24 @@ class Parser {
             this.report("A leading '+' is not allowed in JSON numbers", line, column)
             text += this.advance()
         }
-        const intPart = this.scanDigits()
-        text += intPart
-        if (intPart.length === 0 && this.peek() !== ".") {
+        const integerPart = this.scanDigits()
+        text += integerPart
+        if (integerPart.length === 0 && this.peek() !== ".") {
             this.report(`Invalid number '${text === "" ? this.peek() : text}'`, line, column)
             if (!this.atEnd()) this.advance()
             return null
         }
-        if (intPart.length === 0 && this.peek() === ".") {
+        if (integerPart.length === 0 && this.peek() === ".") {
             this.report("A number cannot start with '.'", line, column)
         }
-        if (intPart.length > 1 && intPart.startsWith("0")) {
-            this.report(`Leading zeros are not allowed in JSON numbers: '${intPart}'`, line, column)
+        if (integerPart.length > 1 && integerPart.startsWith("0")) {
+            this.report(`Leading zeros are not allowed in JSON numbers: '${integerPart}'`, line, column)
         }
         if (this.peek() === ".") {
             text += this.advance()
-            const fracPart = this.scanDigits()
-            text += fracPart
-            if (fracPart.length === 0) {
+            const fractionalPart = this.scanDigits()
+            text += fractionalPart
+            if (fractionalPart.length === 0) {
                 this.report(`Expected digits after the decimal point in '${text}'`, line, column)
             }
         }
@@ -208,9 +243,9 @@ class Parser {
             if (this.peek() === "+" || this.peek() === "-") {
                 text += this.advance()
             }
-            const expPart = this.scanDigits()
-            text += expPart
-            if (expPart.length === 0) {
+            const exponentPart = this.scanDigits()
+            text += exponentPart
+            if (exponentPart.length === 0) {
                 this.report(`Expected digits in the exponent of '${text}'`, line, column)
             }
         }
@@ -222,6 +257,11 @@ class Parser {
         return value
     }
 
+    /**
+     * Consumes and returns the run of consecutive digits starting at the current position.
+     *
+     * @returns the scanned digits, possibly an empty string
+     */
     private scanDigits(): string {
         let digits = ""
         while (!this.atEnd() && this.isDigit(this.peek())) {
@@ -230,6 +270,16 @@ class Parser {
         return digits
     }
 
+    /**
+     * Parses a quoted string at the current position.
+     * Single-quoted strings are accepted but reported as an error,
+     * and the parser recovers from:
+     *  - unterminated strings,
+     *  - invalid escape sequences,
+     *  - invalid Unicode escape sequences.
+     *
+     * @returns the decoded string contents, without the surrounding quotes
+     */
     private parseString(): string {
         const { line, column } = this
         const quote = this.advance()
@@ -257,13 +307,13 @@ class Parser {
                     this.report("Unterminated escape sequence at the end of the input")
                     break
                 }
-                const esc = this.advance()
-                switch (esc) {
+                const escapeCh = this.advance()
+                switch (escapeCh) {
                     case '"':
                     case "'":
                     case "\\":
                     case "/":
-                        result += esc
+                        result += escapeCh
                         break
                     case "b":
                         result += "\b"
@@ -295,8 +345,8 @@ class Parser {
                         break
                     }
                     default:
-                        this.report(`Invalid escape sequence '\\${esc}'`, this.line, this.column - 1)
-                        result += esc
+                        this.report(`Invalid escape sequence '\\${escapeCh}'`, this.line, this.column - 1)
+                        result += escapeCh
                 }
                 continue
             }
@@ -305,11 +355,22 @@ class Parser {
         return result
     }
 
-    // ----- containers -----
-
+    /**
+     * Parses a JSON object starting at the current `{`, recovering from:
+     *  - unexpected commas,
+     *  - duplicate keys,
+     *  - missing colons,
+     *  - missing commas between members,
+     *  - trailing commas,
+     *  - a missing closing `}`.
+     * Members whose value fails to parse are set to `null`.
+     *
+     * @returns the parsed object
+     */
     private parseObject(): Record<string, unknown> {
         this.advance() // consume '{'
         const obj: Record<string, unknown> = {}
+        const seenKeys = new Set<string>()
         while (true) {
             this.skipTrivia()
             if (this.atEnd()) {
@@ -326,11 +387,16 @@ class Parser {
                 this.advance()
                 continue
             }
-            const key = this.parseKey()
-            if (key === FAILED) {
-                this.skipToSyncPoint()
+            const keyResult = this.parseKey()
+            if (keyResult === FAILED) {
+                this.skipToObjectSyncPoint()
                 continue
             }
+            const { key, line: keyLine, column: keyColumn } = keyResult
+            if (seenKeys.has(key)) {
+                this.report(`Duplicate key '${key}' in object`, keyLine, keyColumn)
+            }
+            seenKeys.add(key)
             this.skipTrivia()
             if (this.peek() === ":") {
                 this.advance()
@@ -344,8 +410,8 @@ class Parser {
                 this.report("Reached the end of the input while parsing an object: missing '}'")
                 return obj
             }
-            const sep = this.peek()
-            if (sep === ",") {
+            const separator = this.peek()
+            if (separator === ",") {
                 this.advance()
                 this.skipTrivia()
                 if (this.peek() === "}") {
@@ -355,7 +421,7 @@ class Parser {
                 }
                 continue
             }
-            if (sep === "}") {
+            if (separator === "}") {
                 this.advance()
                 return obj
             }
@@ -367,37 +433,55 @@ class Parser {
         }
     }
 
-    private parseKey(): string | Failed {
+    /**
+     * Parses an object key at the current position.
+     * Quoted keys are parsed as strings.
+     * Unquoted keys are accepted but reported as an error.
+     *
+     * @returns the key together with its start position,
+     * or the `FAILED` sentinel if no key could be parsed
+     */
+    private parseKey(): { key: string; line: number; column: number } | Failed {
+        const { line, column } = this
         const ch = this.peek()
         if (ch === '"' || ch === "'") {
-            return this.parseString()
+            return { key: this.parseString(), line, column }
         }
         if (/[A-Za-z_$]/.test(ch)) {
-            const { line, column } = this
             let key = ""
             while (!this.atEnd() && /[A-Za-z0-9_$-]/.test(this.peek())) {
                 key += this.advance()
             }
             this.report(`Unquoted key '${key}' is not allowed in JSON: use double quotes`, line, column)
-            return key
+            return { key, line, column }
         }
         this.report(`Expected a key in an object, but found '${ch}'`)
         return FAILED
     }
 
+    /**
+     * Parses a JSON array starting at the current `[`, recovering from:
+     *  - unexpected commas,
+     *  - missing commas between elements,
+     *  - trailing commas,
+     *  - a missing closing `]`.
+     * Elements that fail to parse are skipped.
+     *
+     * @returns the parsed array
+     */
     private parseArray(): unknown[] {
         this.advance() // consume '['
-        const arr: unknown[] = []
+        const array: unknown[] = []
         while (true) {
             this.skipTrivia()
             if (this.atEnd()) {
                 this.report("Reached the end of the input while parsing an array: missing ']'")
-                return arr
+                return array
             }
             const ch = this.peek()
             if (ch === "]") {
                 this.advance()
-                return arr
+                return array
             }
             if (ch === ",") {
                 this.report("Unexpected ',' in array")
@@ -406,27 +490,27 @@ class Parser {
             }
             const value = this.parseValue()
             if (value !== FAILED) {
-                arr.push(value)
+                array.push(value)
             }
             this.skipTrivia()
             if (this.atEnd()) {
                 this.report("Reached the end of the input while parsing an array: missing ']'")
-                return arr
+                return array
             }
-            const sep = this.peek()
-            if (sep === ",") {
+            const nextCh = this.peek()
+            if (nextCh === ",") {
                 this.advance()
                 this.skipTrivia()
                 if (this.peek() === "]") {
                     this.report("Trailing comma in array is not allowed in JSON", this.line, this.column)
                     this.advance()
-                    return arr
+                    return array
                 }
                 continue
             }
-            if (sep === "]") {
+            if (nextCh === "]") {
                 this.advance()
-                return arr
+                return array
             }
             this.report("Expected ',' or ']' after an element of an array")
             if (this.canStartValue(this.peek())) {
@@ -440,9 +524,17 @@ class Parser {
      * Skips characters until a plausible synchronization point for an object member
      * (a key start, a separator, or the end of the input).
      */
-    private skipToSyncPoint(): void {
-        while (!this.atEnd() && !this.canStartKey(this.peek()) && this.peek() !== "," && this.peek() !== "}" && this.peek() !== "]") {
+    private skipToObjectSyncPoint(): void {
+        while (!(
+               this.atEnd()
+            || this.canStartKey(this.peek())
+            || this.peek() === ","
+            || this.peek() === "}"
+            || this.peek() === "]"
+        )) {
             this.advance()
         }
     }
+
 }
+

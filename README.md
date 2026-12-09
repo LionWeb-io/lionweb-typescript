@@ -38,6 +38,8 @@
 ](https://www.npmjs.com/package/@lionweb/json-diff)
 [![npm](https://img.shields.io/npm/v/%40lionweb%2Fjson-utils?label=%40lionweb%2Fjson-utils)
 ](https://www.npmjs.com/package/@lionweb/json-utils)
+[![npm](https://img.shields.io/npm/v/%40lionweb%2Fjson-utils?label=%40lionweb%2Fjson-parser)
+](https://www.npmjs.com/package/@lionweb/json-parser)
 [![npm](https://img.shields.io/npm/v/%40lionweb%2Fnode-utils?label=%40lionweb%2Fnode-utils)
 ](https://www.npmjs.com/package/@lionweb/node-utils)
 [![npm](https://img.shields.io/npm/v/%40lionweb%2Ftextgen-utils?label=%40lionweb%2Ftextgen-utils)
@@ -120,6 +122,9 @@ The implementation is divided up in a number of NPM packages in the directory [`
 
 - `json-diff`
   Computes differences between LionWeb serialization chunks.
+
+- `json-parser`
+  Implements a JSON parser that also reports problems in the JSON that it can recover from.
 
 - `json-utils`
   Utilities around the JSON serialization format, also i.c.w. LionCore M3.

@@ -1,2 +1,2 @@
-export * from "./parser.js"
-export * from "./types.js"
+export { parseJson } from "./parser.js"
+export type { JsonParseIssue, JsonParseResult } from "./types.js"
