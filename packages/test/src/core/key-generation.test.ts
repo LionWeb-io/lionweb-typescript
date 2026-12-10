@@ -1,7 +1,8 @@
 import { ConceptModifier, LanguageFactory, LionWebVersions } from "@lionweb/core"
 import { concatenator } from "@lionweb/ts-utils"
 
-import { equal } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("key generation", () => {
@@ -10,11 +11,11 @@ describe("key generation", () => {
 
         const form = factory.concept("Form", ConceptModifier.concrete)
 
-        equal(form.key, "FormLanguage-Form")
+        expect(form.key).to.equal("FormLanguage-Form")
 
         const size = factory.property(form, "size").ofType(LionWebVersions.v2023_1.builtinsFacade.primitiveTypes.integerDataType)
 
-        equal(size.key, "FormLanguage-Form-size")
+        expect(size.key).to.equal("FormLanguage-Form-size")
     })
 })
 

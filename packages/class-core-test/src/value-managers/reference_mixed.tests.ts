@@ -24,9 +24,10 @@ import {
 import { LionWebId } from "@lionweb/json"
 
 import { LinkTestConcept, TestLanguageBase, TestPartition } from "@lionweb/class-core-test-language"
-import { emittedDeltaAsserter } from "../assertions.js"
+import { emittedDeltaAsserter } from "./tests-helpers.js"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
+
 
 describe("reference (mixed)", () => {
 

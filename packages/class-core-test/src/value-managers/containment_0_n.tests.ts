@@ -29,7 +29,8 @@ import {
 } from "@lionweb/class-core"
 
 import { attachedLinkTestConcept, LinkTestConcept, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { deepEqual, emittedDeltaAsserter, equal, isTrue, throws } from "../assertions.js"
+import { expect } from "chai"
+import { emittedDeltaAsserter } from "./tests-helpers.js"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
@@ -41,10 +42,10 @@ describe("[0..n] containment", () => {
         const ltc = LinkTestConcept.create("ltc", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 0)
+        expect(deltas.length).to.equal(0)
 
         // action+check:
-        deepEqual(ltc.containment_0_n, [])
+        expect(ltc.containment_0_n).to.deep.equal([])
     })
 
     it("adding to a [0..n] containment", () => {
@@ -55,17 +56,17 @@ describe("[0..n] containment", () => {
 
         // action+check:
         parent.addContainment_0_n(child1)
-        deepEqual(parent.containment_0_n, [child1])
-        equal(child1.parent, parent)
-        equal(child1.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(parent.containment_0_n).to.deep.equal([child1])
+        expect(child1.parent).to.equal(parent)
+        expect(child1.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 0, child1))
 
         // action+check:
         const child2 = LinkTestConcept.create("child2", receiveDelta)
         parent.addContainment_0_n(child2)
-        deepEqual(parent.containment_0_n, [child1, child2])
-        equal(child2.parent, parent)
-        equal(child2.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(parent.containment_0_n).to.deep.equal([child1, child2])
+        expect(child2.parent).to.equal(parent)
+        expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 1, child2))
     })
 
@@ -77,13 +78,13 @@ describe("[0..n] containment", () => {
 
         // pre-check:
         parent.addContainment_0_n(child)
-        equal(child.parent, parent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(child.parent).to.equal(parent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 0, child))
 
         // action+check:
         parent.removeContainment_0_n(child)
-        equal(child.parent, undefined)
+        expect(child.parent).to.equal(undefined)
         assertDeltaEmitted(new ChildDeletedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 0, child))
     })
 
@@ -97,22 +98,22 @@ describe("[0..n] containment", () => {
 
         // pre-check:
         parent.addContainment_0_n(child1)
-        equal(child1.parent, parent)
-        equal(child1.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(child1.parent).to.equal(parent)
+        expect(child1.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 0, child1))
         parent.addContainment_0_n(child2)
-        equal(child2.parent, parent)
-        equal(child2.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(child2.parent).to.equal(parent)
+        expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 1, child2))
         parent.addContainment_0_n(child3)
-        equal(child3.parent, parent)
-        equal(child3.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(child3.parent).to.equal(parent)
+        expect(child3.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 2, child3))
 
         // action+check:
         parent.removeContainment_0_n(child2)
-        equal(child2.parent, undefined)
-        deepEqual(parent.containment_0_n, [child1, child3])
+        expect(child2.parent).to.equal(undefined)
+        expect(parent.containment_0_n).to.deep.equal([child1, child3])
         assertDeltaEmitted(new ChildDeletedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_n, 1, child2))
     })
 
@@ -124,17 +125,17 @@ describe("[0..n] containment", () => {
 
         // pre-check:
         parent.addContainment_0_n(child1)
-        equal(child1.parent, parent)
-        equal(child1.containment, testLanguageBase.LinkTestConcept_containment_0_n)
-        equal(deltas.length, 2)
+        expect(child1.parent).to.equal(parent)
+        expect(child1.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(deltas.length).to.equal(2)
 
         const child2 = LinkTestConcept.create("child2", receiveDelta)
 
         // action+check:
         parent.removeContainment_0_n(child2)
-        equal(child2.parent, undefined)
-        equal(deltas.length, 2)
-        deepEqual(parent.containment_0_n, [child1])
+        expect(child2.parent).to.equal(undefined)
+        expect(deltas.length).to.equal(2)
+        expect(parent.containment_0_n).to.deep.equal([child1])
     })
 
     it("moving a child between parents ([0..1] -> [0..n])", () => {
@@ -146,17 +147,17 @@ describe("[0..n] containment", () => {
 
         // setup+pre-check:
         srcParent.containment_0_1 = child
-        equal(srcParent.containment_0_1, child)
-        equal(child.parent, srcParent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_0_1)
-        deepEqual(dstParent.containment_0_n, [])
+        expect(srcParent.containment_0_1).to.equal(child)
+        expect(child.parent).to.equal(srcParent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_1)
+        expect(dstParent.containment_0_n).to.deep.equal([])
         assertDeltaEmitted(new ChildAddedDelta(srcParent, testLanguageBase.LinkTestConcept_containment_0_1, 0, child))
 
         // action+check:
         dstParent.addContainment_0_n(child)
-        equal(child.parent, dstParent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_0_n)
-        equal(srcParent.containment_0_1, undefined)
+        expect(child.parent).to.equal(dstParent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(srcParent.containment_0_1).to.equal(undefined)
         assertDeltaEmitted(new ChildMovedFromContainmentInOtherParentDelta(srcParent, testLanguageBase.LinkTestConcept_containment_0_1, 0, dstParent, testLanguageBase.LinkTestConcept_containment_0_n, 0, child))
     })
 
@@ -169,17 +170,17 @@ describe("[0..n] containment", () => {
 
         // setup+pre-check:
         srcParent.addContainment_0_n(child)
-        deepEqual(srcParent.containment_0_n, [child])
-        equal(child.parent, srcParent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_0_n)
-        deepEqual(dstParent.containment_0_n, [])
+        expect(srcParent.containment_0_n).to.deep.equal([child])
+        expect(child.parent).to.equal(srcParent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(dstParent.containment_0_n).to.deep.equal([])
         assertDeltaEmitted(new ChildAddedDelta(srcParent, testLanguageBase.LinkTestConcept_containment_0_n, 0, child))
 
         // action+check:
         dstParent.addContainment_0_n(child)
-        equal(child.parent, dstParent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_0_n)
-        deepEqual(srcParent.containment_0_n, [])
+        expect(child.parent).to.equal(dstParent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(srcParent.containment_0_n).to.deep.equal([])
         assertDeltaEmitted(new ChildMovedFromContainmentInOtherParentDelta(srcParent, testLanguageBase.LinkTestConcept_containment_0_n, 0, dstParent, testLanguageBase.LinkTestConcept_containment_0_n, 0, child))
     })
 
@@ -192,73 +193,61 @@ describe("[0..n] containment", () => {
 
         // pre-check:
         const assertDeltaEmitted = emittedDeltaAsserter(deltas)
-        equal(child1.parent, undefined)
-        equal(child2.parent, undefined)
+        expect(child1.parent).to.equal(undefined)
+        expect(child2.parent).to.equal(undefined)
 
-        throws(
-            () => {
+        expect(() => {
                 parent1.addContainment_0_nAtIndex(child1, Math.PI)
-            },
-            `an array index must be an integer, but got: 3.141592653589793`
-        )
-        throws(
-            () => {
+            }).to.throw(`an array index must be an integer, but got: 3.141592653589793`)
+        expect(() => {
                 parent1.addContainment_0_nAtIndex(child1, -1)
-            },
-            `an array index must be a non-negative integer, but got: -1`
-        )
-        throws(
-            () => {
+            }).to.throw(`an array index must be a non-negative integer, but got: -1`)
+        expect(() => {
                 parent1.addContainment_0_nAtIndex(child1, 1)
-            },
-            `the largest valid insert index for an array with 0 elements is 0, but got: 1`
-        )
+            }).to.throw(`the largest valid insert index for an array with 0 elements is 0, but got: 1`)
 
         // action+check:
         parent1.addContainment_0_n(child1)
-        deepEqual(parent1.containment_0_n, [child1])   // child1 added at parent1.containment_0_n[0]
-        equal(child1.parent, parent1)
-        equal(child1.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(parent1.containment_0_n).to.deep.equal([child1])   // child1 added at parent1.containment_0_n[0]
+        expect(child1.parent).to.equal(parent1)
+        expect(child1.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent1, testLanguageBase.LinkTestConcept_containment_0_n, 0, child1))
 
         // action+check:
-        throws(
-            () => {
+        expect(() => {
                 parent1.addContainment_0_nAtIndex(child2, 2)
-            },
-            `the largest valid insert index for an array with 1 element is 1, but got: 2`
-        )
+            }).to.throw(`the largest valid insert index for an array with 1 element is 1, but got: 2`)
         parent1.addContainment_0_nAtIndex(child2, 0)   // child2 added at parent1.containment_0_n[0]
-        deepEqual(parent1.containment_0_n, [child2, child1])
-        equal(child2.parent, parent1)
-        equal(child2.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(parent1.containment_0_n).to.deep.equal([child2, child1])
+        expect(child2.parent).to.equal(parent1)
+        expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildAddedDelta(parent1, testLanguageBase.LinkTestConcept_containment_0_n, 0, child2))
 
         // action+check:
         parent1.addContainment_0_nAtIndex(child1, 0)   // child1 moved from parent1.containment_0_n[1] to parent1.containment_0_n[0]
-        deepEqual(parent1.containment_0_n, [child1, child2])
-        equal(child1.parent, parent1)
-        equal(child1.containment, testLanguageBase.LinkTestConcept_containment_0_n)
-        equal(child2.parent, parent1)
-        equal(child2.containment, testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(parent1.containment_0_n).to.deep.equal([child1, child2])
+        expect(child1.parent).to.equal(parent1)
+        expect(child1.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(child2.parent).to.equal(parent1)
+        expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         assertDeltaEmitted(new ChildMovedInSameContainmentInSameParentDelta(parent1, testLanguageBase.LinkTestConcept_containment_0_n, 1, -1, child1))
 
         // action+check:
         parent1.addContainment_1_nAtIndex(child2, 0)   // child2 moved from parent1.containment_0_n[1] to parent1.containment_1_n[0]
-        deepEqual(parent1.containment_0_n, [child1])
-        deepEqual(parent1.containment_1_n, [child2])
-        equal(child1.parent, parent1)
-        equal(child1.containment, testLanguageBase.LinkTestConcept_containment_0_n)
-        equal(child2.parent, parent1)
-        equal(child2.containment, testLanguageBase.LinkTestConcept_containment_1_n)
+        expect(parent1.containment_0_n).to.deep.equal([child1])
+        expect(parent1.containment_1_n).to.deep.equal([child2])
+        expect(child1.parent).to.equal(parent1)
+        expect(child1.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(child2.parent).to.equal(parent1)
+        expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1_n)
         assertDeltaEmitted(new ChildMovedFromOtherContainmentInSameParentDelta(parent1, testLanguageBase.LinkTestConcept_containment_0_n, 1, child2, testLanguageBase.LinkTestConcept_containment_1_n, 0))
 
         // action+check:
         parent2.addContainment_1_nAtIndex(child1, 0)   // child1 moved from parent1.containment_0_n[0] to parent2.containment_1_n[0]
-        deepEqual(parent1.containment_0_n, [])
-        deepEqual(parent2.containment_1_n, [child1])
-        equal(child1.parent, parent2)
-        equal(child1.containment, testLanguageBase.LinkTestConcept_containment_1_n)
+        expect(parent1.containment_0_n).to.deep.equal([])
+        expect(parent2.containment_1_n).to.deep.equal([child1])
+        expect(child1.parent).to.equal(parent2)
+        expect(child1.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1_n)
         assertDeltaEmitted(new ChildMovedFromContainmentInOtherParentDelta(parent1, testLanguageBase.LinkTestConcept_containment_0_n, 0, parent2, testLanguageBase.LinkTestConcept_containment_1_n, 0, child1))
     })
 
@@ -272,14 +261,14 @@ describe("[0..n] containment", () => {
 
         parent.replaceContainment_0_nAtIndex(newChild, 0)
 
-        deepEqual(parent.containment_0_n, [newChild])
-        equal(newChild.parent, parent)
-        equal(oldChild.parent, undefined)
-        equal(deltas.length, 1)
-        isTrue(deltas[0] instanceof ChildReplacedDelta)
+        expect(parent.containment_0_n).to.deep.equal([newChild])
+        expect(newChild.parent).to.equal(parent)
+        expect(oldChild.parent).to.equal(undefined)
+        expect(deltas.length).to.equal(1)
+        expect(deltas[0] instanceof ChildReplacedDelta).to.be.true
         const delta = deltas[0] as ChildReplacedDelta
-        equal(delta.replacedChild, oldChild)
-        equal(delta.newChild, newChild)
+        expect(delta.replacedChild).to.equal(oldChild)
+        expect(delta.newChild).to.equal(newChild)
     })
 
     it("replaceAtIndex - no-op when replacing a child with itself", () => {
@@ -291,10 +280,10 @@ describe("[0..n] containment", () => {
 
         parent.replaceContainment_0_nAtIndex(child, 0)
 
-        equal(parent.containment_0_n.length, 1)
-        equal(parent.containment_0_n[0], child)
-        equal(child.parent, parent)
-        equal(deltas.length, 0)
+        expect(parent.containment_0_n.length).to.equal(1)
+        expect(parent.containment_0_n[0]).to.equal(child)
+        expect(child.parent).to.equal(parent)
+        expect(deltas.length).to.equal(0)
     })
 
     it("replaceAtIndex - same parent, same containment", () => {
@@ -310,17 +299,17 @@ describe("[0..n] containment", () => {
 
         parent.replaceContainment_0_nAtIndex(child2, 0)
 
-        equal(parent.containment_0_n.length, 2)
-        equal(parent.containment_0_n[0].id, child2.id)
-        equal(parent.containment_0_n[1].id, child3.id)
-        equal(child1.parent, undefined)
-        equal(child2.parent, parent)
-        equal(child3.parent, parent)
-        equal(deltas.length, 1)
-        isTrue(deltas[0] instanceof ChildMovedAndReplacedInSameContainmentInSameParentDelta)
+        expect(parent.containment_0_n.length).to.equal(2)
+        expect(parent.containment_0_n[0].id).to.equal(child2.id)
+        expect(parent.containment_0_n[1].id).to.equal(child3.id)
+        expect(child1.parent).to.equal(undefined)
+        expect(child2.parent).to.equal(parent)
+        expect(child3.parent).to.equal(parent)
+        expect(deltas.length).to.equal(1)
+        expect(deltas[0] instanceof ChildMovedAndReplacedInSameContainmentInSameParentDelta).to.be.true
         const delta = deltas[0] as ChildMovedAndReplacedInSameContainmentInSameParentDelta
-        equal(delta.movedChild.id, child2.id)
-        equal(delta.replacedChild.id, child1.id)
+        expect(delta.movedChild.id).to.equal(child2.id)
+        expect(delta.replacedChild.id).to.equal(child1.id)
     })
 
     it("replaceAtIndex - same parent, different containment", () => {
@@ -334,20 +323,17 @@ describe("[0..n] containment", () => {
 
         parent.replaceContainment_0_nAtIndex(child2, 0)
 
-        equal(parent.containment_0_n.length, 1)
-        equal(parent.containment_0_n[0].id, child2.id)
-        throws(
-            () => parent.containment_1_n.length,
-            `can't read required containment "containment_1_n" that's unset on instance of TestLanguage.LinkTestConcept with id=parent`
-        )
-        equal(child2.parent, parent)
-        equal(child2.containment, testLanguageBase.LinkTestConcept_containment_0_n)
-        equal(child1.parent, undefined)
-        equal(deltas.length, 1)
-        isTrue(deltas[0] instanceof ChildMovedAndReplacedFromOtherContainmentInSameParentDelta)
+        expect(parent.containment_0_n.length).to.equal(1)
+        expect(parent.containment_0_n[0].id).to.equal(child2.id)
+        expect(() => parent.containment_1_n.length).to.throw(`can't read required containment "containment_1_n" that's unset on instance of TestLanguage.LinkTestConcept with id=parent`)
+        expect(child2.parent).to.equal(parent)
+        expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
+        expect(child1.parent).to.equal(undefined)
+        expect(deltas.length).to.equal(1)
+        expect(deltas[0] instanceof ChildMovedAndReplacedFromOtherContainmentInSameParentDelta).to.be.true
         const delta = deltas[0] as ChildMovedAndReplacedFromOtherContainmentInSameParentDelta
-        equal(delta.movedChild.id, child2.id)
-        equal(delta.replacedChild.id, child1.id)
+        expect(delta.movedChild.id).to.equal(child2.id)
+        expect(delta.replacedChild.id).to.equal(child1.id)
     })
 
     it("replaceAtIndex - different parent", () => {
@@ -362,16 +348,16 @@ describe("[0..n] containment", () => {
 
         parent1.replaceContainment_0_nAtIndex(child2, 0)
 
-        equal(parent1.containment_0_n.length, 1)
-        equal(parent1.containment_0_n[0].id, child2.id)
-        equal(parent2.containment_0_n.length, 0)
-        equal(child2.parent, parent1)
-        equal(child1.parent, undefined)
-        equal(deltas.length, 1)
-        isTrue(deltas[0] instanceof ChildMovedAndReplacedFromContainmentInOtherParentDelta)
+        expect(parent1.containment_0_n.length).to.equal(1)
+        expect(parent1.containment_0_n[0].id).to.equal(child2.id)
+        expect(parent2.containment_0_n.length).to.equal(0)
+        expect(child2.parent).to.equal(parent1)
+        expect(child1.parent).to.equal(undefined)
+        expect(deltas.length).to.equal(1)
+        expect(deltas[0] instanceof ChildMovedAndReplacedFromContainmentInOtherParentDelta).to.be.true
         const delta = deltas[0] as ChildMovedAndReplacedFromContainmentInOtherParentDelta
-        equal(delta.movedChild.id, child2.id)
-        equal(delta.replacedChild.id, child1.id)
+        expect(delta.movedChild.id).to.equal(child2.id)
+        expect(delta.replacedChild.id).to.equal(child1.id)
     })
 
 })

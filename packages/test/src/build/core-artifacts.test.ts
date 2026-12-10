@@ -22,7 +22,7 @@ import { sortedSerializationChunk } from "@lionweb/utilities"
 import { existsSync, mkdirSync } from "node:fs"
 import { join } from "node:path"
 
-import { deepEqual } from "../test-utils/assertions.js"
+import { expect } from "chai"
 
 
 describe("LionCore[-builtins] equivalence", () => {
@@ -47,7 +47,7 @@ describe("LionCore[-builtins] equivalence", () => {
         writeJsonAsFileSync(`artifacts/core/${version}/${fileName}-from-spec-sorted.json`, sortedFromSpec)
         const sortedGenerated = sortedSerializationChunk(generated, true)
         writeJsonAsFileSync(`artifacts/core/${version}/${fileName}-generated-sorted.json`, sortedGenerated)
-        deepEqual(sortedGenerated, sortedFromSpec)
+        expect(sortedGenerated).to.deep.equal(sortedFromSpec)
     }
 
     const checkEquivalences = async (version: LionWebVersion, tweakFromSpec?: (chunk: LionWebJsonChunk) => void) => {

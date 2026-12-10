@@ -9,9 +9,10 @@ import {
 } from "@lionweb/validation"
 import { LionWebLanguageWrapper } from "@lionweb/validation/dist/languages/LionWebLanguageWrapper.js"
 import fs from "fs"
-import { isTrue } from "../test-utils/assertions.js"
+
 
 import { TestExpectation } from "./TestExpectation.js"
+import { expect } from "chai"
 
 // Directories containing test cases
 const validDir = "testset/valid"
@@ -62,7 +63,7 @@ function validationTest(testDir: TestDir, validateAgainstLanguage: boolean, regi
                         console.log("SUCCESS: " + issuestoString(result, file))
                     }
                 }
-                isTrue(success, issuestoString(result, file))
+                expect(success, issuestoString(result, file)).to.be.true
             })
         }
     }

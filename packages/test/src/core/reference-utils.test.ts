@@ -1,6 +1,6 @@
 import { incomingReferences, referencesToOutOfScopeNodes, ReferenceValue, referenceValues } from "@lionweb/core"
 
-import { deepEqual } from "../test-utils/assertions.js"
+
 import { INodeBase, nodeBaseReader } from "@lionweb/class-core"
 import {
     DataTypeTestConcept,
@@ -8,6 +8,7 @@ import {
     TestAnnotation,
     TestLanguageBase
 } from "@lionweb/class-core-test-language"
+import { expect } from "chai"
 
 /*
  * These unit tests were “inspired” by the ones in the ReferenceUtilsTests class in the LionWeb C# implementation:
@@ -25,8 +26,8 @@ describe("reference utils", () => {
         const scope = [sourceNode]
 
         const expectedRefs = [new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1, null)]
-        deepEqual(referenceValues(scope, nodeBaseReader), expectedRefs)
-        deepEqual(incomingReferences(targetNode, scope, nodeBaseReader), expectedRefs)
+        expect(referenceValues(scope, nodeBaseReader)).to.deep.equal(expectedRefs)
+        expect(incomingReferences(targetNode, scope, nodeBaseReader)).to.deep.equal(expectedRefs)
     })
 
     it("find a reference from an annotation", () => {
@@ -37,7 +38,7 @@ describe("reference utils", () => {
         sourceContainer.addAnnotation(sourceNode)
         const scope = [sourceContainer, sourceNode]
 
-        deepEqual(incomingReferences(targetNode, scope, nodeBaseReader), [
+        expect(incomingReferences(targetNode, scope, nodeBaseReader)).to.deep.equal([
             new ReferenceValue<INodeBase>(sourceNode, targetNode, base.TestAnnotation_ref, null)
         ])
     })
@@ -46,7 +47,7 @@ describe("reference utils", () => {
         const node = LinkTestConcept.create("node")
         node.reference_1 = node
 
-        deepEqual(incomingReferences(node, [node], nodeBaseReader), [new ReferenceValue(node, node, base.LinkTestConcept_reference_1, null)])
+        expect(incomingReferences(node, [node], nodeBaseReader)).to.deep.equal([new ReferenceValue(node, node, base.LinkTestConcept_reference_1, null)])
     })
 
     it("find references in different features of the source", () => {
@@ -54,9 +55,9 @@ describe("reference utils", () => {
         const sourceNode = LinkTestConcept.create("source")
         sourceNode.reference_1 = targetNode
         sourceNode.addReference_1_n(targetNode)
-        deepEqual(sourceNode.reference_1_n, [targetNode]) // (this checks the previous statement)
+        expect(sourceNode.reference_1_n).to.deep.equal([targetNode]) // (this checks the previous statement)
 
-        deepEqual(incomingReferences(targetNode, [sourceNode], nodeBaseReader), [
+        expect(incomingReferences(targetNode, [sourceNode], nodeBaseReader)).to.deep.equal([
             new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1, null),
             new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1_n, 0)
         ])
@@ -67,9 +68,9 @@ describe("reference utils", () => {
         const sourceNode = LinkTestConcept.create("source")
         sourceNode.addReference_1_n(targetNode)
         sourceNode.addReference_1_n(targetNode)
-        deepEqual(sourceNode.reference_1_n, [targetNode, targetNode]) // (this checks the previous statement)
+        expect(sourceNode.reference_1_n).to.deep.equal([targetNode, targetNode]) // (this checks the previous statement)
 
-        deepEqual(incomingReferences(targetNode, [sourceNode], nodeBaseReader), [
+        expect(incomingReferences(targetNode, [sourceNode], nodeBaseReader)).to.deep.equal([
             new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1_n, 0),
             new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1_n, 1)
         ])
@@ -83,7 +84,7 @@ describe("reference utils", () => {
         sourceNode1.reference_1 = targetNode1
         sourceNode2.reference_0_1 = targetNode2
 
-        deepEqual(incomingReferences([targetNode1, targetNode2], [sourceNode1, sourceNode2], nodeBaseReader), [
+        expect(incomingReferences([targetNode1, targetNode2], [sourceNode1, sourceNode2], nodeBaseReader)).to.deep.equal([
             new ReferenceValue(sourceNode1, targetNode1, base.LinkTestConcept_reference_1, null),
             new ReferenceValue(sourceNode2, targetNode2, base.LinkTestConcept_reference_0_1, null)
         ])
@@ -97,8 +98,8 @@ describe("reference utils", () => {
 
         const expectedRefs = [new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1, null)]
         const duplicateTargetNodes = [targetNode, targetNode]
-        deepEqual(incomingReferences(duplicateTargetNodes, scope, nodeBaseReader), expectedRefs)
-        deepEqual(referenceValues(scope, nodeBaseReader), expectedRefs)
+        expect(incomingReferences(duplicateTargetNodes, scope, nodeBaseReader)).to.deep.equal(expectedRefs)
+        expect(referenceValues(scope, nodeBaseReader)).to.deep.equal(expectedRefs)
     })
 
     it("have defined behavior when duplicate nodes in scope", () => {
@@ -109,8 +110,8 @@ describe("reference utils", () => {
 
         const expectedRefs = [new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1, null)]
         const duplicateScope = [...scope, ...scope]
-        deepEqual(incomingReferences(targetNode, duplicateScope, nodeBaseReader), expectedRefs)
-        deepEqual(referenceValues(duplicateScope, nodeBaseReader), expectedRefs)
+        expect(incomingReferences(targetNode, duplicateScope, nodeBaseReader)).to.deep.equal(expectedRefs)
+        expect(referenceValues(duplicateScope, nodeBaseReader)).to.deep.equal(expectedRefs)
     })
 
     it("find unreachable nodes", () => {
@@ -118,10 +119,8 @@ describe("reference utils", () => {
         const sourceNode = LinkTestConcept.create("source")
         sourceNode.reference_1 = targetNode
 
-        deepEqual(
-            referencesToOutOfScopeNodes([sourceNode, sourceNode], nodeBaseReader), // Note: scope is duplicate
-            [new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1, null)]
-        )
+        expect(referencesToOutOfScopeNodes([sourceNode, sourceNode], nodeBaseReader)).to.deep.equal(// Note: scope is duplicate
+            [new ReferenceValue(sourceNode, targetNode, base.LinkTestConcept_reference_1, null)])
     })
 
 })

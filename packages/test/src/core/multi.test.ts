@@ -4,7 +4,8 @@ import { multiModel, multiReader } from "../instances/multi.js"
 
 import { libraryLanguage } from "../languages/library.js"
 import { multiLanguage } from "../languages/multi.js"
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("multi-language test model", () => {
@@ -14,7 +15,7 @@ describe("multi-language test model", () => {
             writer: libraryWriter,
             languages: [libraryLanguage, multiLanguage]
         })(serializationChunk)
-        deepEqual(deserialization, multiModel)
+        expect(deserialization).to.deep.equal(multiModel)
     })
 })
 

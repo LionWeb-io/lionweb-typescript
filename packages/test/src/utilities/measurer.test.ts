@@ -17,7 +17,8 @@ import { libraryModel, libraryReader } from "../instances/library.js"
 import { multiModel, multiReader } from "../instances/multi.js"
 import { libraryLanguage } from "../languages/library.js"
 import { multiLanguage } from "../languages/multi.js"
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("metrics computation", () => {
@@ -27,7 +28,7 @@ describe("metrics computation", () => {
 
     const compareWithFile = (json: unknown, path: string) => {
         try {
-            deepEqual(withoutUndefineds(json), readFileAsJsonSync(path))
+            expect(withoutUndefineds(json)).to.deep.equal(readFileAsJsonSync(path))
         } catch (_) {
             writeJsonAsFileSync(path, json)
             console.error(`[NOTE] overwrote ${path} with actual contents — check correct, and commit if it is`)
@@ -92,8 +93,7 @@ describe("metrics merging", () => {
     })
 
     it("works for languagesWithInstantiations + instantiatedClassifiers", () => {
-        deepEqual(
-            mergeMetrics(
+        expect(mergeMetrics(
                 {
                     languagesWithInstantiations: [
                         languageMetric("lang-1", 1),
@@ -118,8 +118,7 @@ describe("metrics merging", () => {
                     languagesWithoutInstantiations: [],
                     uninstantiatedInstantiableClassifiers: []
                 }
-            ),
-            {
+            )).to.deep.equal({
                 languagesWithInstantiations: [
                     languageMetric("lang-1", 3, "foo"), // (name taken from right)
                     languageMetric("lang-2", 5, "bar"),
@@ -132,13 +131,11 @@ describe("metrics merging", () => {
                 ],
                 languagesWithoutInstantiations: [],
                 uninstantiatedInstantiableClassifiers: []
-            }
-        )
+            })
     })
 
     it("works for languagesWithoutInstantiations + uninstantiatedInstantiableClassifiers", () => {
-        deepEqual(
-            mergeMetrics(
+        expect(mergeMetrics(
                 {
                     languagesWithInstantiations: [
                         languageMetric("lang-1", 1)
@@ -173,8 +170,7 @@ describe("metrics merging", () => {
                         classifierPointer("lang-4", "concept-F")
                     ]
                 }
-            ),
-            {
+            )).to.deep.equal({
                 languagesWithInstantiations: [
                     languageMetric("lang-1", 1),
                     languageMetric("lang-2", 2)
@@ -191,8 +187,7 @@ describe("metrics merging", () => {
                     classifierPointer("lang-3", "concept-E"),
                     classifierPointer("lang-4", "concept-F")
                 ]
-            }
-        )
+            })
     })
 
 })

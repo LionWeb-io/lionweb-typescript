@@ -16,9 +16,10 @@ import {
 } from "@lionweb/core"
 import { LionWebId } from "@lionweb/json"
 
-import { deepEqual, equal, isTrue } from "../test-utils/assertions.js"
+
 import { TestLanguageBase } from "@lionweb/class-core-test-language"
 import { languageWithSDTs } from "../languages/with-SDTs.js"
+import { expect } from "chai"
 
 describe("containmentChain function", () => {
     const node = (id: LionWebId, parent?: Node): Node => ({
@@ -32,10 +33,10 @@ describe("containmentChain function", () => {
         const node2 = node("2", node1)
         const node3 = node("3", node1)
         const node4 = node("4", node2)
-        deepEqual(containmentChain(node1), [node1])
-        deepEqual(containmentChain(node2), [node2, node1])
-        deepEqual(containmentChain(node3), [node3, node1])
-        deepEqual(containmentChain(node4), [node4, node2, node1])
+        expect(containmentChain(node1)).to.deep.equal([node1])
+        expect(containmentChain(node2)).to.deep.equal([node2, node1])
+        expect(containmentChain(node3)).to.deep.equal([node3, node1])
+        expect(containmentChain(node4)).to.deep.equal([node4, node2, node1])
     })
 })
 
@@ -94,7 +95,7 @@ describe("flatMap function", () => {
     it("should handle an empty language object", () => {
         const emptyLanguage = new Language("", "", "", "")
         const issue = issuesWithFlatMap(emptyLanguage)
-        deepEqual(issue, {
+        expect(issue).to.deep.equal({
             location: emptyLanguage,
             message: "flatMap --> empty language object"
         })
@@ -109,7 +110,7 @@ describe("directlyContaineds function", () => {
         language.havingEntities(entity1, entity2)
 
         const result = directlyContaineds(language)
-        deepEqual(result, [entity1, entity2])
+        expect(result).to.deep.equal([entity1, entity2])
     })
 
     it("should return features for Classifier objects", () => {
@@ -120,7 +121,7 @@ describe("directlyContaineds function", () => {
         classifier.havingFeatures(feature1, feature2)
 
         const result = directlyContaineds(classifier)
-        deepEqual(result, [feature1, feature2])
+        expect(result).to.deep.equal([feature1, feature2])
     })
 
     it("should return literals for Enumeration objects", () => {
@@ -131,15 +132,15 @@ describe("directlyContaineds function", () => {
         enumeration.havingLiterals(literal1, literal2)
 
         const result = directlyContaineds(enumeration)
-        deepEqual(result, [literal1, literal2])
+        expect(result).to.deep.equal([literal1, literal2])
     })
 
     it("should return fields for StructuredDataType objects", () => {
         const Decimal = languageWithSDTs.entities
             .find((entity) => entity.name === "Decimal")
-        isTrue(Decimal instanceof StructuredDataType)
-        isTrue(isStructuredDataType(Decimal!))
-        equal(directlyContaineds(Decimal!).length, 2)
+        expect(Decimal instanceof StructuredDataType).to.be.true
+        expect(isStructuredDataType(Decimal!)).to.be.true
+        expect(directlyContaineds(Decimal!).length).to.equal(2)
     })
 
     it("should return an empty array for non-matching M3Concepts", () => {
@@ -148,14 +149,14 @@ describe("directlyContaineds function", () => {
         const nonMatchingConcept = new Property(classifier, "NonMatching", "key-nonmatch", "nonmatch-001")
 
         const result = directlyContaineds(nonMatchingConcept)
-        deepEqual(result, [])
+        expect(result).to.deep.equal([])
     })
 })
 
 describe("meta-typed classifier deducer", () => {
     it("works for M3", () => {
         for (const thing of allContaineds(TestLanguageBase.INSTANCE.language)) {
-            equal(thing.metaType(), thing.constructor.name)
+            expect(thing.metaType()).to.equal(thing.constructor.name)
         }
     })
 })

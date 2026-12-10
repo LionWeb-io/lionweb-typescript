@@ -17,7 +17,8 @@
 
 import { DeltaReceiver, latchingDeltaReceiverFrom, NoOpDelta } from "@lionweb/class-core"
 
-import { equal } from "../assertions.js"
+import { expect } from "chai"
+
 
 describe("receivers", () => {
 
@@ -30,18 +31,18 @@ describe("receivers", () => {
         const dummyDelta = new NoOpDelta()
         latchingDeltaReceiver(dummyDelta)
         latchingDeltaReceiver(dummyDelta)
-        equal(counter, 0)
+        expect(counter).to.equal(0)
         latchingDeltaReceiver.latch(true)
-        equal(counter, 0)
+        expect(counter).to.equal(0)
         latchingDeltaReceiver(dummyDelta)
-        equal(counter, 1)
+        expect(counter).to.equal(1)
         latchingDeltaReceiver(dummyDelta)
         latchingDeltaReceiver(dummyDelta)
         latchingDeltaReceiver(dummyDelta)
-        equal(counter, 4)
+        expect(counter).to.equal(4)
         latchingDeltaReceiver.latch(false)
         latchingDeltaReceiver(dummyDelta)
-        equal(counter, 4)
+        expect(counter).to.equal(4)
     })
 
 })

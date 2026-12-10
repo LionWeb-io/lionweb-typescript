@@ -4,8 +4,9 @@ import { DiagramRenderer, generateMermaidForLanguage, generatePlantUmlForLanguag
 import { readFileSync, writeFileSync } from "fs"
 import { join } from "path"
 
-import { equal } from "../../test-utils/assertions.js"
+
 import { languageWithSDTs } from "../../languages/with-SDTs.js"
+import { expect } from "chai"
 
 const diagramsPath = "src/utilities/diagrams"
 
@@ -30,7 +31,7 @@ const rendersEqualToFileOrOverwrite = (renderer: DiagramRenderer, { language, fi
     if (actual !== expected) {
         writeTextFile(fileName, actual)
     }
-    equal(actual, expected)
+    expect(actual).to.equal(expected)
 }
 
 const testLanguage = (() => {

@@ -2,7 +2,8 @@ import { LionWebJsonChunk } from "@lionweb/json"
 import { LionWebJsonDiff } from "@lionweb/json-diff"
 import { existsSync, readFileSync, statSync } from "fs"
 
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 function readModel(filename: string): LionWebJsonChunk | null {
     if (existsSync(filename)) {
@@ -27,6 +28,6 @@ describe("FileSystem mode test", () => {
         const diff1 = new LionWebJsonDiff()
         diff1.diffLwChunk(jsonModel, jsonModel)
         // No errors expected
-        deepEqual(diff1.diffResult.changes, [])
+        expect(diff1.diffResult.changes).to.deep.equal([])
     })
 })

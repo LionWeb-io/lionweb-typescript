@@ -18,7 +18,8 @@
 import { LionWebJsonChunk, LionWebJsonMetaPointer, LionWebJsonUsedLanguage, LionWebKey } from "@lionweb/json"
 import { languagesUsedIn, withUpdatedLanguageVersions } from "@lionweb/utilities"
 
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("version updater (function)", () => {
@@ -133,75 +134,54 @@ describe("version updater (function)", () => {
     }
 
     it("languagesUsedIn works", () => {
-        deepEqual(
-            languagesUsedIn(chunk),
-            {
+        expect(languagesUsedIn(chunk)).to.deep.equal({
                 [bumpLanguage_v0.key]: [bumpLanguage_v0.version],
                 [leaveLanguage_v1.key]: [leaveLanguage_v1.version]
-            }
-        )
+            })
     })
 
     it("no configuration => no change", () => {
-        deepEqual(withUpdatedLanguageVersions(chunk, {}), chunk)
+        expect(withUpdatedLanguageVersions(chunk, {})).to.deep.equal(chunk)
     })
 
     it("deepEqual of maps disregards key order", () => {
-        deepEqual({ "a": "1", "b": "2" }, { "b": "2", "a": "1" })
+        expect({ "a": "1", "b": "2" }).to.deep.equal({ "b": "2", "a": "1" })
     })
 
     it("updating all versions -> 2 with an overallReplacementVersion", () => {
         const updatedChunk = withUpdatedLanguageVersions(chunk, { overallReplacementVersion: "2" })
-        deepEqual(
-            updatedChunk.languages,
-            [
+        expect(updatedChunk.languages).to.deep.equal([
                 { key: bumpLanguage_v0.key, version: "2" },
                 { key: leaveLanguage_v1.key, version: "2" },
-            ]
-        )
-        deepEqual(
-            languagesUsedIn(updatedChunk),
-            {
+            ])
+        expect(languagesUsedIn(updatedChunk)).to.deep.equal({
                 [bumpLanguage_v0.key]: ["2"],
                 [leaveLanguage_v1.key]: ["2"]
-            }
-        )
+            })
     })
 
     it("updating version 0 -> 1 for bump language", () => {
         const updatedChunk = withUpdatedLanguageVersions(chunk, { versionMap: { "lang-to-bump": "1" } })
-        deepEqual(
-            updatedChunk.languages,
-            [
+        expect(updatedChunk.languages).to.deep.equal([
                 { key: bumpLanguage_v0.key, version: "1" },
                 { key: leaveLanguage_v1.key, version: "1" },
-            ]
-        )
-        deepEqual(
-            languagesUsedIn(updatedChunk),
-            {
+            ])
+        expect(languagesUsedIn(updatedChunk)).to.deep.equal({
                 [bumpLanguage_v0.key]: ["1"],
                 [leaveLanguage_v1.key]: ["1"]
-            }
-        )
+            })
     })
 
     it("updating version 0 -> 1 for bump language, and -> 2 with an overallReplacementVersion", () => {
         const updatedChunk = withUpdatedLanguageVersions(chunk, { versionMap: { "lang-to-bump": "1" }, overallReplacementVersion: "2" })
-        deepEqual(
-            updatedChunk.languages,
-            [
+        expect(updatedChunk.languages).to.deep.equal([
                 { key: bumpLanguage_v0.key, version: "1" },
                 { key: leaveLanguage_v1.key, version: "2" },
-            ]
-        )
-        deepEqual(
-            languagesUsedIn(updatedChunk),
-            {
+            ])
+        expect(languagesUsedIn(updatedChunk)).to.deep.equal({
                 [bumpLanguage_v0.key]: ["1"],
                 [leaveLanguage_v1.key]: ["2"]
-            }
-        )
+            })
     })
 
 })

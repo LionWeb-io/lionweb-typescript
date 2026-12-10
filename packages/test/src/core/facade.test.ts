@@ -2,7 +2,8 @@ import { childrenExtractorUsing, idOf, nodesExtractorUsing } from "@lionweb/core
 
 import { nodeBaseReader } from "@lionweb/class-core"
 import { LinkTestConcept, TestAnnotation } from "@lionweb/class-core-test-language"
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 const anno = TestAnnotation.create("annotation")
 const subnode = LinkTestConcept.create("subnode")
@@ -14,12 +15,12 @@ node.containment_1 = subnode
 describe("annotations are extracted", () => {
 
     it("by childrenExtractorUsing", () => {
-        deepEqual(childrenExtractorUsing(nodeBaseReader)(node).map(idOf), ["subnode"])
-        deepEqual(childrenExtractorUsing(nodeBaseReader)(subnode).map(idOf), ["annotation"])
+        expect(childrenExtractorUsing(nodeBaseReader)(node).map(idOf)).to.deep.equal(["subnode"])
+        expect(childrenExtractorUsing(nodeBaseReader)(subnode).map(idOf)).to.deep.equal(["annotation"])
     })
 
     it("by nodesExtractorUsing", () => {
-        deepEqual(nodesExtractorUsing(nodeBaseReader)(node).map(idOf), ["node", "subnode", "annotation"])
+        expect(nodesExtractorUsing(nodeBaseReader)(node).map(idOf)).to.deep.equal(["node", "subnode", "annotation"])
     })
 
 })

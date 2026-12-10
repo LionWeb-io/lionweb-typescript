@@ -17,7 +17,9 @@
 
 import { INodeBase, NodeBase } from "@lionweb/class-core"
 import { LinkTestConcept } from "@lionweb/class-core-test-language"
-import { sameMembers } from "./assertions.js"
+
+import { expect } from "chai"
+
 
 describe("internals of base types", () => {
 
@@ -33,7 +35,7 @@ describe("internals of base types", () => {
         parent.addContainment_0_n(child3)
         parent.addContainment_1_n(child4)
         parent.addAnnotation(child5)
-        sameMembers(parent.children, [child1, child2, child3, child4, child5])
+        expect(parent.children).to.have.same.members([child1, child2, child3, child4, child5])
     })
 
     it("referenceTargets", () => {
@@ -46,7 +48,7 @@ describe("internals of base types", () => {
         parent.reference_1 = child2
         parent.addReference_0_n(child3)
         parent.addReference_1_n(child4)
-        sameMembers(parent.referenceTargets, [child1, child2, child3, child4])
+        expect(parent.referenceTargets).to.have.same.members([child1, child2, child3, child4])
     })
 
     it("NodeBase and INodeBase are assignment-compatible", () => {

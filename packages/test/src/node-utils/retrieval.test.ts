@@ -19,7 +19,8 @@ import { retrieval } from "@lionweb/node-utils"
 
 import { readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { equal, fail, isTrue } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 const testPath = "artifacts/node-utils"
@@ -37,7 +38,7 @@ describe("retrieval falls back to local copying", () => {
             destinationPath,
             localSourcePath
         })
-        equal((await readFile(destinationPath)).toString(), contents)
+        expect((await readFile(destinationPath)).toString()).to.equal(contents)
     }
 
     it("host doesn’t exist", async () => {
@@ -61,11 +62,11 @@ describe("retrieval with forcing local copy", () => {
             localSourcePath
         })
             .then(() => {
-                fail("expected a rejection")
+                expect.fail("expected a rejection")
             })
             .catch((reason) => {
-                isTrue(reason instanceof Error)
-                equal(reason.message, message)
+                expect(reason instanceof Error).to.be.true
+                expect(reason.message).to.equal(message)
             })
     }
 

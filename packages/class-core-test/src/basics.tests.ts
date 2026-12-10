@@ -35,7 +35,7 @@ import {
     TestLanguageBase,
     TestPartition
 } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, isTrue, throws } from "./assertions.js"
+import { expect } from "chai"
 
 
 const testLanguageBase = TestLanguageBase.INSTANCE
@@ -45,18 +45,18 @@ describe("instantiation", () => {
 
     it("direct instantiation", () => {
         const instance = DataTypeTestConcept.create("foo")
-        equal(instance.id, "foo")
-        equal(instance.classifier, testLanguageBase.DataTypeTestConcept)
-        equal(instance.parent, undefined)
-        equal(instance.containment, undefined)
+        expect(instance.id).to.equal("foo")
+        expect(instance.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
+        expect(instance.parent).to.equal(undefined)
+        expect(instance.containment).to.equal(undefined)
     })
 
     it("instantiation via factory", () => {
         const instance = testLanguageBase.factory()(testLanguageBase.DataTypeTestConcept, "foo")
-        equal(instance.id, "foo")
-        equal(instance.classifier, testLanguageBase.DataTypeTestConcept)
-        equal(instance.parent, undefined)
-        equal(instance.containment, undefined)
+        expect(instance.id).to.equal("foo")
+        expect(instance.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
+        expect(instance.parent).to.equal(undefined)
+        expect(instance.containment).to.equal(undefined)
     })
 
 })
@@ -66,40 +66,34 @@ describe("getting and setting", () => {
 
     it("getting and setting .stringValue_1", () => {
         const instance = DataTypeTestConcept.create("foo")
-        throws(
-            () => instance.stringValue_1,
-            `can't read required property "stringValue_1" that's unset on instance of TestLanguage.DataTypeTestConcept with id=foo`
-        )
+        expect(() => instance.stringValue_1).to.throw(`can't read required property "stringValue_1" that's unset on instance of TestLanguage.DataTypeTestConcept with id=foo`)
         instance.stringValue_1 = "bar"
-        equal(instance.stringValue_1, "bar")
+        expect(instance.stringValue_1).to.equal("bar")
         instance.stringValue_1 = "fiddlesticks"
-        equal(instance.stringValue_1, "fiddlesticks")
+        expect(instance.stringValue_1).to.equal("fiddlesticks")
     })
 
     it("getting and setting .stringValue_1 via a value manager", () => {
         const instance = DataTypeTestConcept.create("foo")
-        equal(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly(), undefined)
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly()).to.equal(undefined)
         instance.stringValue_1 = "bar"
-        equal(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly(), "bar")
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly()).to.equal("bar")
     })
 
     it("getting and setting .enumValue_1", () => {
         const instance = DataTypeTestConcept.create("foo")
-        throws(
-            () => instance.enumValue_1,
-            `can't read required property "enumValue_1" that's unset on instance of TestLanguage.DataTypeTestConcept with id=foo`
-        )
+        expect(() => instance.enumValue_1).to.throw(`can't read required property "enumValue_1" that's unset on instance of TestLanguage.DataTypeTestConcept with id=foo`)
         instance.enumValue_1 = TestEnumeration.literal1
-        equal(instance.enumValue_1, TestEnumeration.literal1)
+        expect(instance.enumValue_1).to.equal(TestEnumeration.literal1)
         instance.enumValue_1 = TestEnumeration.literal2
-        equal(instance.enumValue_1, TestEnumeration.literal2)
+        expect(instance.enumValue_1).to.equal(TestEnumeration.literal2)
     })
 
     it("getting and setting .newValue via a value manager", () => {
         const instance = DataTypeTestConcept.create("foo")
-        equal(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly(), undefined)
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly()).to.equal(undefined)
         instance.enumValue_1 = TestEnumeration.literal3
-        equal(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly(), TestEnumeration.literal3)
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly()).to.equal(TestEnumeration.literal3)
     })
 
     it("receiving ∂s when changing .stringValue_1", done => {
@@ -107,19 +101,19 @@ describe("getting and setting", () => {
         const instance = attachedDataTypeTestConcept("foo", deltaReceiver)
 
         // pre-check:
-        equal(deltas.length, 1)
+        expect(deltas.length).to.equal(1)
 
         // action+check:
         instance.stringValue_1 = "bar"
-        equal(deltas.length, 2)
-        deepEqual(deltas[1], new PropertyAddedDelta(instance, testLanguageBase.DataTypeTestConcept_stringValue_1, "bar"))
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new PropertyAddedDelta(instance, testLanguageBase.DataTypeTestConcept_stringValue_1, "bar"))
 
         instance.stringValue_1 = "fiddlesticks"
-        equal(deltas.length, 3)
-        deepEqual(deltas[2], new PropertyChangedDelta(instance, testLanguageBase.DataTypeTestConcept_stringValue_1, "bar", "fiddlesticks"))
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new PropertyChangedDelta(instance, testLanguageBase.DataTypeTestConcept_stringValue_1, "bar", "fiddlesticks"))
 
         instance.stringValue_1 = "fiddlesticks" // change to the same value
-        equal(deltas.length, 3)
+        expect(deltas.length).to.equal(3)
 
         done()
     })
@@ -135,7 +129,7 @@ describe(`(de-)serialization (also "vs." ∂s)`, () => {
         const actual = serializeNodeBases(nodes)
         writeJsonAsFileSync(join(artifactsPath, `${name}.actual.json`), actual)
         const expected = readFileAsJsonSync(join(artifactsPath, `${name}.expected.json`))
-        deepEqual(actual, expected)
+        expect(actual).to.deep.equal(expected)
     }
 
     it("can be serialized", () => {
@@ -153,27 +147,27 @@ describe(`(de-)serialization (also "vs." ∂s)`, () => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()
         const deserialize = nodeBaseDeserializerWith({ languageBases: [testLanguageBase], receiveDelta })
         const nodes = deserialize(serializationChunk)
-        equal(deltas.length, 0)
-        equal(nodes.length, 1)
+        expect(deltas.length).to.equal(0)
+        expect(nodes.length).to.equal(1)
         const node1 = nodes[0]
-        equal(node1.id, "foo")
-        equal(node1.classifier, testLanguageBase.DataTypeTestConcept)
-        equal(node1.parent, undefined)
-        equal(node1.containment, undefined)
-        isTrue(node1 instanceof DataTypeTestConcept)
+        expect(node1.id).to.equal("foo")
+        expect(node1.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
+        expect(node1.parent).to.equal(undefined)
+        expect(node1.containment).to.equal(undefined)
+        expect(node1 instanceof DataTypeTestConcept).to.be.true
         const instance = node1 as DataTypeTestConcept
         const partition = TestPartition.create("partition", receiveDelta)
         partition.data = instance
-        equal(instance.stringValue_1, "bar")
-        equal(instance.enumValue_1, TestEnumeration.literal3)
-        equal(deltas.length, 1)
-        deepEqual(deltas[0], new ChildAddedDelta(partition, testLanguageBase.TestPartition_data, 0, instance))
+        expect(instance.stringValue_1).to.equal("bar")
+        expect(instance.enumValue_1).to.equal(TestEnumeration.literal3)
+        expect(deltas.length).to.equal(1)
+        expect(deltas[0]).to.deep.equal(new ChildAddedDelta(partition, testLanguageBase.TestPartition_data, 0, instance))
         instance.stringValue_1 = "fiddlesticks"
-        equal(deltas.length, 2)
-        deepEqual(deltas[1], new PropertyChangedDelta(instance, testLanguageBase.DataTypeTestConcept_stringValue_1, "bar", "fiddlesticks"))
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new PropertyChangedDelta(instance, testLanguageBase.DataTypeTestConcept_stringValue_1, "bar", "fiddlesticks"))
         instance.enumValue_1 = TestEnumeration.literal2
-        equal(deltas.length, 3)
-        deepEqual(deltas[2], new PropertyChangedDelta(instance, testLanguageBase.DataTypeTestConcept_enumValue_1, TestEnumeration.literal3, TestEnumeration.literal2))
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new PropertyChangedDelta(instance, testLanguageBase.DataTypeTestConcept_enumValue_1, TestEnumeration.literal3, TestEnumeration.literal2))
         done()
     })
 

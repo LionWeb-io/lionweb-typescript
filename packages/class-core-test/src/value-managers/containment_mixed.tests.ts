@@ -25,9 +25,11 @@ import {
 import { LionWebId } from "@lionweb/json"
 
 import { LinkTestConcept, TestLanguageBase, TestPartition } from "@lionweb/class-core-test-language"
-import { emittedDeltaAsserter, equal, isTrue, throws } from "../assertions.js"
+import { expect } from "chai"
+import { emittedDeltaAsserter } from "./tests-helpers.js"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
+
 
 describe("containment (mixed)", () => {
 
@@ -61,7 +63,7 @@ describe("containment (mixed)", () => {
         assertDeltaEmitted(new ChildAddedDelta(containment_1, testLanguageBase.LinkTestConcept_containment_0_1, 0, containment_1_containment_0_1))
 
         // 5] ~MoveAndReplaceChildFromOtherContainment_Single: topLTC.containment_1.containment_0_1.replaceWith({ topLTC.containment_0_1.containment_0_1 === LTC("containment_0_1_containment_0_1") })
-        equal(topLTC.containment_0_1.containment_0_1, containment_0_1_containment_0_1)
+        expect(topLTC.containment_0_1.containment_0_1).to.equal(containment_0_1_containment_0_1)
         topLTC.containment_1.replaceContainment_0_1With(topLTC.containment_0_1.containment_0_1)
         assertDeltaEmitted(new ChildMovedAndReplacedFromContainmentInOtherParentDelta(topLTC.containment_1, testLanguageBase.LinkTestConcept_containment_0_1, 0, topLTC.containment_0_1.containment_0_1, containment_0_1, testLanguageBase.LinkTestConcept_containment_0_1, 0, containment_1_containment_0_1))
     })
@@ -84,7 +86,7 @@ describe("containment (mixed)", () => {
         const substitute = newLTC("substitute")
         topLTC.replaceContainment_0_1With(substitute)
         assertDeltaEmitted(new ChildReplacedDelta(topLTC, testLanguageBase.LinkTestConcept_containment_0_1, 0, containment_0_1, substitute))
-        equal(topLTC.containment_0_1, substitute)
+        expect(topLTC.containment_0_1).to.equal(substitute)
     })
 
     it(`.addDirectly of a single containment`, () => {
@@ -97,16 +99,13 @@ describe("containment (mixed)", () => {
         const childB = newLTC("childB")
 
         const valueManager = parentLTC.getContainmentValueManager(testLanguageBase.LinkTestConcept_containment_1)
-        isTrue(valueManager instanceof SingleContainmentValueManager)
+        expect(valueManager instanceof SingleContainmentValueManager).to.be.true
         valueManager.addDirectly(childA)
-        equal(parentLTC.containment_1, childA)
+        expect(parentLTC.containment_1).to.equal(childA)
         valueManager.addDirectly(childA)   // (no problem)
-        throws(
-            () => {
-                valueManager.addDirectly(childB)
-            },
-            /replacing a child using addDirectly on a value manager for a single-valued containment isn't allowed/
-        )
+        expect(() => {
+            valueManager.addDirectly(childB)
+        }).to.throw(/replacing a child using addDirectly on a value manager for a single-valued containment isn't allowed/)
     })
 
 })

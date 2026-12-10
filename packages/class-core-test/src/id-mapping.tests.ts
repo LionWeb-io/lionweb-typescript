@@ -19,20 +19,21 @@ import { IdMapping } from "@lionweb/class-core"
 import { isReferenceToSet, isUnresolvedReference } from "@lionweb/core"
 
 import { DataTypeTestConcept, LinkTestConcept } from "@lionweb/class-core-test-language"
-import { equal, isTrue, throws } from "./assertions.js"
+
+import { expect } from "chai"
 
 
 describe("ID mapping", () => {
 
     it("fromRefId", () => {
         const idMapping = new IdMapping({})
-        isTrue(isReferenceToSet(idMapping.fromRefId(null)))
+        expect(isReferenceToSet(idMapping.fromRefId(null))).to.be.true
 
         const node = LinkTestConcept.create("node")
         idMapping.updateWith(node)
-        equal(idMapping.fromRefId("node"), node)
-        isTrue(isUnresolvedReference(idMapping.fromRefId("foo")))
-        isTrue(isReferenceToSet(idMapping.fromRefId(null)))
+        expect(idMapping.fromRefId("node")).to.equal(node)
+        expect(isUnresolvedReference(idMapping.fromRefId("foo"))).to.be.true
+        expect(isReferenceToSet(idMapping.fromRefId(null))).to.be.true
     })
 
     it("fromId", () => {
@@ -40,13 +41,10 @@ describe("ID mapping", () => {
         const node = LinkTestConcept.create("node")
         idMapping.updateWith(node)
 
-        equal(idMapping.fromId("node"), node)
-        throws(
-            () => {
+        expect(idMapping.fromId("node")).to.equal(node)
+        expect(() => {
                 idMapping.fromId("bar")
-            },
-            `node with id=bar not in ID mapping`
-        )
+            }).to.throw(`node with id=bar not in ID mapping`)
     })
 
     it("tryFromId", () => {
@@ -54,8 +52,8 @@ describe("ID mapping", () => {
         const node = LinkTestConcept.create("node")
         idMapping.updateWith(node)
 
-        equal(idMapping.tryFromId("node"), node)
-        equal(idMapping.tryFromId("foo"), undefined)
+        expect(idMapping.tryFromId("node")).to.equal(node)
+        expect(idMapping.tryFromId("foo")).to.equal(undefined)
     })
 
     it("updating ID mapping registers children as well", () => {
@@ -64,8 +62,8 @@ describe("ID mapping", () => {
         const parent = LinkTestConcept.create("parent")
         parent.containment_1 = child
         idMapping.updateWith(parent)
-        equal(idMapping.fromId("child"), child)
-        equal(idMapping.fromId("parent"), parent)
+        expect(idMapping.fromId("child")).to.equal(child)
+        expect(idMapping.fromId("parent")).to.equal(parent)
     })
 
     it("updating ID mapping with duplicate ID throws", () => {
@@ -73,12 +71,9 @@ describe("ID mapping", () => {
         const node1 = LinkTestConcept.create("aNode")
         idMapping.updateWith(node1)
         const node2 = DataTypeTestConcept.create("aNode")
-        throws(
-            () => {
+        expect(() => {
                 idMapping.updateWith(node2)
-            },
-            `trying to register a node with the same ID="aNode" as an already-registered, different node`
-        )
+            }).to.throw(`trying to register a node with the same ID="aNode" as an already-registered, different node`)
     })
 
 })

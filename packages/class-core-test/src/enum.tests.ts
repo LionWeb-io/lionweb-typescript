@@ -16,14 +16,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { TestEnumeration, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { equal } from "./assertions.js"
+
+import { expect } from "chai"
 
 describe("support for enumerations", () => {
     const testLanguageBase = TestLanguageBase.INSTANCE
 
     it("runtime representation of enums", () => {
-        equal(TestEnumeration.literal1, testLanguageBase.TestEnumeration_literal1.key)
-        equal(testLanguageBase.enumLiteralFrom(testLanguageBase.TestEnumeration_literal2), TestEnumeration.literal2)
+        expect(TestEnumeration.literal1).to.equal(testLanguageBase.TestEnumeration_literal1.key)
+        expect(testLanguageBase.enumLiteralFrom(testLanguageBase.TestEnumeration_literal2)).to.equal(TestEnumeration.literal2)
     })
 })
 

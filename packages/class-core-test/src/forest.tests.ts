@@ -37,9 +37,16 @@ import {
     TestLanguageBase,
     TestPartition
 } from "@lionweb/class-core-test-language"
-import { AccumulatingProblemReporter, idOf, isUnresolvedReference, ProblemReporter, UnresolvedReference } from "@lionweb/core"
+import {
+    AccumulatingProblemReporter,
+    idOf,
+    isUnresolvedReference,
+    ProblemReporter,
+    UnresolvedReference
+} from "@lionweb/core"
 import { when } from "mobx"
-import { deepEqual, equal, isFalse, isTrue, throws } from "./assertions.js"
+import { expect } from "chai"
+
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
@@ -59,78 +66,72 @@ describe("Forest", () => {
 
         const unattachedNode = forest.createNode(testLanguageBase.LinkTestConcept, "ltc")
 
-        deepEqual(forest.partitions, [])
-        equal(forest.idMapping.tryFromId("ltc"), unattachedNode)
-        deepEqual(deltas, [])
+        expect(forest.partitions).to.deep.equal([])
+        expect(forest.idMapping.tryFromId("ltc")).to.equal(unattachedNode)
+        expect(deltas).to.deep.equal([])
     })
 
     it("adding a partition", () => {
         const [forest, deltas] = fixture()
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition")
-        deepEqual(forest.partitions, [])
+        expect(forest.partitions).to.deep.equal([])
 
         forest.addPartition(partition)
 
-        deepEqual(forest.partitions, [partition])
-        equal(forest.idMapping.fromId("partition"), partition)
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(forest.partitions).to.deep.equal([partition])
+        expect(forest.idMapping.fromId("partition")).to.equal(partition)
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
     })
 
     it("adding a non-partition as a partition throws", () => {
         const [forest, deltas] = fixture()
         const nonPartition = forest.createNode(testLanguageBase.LinkTestConcept, "ltc")
 
-        throws(
-            () => {
+        expect(() => {
                 forest.addPartition(nonPartition)
-            },
-            "node with ID ltc is a LinkTestConcept which is not a <<partition>> concept"
-        )
-        equal(forest.idMapping.tryFromId("ltc"), nonPartition)
-        deepEqual(deltas, [])
+            }).to.throw("node with ID ltc is a LinkTestConcept which is not a <<partition>> concept")
+        expect(forest.idMapping.tryFromId("ltc")).to.equal(nonPartition)
+        expect(deltas).to.deep.equal([])
     })
 
     it("adding a partition again is idempotent", () => {
         const [forest, deltas] = fixture()
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition")
         forest.addPartition(partition)
-        deepEqual(forest.partitions, [partition])
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(forest.partitions).to.deep.equal([partition])
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
 
         forest.addPartition(partition)
 
-        deepEqual(forest.partitions, [partition])
-        equal(forest.idMapping.fromId("partition"), partition)
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(forest.partitions).to.deep.equal([partition])
+        expect(forest.idMapping.fromId("partition")).to.equal(partition)
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
     })
 
     it("deleting a partition", () => {
         const [forest, deltas] = fixture()
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition")
         forest.addPartition(partition)
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
 
         forest.deletePartition(partition)
 
-        deepEqual(forest.partitions, [])
-        equal(forest.idMapping.fromId("partition"), partition)    // partition is still in the ID mapping!
-        deepEqual(deltas, [new PartitionAddedDelta(partition), new PartitionDeletedDelta(partition)])
+        expect(forest.partitions).to.deep.equal([])
+        expect(forest.idMapping.fromId("partition")).to.equal(partition)    // partition is still in the ID mapping!
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition), new PartitionDeletedDelta(partition)])
     })
 
     it("deleting a partition that wasn’t added throws", () => {
         const [forest, deltas] = fixture()
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition")
 
-        throws(
-            () => {
+        expect(() => {
                 forest.deletePartition(partition)
-            },
-            `node with id "partition" is not an added partition`
-        )
+            }).to.throw(`node with id "partition" is not an added partition`)
 
-        deepEqual(forest.partitions, [])
-        equal(forest.idMapping.tryFromId("partition"), partition)
-        deepEqual(deltas, [])
+        expect(forest.partitions).to.deep.equal([])
+        expect(forest.idMapping.tryFromId("partition")).to.equal(partition)
+        expect(deltas).to.deep.equal([])
     })
 
     it("deserializing into forest", () => {
@@ -140,10 +141,10 @@ describe("Forest", () => {
         const serializationChunk = serializeNodeBases([partition, nonPartition])
 
         forest.deserializeInto(serializationChunk)
-        deepEqual(forest.partitions.map(idOf), [partition.id])
-        equal(forest.idMapping.tryFromId("partition")?.id, partition.id)
-        deepEqual(forest.idMapping.tryFromId("ltc")?.id, nonPartition.id) // nonPartition is in the ID mapping!
-        deepEqual(deltas, [])
+        expect(forest.partitions.map(idOf)).to.deep.equal([partition.id])
+        expect(forest.idMapping.tryFromId("partition")?.id).to.equal(partition.id)
+        expect(forest.idMapping.tryFromId("ltc")?.id).to.deep.equal(nonPartition.id) // nonPartition is in the ID mapping!
+        expect(deltas).to.deep.equal([])
     })
 
     it("using deserializeWithIdMapping doesn’t add partitions, and doesn’t emit deltas, but registers nodes in the ID mapping", () => {
@@ -153,37 +154,37 @@ describe("Forest", () => {
         const serializationChunk = serializeNodeBases([partition, nonPartition])
 
         const { roots } = forest.deserialize(serializationChunk)
-        equal(roots.length, 2)
-        deepEqual(forest.partitions, [])
-        isTrue(forest.idMapping.tryFromId("partition") !== undefined)
-        isTrue(forest.idMapping.tryFromId("ltc") !== undefined)
-        deepEqual(deltas, [])
+        expect(roots.length).to.equal(2)
+        expect(forest.partitions).to.deep.equal([])
+        expect(forest.idMapping.tryFromId("partition") !== undefined).to.be.true
+        expect(forest.idMapping.tryFromId("ltc") !== undefined).to.be.true
+        expect(deltas).to.deep.equal([])
     })
 
     it("applying a partition added delta", () => {
         const [forest, deltas] = fixture()
-        deepEqual(forest.partitions, [])
+        expect(forest.partitions).to.deep.equal([])
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition")
 
         forest.applyDelta(new PartitionAddedDelta(partition))
 
-        deepEqual(forest.partitions, [partition])
-        equal(forest.idMapping.tryFromId("partition"), partition)
-        deepEqual(deltas, [])
+        expect(forest.partitions).to.deep.equal([partition])
+        expect(forest.idMapping.tryFromId("partition")).to.equal(partition)
+        expect(deltas).to.deep.equal([])
     })
 
     it("applying a partition deleted delta", () => {
         const [forest, deltas] = fixture()
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition")
         forest.addPartition(partition)
-        deepEqual(forest.partitions, [partition])
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(forest.partitions).to.deep.equal([partition])
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
 
         forest.applyDelta(new PartitionDeletedDelta(partition))
 
-        deepEqual(forest.partitions, [])
-        equal(forest.idMapping.tryFromId("partition"), partition) // partition is still in ID mapping
-        deepEqual(deltas, [new PartitionAddedDelta(partition)]) // no partition deleted delta re-emitted
+        expect(forest.partitions).to.deep.equal([])
+        expect(forest.idMapping.tryFromId("partition")).to.equal(partition) // partition is still in ID mapping
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)]) // no partition deleted delta re-emitted
     })
 
     it("adding a populated partition forest only fires 1 delta", () => {
@@ -198,21 +199,21 @@ describe("Forest", () => {
         ltc1.addContainment_1_n(ltc2)
 
         // pre-check:
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
 
         // action:
         forest.addPartition(partition)
 
         // assert:
-        deepEqual(forest.partitions, [partition])
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(forest.partitions).to.deep.equal([partition])
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
 
         // more action:
         const dttc = forest.createNode(testLanguageBase.DataTypeTestConcept, "dttc") as DataTypeTestConcept
         partition.data = dttc
 
         // more assert:
-        deepEqual(deltas, [new PartitionAddedDelta(partition), new ChildAddedDelta(partition, testLanguageBase.TestPartition_data, 0, dttc)])
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition), new ChildAddedDelta(partition, testLanguageBase.TestPartition_data, 0, dttc)])
     })
 
     it("applyDeltas applies all given deltas", () => {
@@ -226,29 +227,29 @@ describe("Forest", () => {
             new ChildAddedDelta(partition, testLanguageBase.TestPartition_links, 0, child)
         ])
 
-        deepEqual(forest.partitions, [partition])
-        deepEqual(partition.links.map(idOf), ["child"])
-        deepEqual(deltas, [])  // (applying deltas doesn't re-emit them)
+        expect(forest.partitions).to.deep.equal([partition])
+        expect(partition.links.map(idOf)).to.deep.equal(["child"])
+        expect(deltas).to.deep.equal([])  // (applying deltas doesn't re-emit them)
     })
 
     it("only emits deltas for changes involving registered partitions", () => {
         const [forest, deltas] = fixture()
         const partition = forest.createNode(testLanguageBase.TestPartition, "partition") as TestPartition
         forest.addPartition(partition)
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
 
         // changing an unattached node doesn't emit a delta:
         const unattached = forest.createNode(testLanguageBase.LinkTestConcept, "unattached") as LinkTestConcept
         unattached.name = "new name"
-        deepEqual(deltas, [new PartitionAddedDelta(partition)])
+        expect(deltas).to.deep.equal([new PartitionAddedDelta(partition)])
 
         // changing a contained node does:
         const child = forest.createNode(testLanguageBase.LinkTestConcept, "child") as LinkTestConcept
         partition.addLinks(child)
         child.name = "child name"
-        equal(deltas.length, 3)
-        deepEqual(deltas[1], new ChildAddedDelta(partition, testLanguageBase.TestPartition_links, 0, child))
-        deepEqual(deltas[2], new PropertyAddedDelta(child, LionCore_builtinsBase.INSTANCE.INamed_name, "child name"))
+        expect(deltas.length).to.equal(3)
+        expect(deltas[1]).to.deep.equal(new ChildAddedDelta(partition, testLanguageBase.TestPartition_links, 0, child))
+        expect(deltas[2]).to.deep.equal(new PropertyAddedDelta(child, LionCore_builtinsBase.INSTANCE.INamed_name, "child name"))
     })
 
     describe("resolving unresolved references", () => {
@@ -332,22 +333,22 @@ describe("Forest", () => {
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
             // pre-check: both references to "link3" are unresolved:
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
-            isTrue(isUnresolvedReference(ref_0_n.getDirectly()[1]))
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
+            expect(isUnresolvedReference(ref_0_n.getDirectly()[1])).to.be.true
 
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
-            equal(ref_0_1.getDirectly(), link3)
-            equal(ref_0_1.getResolveInfo(), "customRI")
-            equal(ref_0_n.getDirectly()[1], link3)
-            equal(ref_0_n.getResolveInfos()[1], "third")
-            equal(ref_0_n.getDirectly()[0], forest.idMapping.fromId("link2"))  // (the resolvable entry is untouched)
+            expect(ref_0_1.getDirectly()).to.equal(link3)
+            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_n.getDirectly()[1]).to.equal(link3)
+            expect(ref_0_n.getResolveInfos()[1]).to.equal("third")
+            expect(ref_0_n.getDirectly()[0]).to.equal(forest.idMapping.fromId("link2"))  // (the resolvable entry is untouched)
         })
 
         it("addPartition resolves pending unresolved references against all nodes in the added partition's tree", () => {
             const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
 
             // build a partition – not through forest.createNode, so nothing resolves yet – with the missing node nested inside:
             const partition = TestPartition.create("partition")
@@ -358,22 +359,22 @@ describe("Forest", () => {
 
             forest.addPartition(partition)
 
-            equal(ref_0_1.getDirectly(), link3)
-            equal(ref_0_1.getResolveInfo(), "customRI")
+            expect(ref_0_1.getDirectly()).to.equal(link3)
+            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
         })
 
         it("deserializeInto resolves pending unresolved references against newly deserialized nodes", () => {
             const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
 
             // a later chunk provides the missing target:
             const link3 = LinkTestConcept.create("link3")
             link3.name = "third"
             forest.deserializeInto(serializeNodeBases([link3]))
 
-            equal(ref_0_1.getDirectly(), forest.idMapping.fromId("link3"))
-            equal(ref_0_1.getResolveInfo(), "customRI")
+            expect(ref_0_1.getDirectly()).to.equal(forest.idMapping.fromId("link3"))
+            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
         })
 
         it("applyDelta resolves pending unresolved references when the delta adds the target node", () => {
@@ -381,28 +382,28 @@ describe("Forest", () => {
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
             // pre-check: both references to "link3" are unresolved:
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
-            isTrue(isUnresolvedReference(ref_0_n.getDirectly()[1]))
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
+            expect(isUnresolvedReference(ref_0_n.getDirectly()[1])).to.be.true
 
             // apply a delta that adds a node with the missing ID to a partition:
             const partition = forest.createNode(testLanguageBase.TestPartition, "partition") as TestPartition
             forest.addPartition(partition)
             const link3 = LinkTestConcept.create("link3")
             forest.idMapping.updateWith(link3)  // (register without resolving — as happens when the delta is received before resolution)
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))  // (pre-check: still unresolved)
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true  // (pre-check: still unresolved)
             forest.applyDelta(new ChildAddedDelta(partition, testLanguageBase.TestPartition_links, 0, link3))
 
-            deepEqual(partition.links.map(idOf), ["link3"])  // (the delta was applied)
-            equal(ref_0_1.getDirectly(), link3)
-            equal(ref_0_1.getResolveInfo(), "customRI")
-            equal(ref_0_n.getDirectly()[1], link3)
-            equal(ref_0_n.getResolveInfos()[1], "third")
+            expect(partition.links.map(idOf)).to.deep.equal(["link3"])  // (the delta was applied)
+            expect(ref_0_1.getDirectly()).to.equal(link3)
+            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_n.getDirectly()[1]).to.equal(link3)
+            expect(ref_0_n.getResolveInfos()[1]).to.equal("third")
         })
 
         it("applyDelta resolves pending unresolved references against the whole subtree of the added node", () => {
             const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
 
             // apply a delta that adds a subtree whose *descendant* has the missing ID:
             const partition = forest.createNode(testLanguageBase.TestPartition, "partition") as TestPartition
@@ -411,12 +412,12 @@ describe("Forest", () => {
             const link3 = LinkTestConcept.create("link3")
             outer.addContainment_0_n(link3)
             forest.idMapping.updateWith(outer)  // (registers outer and link3, without resolving)
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))  // (pre-check: still unresolved)
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true  // (pre-check: still unresolved)
             forest.applyDelta(new ChildAddedDelta(partition, testLanguageBase.TestPartition_links, 0, outer))
 
-            deepEqual(partition.links.map(idOf), ["outer"])  // (the delta was applied)
-            equal(ref_0_1.getDirectly(), link3)  // (resolved against the descendant)
-            equal(ref_0_1.getResolveInfo(), "customRI")
+            expect(partition.links.map(idOf)).to.deep.equal(["outer"])  // (the delta was applied)
+            expect(ref_0_1.getDirectly()).to.equal(link3)  // (resolved against the descendant)
+            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
         })
 
         it("doesn’t resolve a pending unresolved reference when the installed unresolved reference doesn’t match it", () => {
@@ -429,8 +430,8 @@ describe("Forest", () => {
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the pending entry didn't match, so the reference is left as-is:
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
-            equal((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo, "differentRI")
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
         })
 
         it("reports a problem when a pending [0..1] unresolved reference doesn’t match the installed one", () => {
@@ -443,9 +444,9 @@ describe("Forest", () => {
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the reference is left as-is, and exactly one problem got reported:
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
-            equal((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo, "differentRI")
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
             ])
         })
@@ -461,12 +462,12 @@ describe("Forest", () => {
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the matching [0..1] entry got resolved, without reporting a problem:
-            equal(ref_0_1.getDirectly(), link3)
-            equal(ref_0_1.getResolveInfo(), "customRI")
+            expect(ref_0_1.getDirectly()).to.equal(link3)
+            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
             // => the mismatching [0..n] entry is left as-is, and reported exactly once:
-            isTrue(isUnresolvedReference(ref_0_n.getDirectly()[1]))
-            equal((ref_0_n.getDirectly()[1] as UnresolvedReference).resolveInfo, "differentRI")
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+            expect(isUnresolvedReference(ref_0_n.getDirectly()[1])).to.be.true
+            expect((ref_0_n.getDirectly()[1] as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_n, 1, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "third")
             ])
         })
@@ -481,10 +482,10 @@ describe("Forest", () => {
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the [0..1] entry mismatched on target ID: left as-is and reported; the [0..n] entry matched and got resolved:
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
-            equal((ref_0_1.getDirectly() as UnresolvedReference).targetId, "another-id")
-            isFalse(isUnresolvedReference(ref_0_n.getDirectly()[1]))
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
+            expect((ref_0_1.getDirectly() as UnresolvedReference).targetId).to.equal("another-id")
+            expect(isUnresolvedReference(ref_0_n.getDirectly()[1])).to.be.false
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("another-id", "customRI"), "customRI")
             ])
         })
@@ -494,9 +495,9 @@ describe("Forest", () => {
 
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
-            equal(singleRefOf(forest, "link1").getDirectly(), link3)
-            equal(multiRefOf(forest, "link1").getDirectly()[1], link3)
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [])  // (no new problems reported)
+            expect(singleRefOf(forest, "link1").getDirectly()).to.equal(link3)
+            expect(multiRefOf(forest, "link1").getDirectly()[1]).to.equal(link3)
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([])  // (no new problems reported)
         })
 
         it("doesn’t report a problem when the installed reference value is no longer unresolved", () => {
@@ -509,8 +510,8 @@ describe("Forest", () => {
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
-            equal(ref_0_1.getDirectly(), link2)  // (untouched)
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [])  // (no new problems reported)
+            expect(ref_0_1.getDirectly()).to.equal(link2)  // (untouched)
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([])  // (no new problems reported)
         })
 
         it("applyDelta reports a problem when a pending unresolved reference doesn’t match the installed one", () => {
@@ -524,9 +525,9 @@ describe("Forest", () => {
             forest.idMapping.updateWith(link3)  // (register without resolving — as happens when the delta is received before resolution)
             forest.applyDelta(new ChildAddedDelta(partition, testLanguageBase.TestPartition_links, 0, link3))
 
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
-            equal((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo, "differentRI")
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
             ])
         })
@@ -534,14 +535,14 @@ describe("Forest", () => {
         it("reports a problem when a pending entry for a single-valued reference has an index > 0, but still resolves it", () => {
             const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithTwoTargetsOnSingleRef("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
 
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the reference got resolved (the index is ignored for a single-valued reference), but a problem was reported about the index:
-            equal(ref_0_1.getDirectly(), link3)
-            equal(ref_0_1.getResolveInfo(), "customRI")
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+            expect(ref_0_1.getDirectly()).to.equal(link3)
+            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 unexpectedIndexProblem(1, testLanguageBase.LinkTestConcept_reference_0_1, "link1")
             ])
         })
@@ -554,9 +555,9 @@ describe("Forest", () => {
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the reference is left as-is, and 3 problems got reported: a mismatch for the entry at index 0, and an index>0 + mismatch for the entry at index 1:
-            isTrue(isUnresolvedReference(ref_0_1.getDirectly()))
-            equal((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo, "differentRI")
-            deepEqual(addedProblemsSince(problemReporter, problemsAfterDeserialization), [
+            expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI"),
                 unexpectedIndexProblem(1, testLanguageBase.LinkTestConcept_reference_0_1, "link1"),
                 mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
@@ -580,8 +581,8 @@ describe("ObservableForest", () => {
             sawChange = true
         })
         forest.addPartition(partition)
-        equal(forest.partitions[0], partition)
-        isTrue(sawChange)
+        expect(forest.partitions[0]).to.equal(partition)
+        expect(sawChange).to.be.true
         done()
     })
 

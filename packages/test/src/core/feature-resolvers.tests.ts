@@ -17,8 +17,9 @@
 
 import { featureResolversFor, metaPointerForFeature } from "@lionweb/core"
 
-import { equal, throws } from "../test-utils/assertions.js"
+
 import { TestLanguageBase } from "@lionweb/class-core-test-language"
+import { expect } from "chai"
 
 const base = TestLanguageBase.INSTANCE
 
@@ -30,70 +31,43 @@ describe("feature resolvers", () => {
     it("find features that are there", () => {
         const { resolvedPropertyFrom, resolvedContainmentFrom, resolvedReferenceFrom } = featureResolvers()
 
-        equal(
-            resolvedPropertyFrom(metaPointerForFeature(base.DataTypeTestConcept_stringValue_1), base.DataTypeTestConcept),
-            base.DataTypeTestConcept_stringValue_1
-        )
+        expect(resolvedPropertyFrom(metaPointerForFeature(base.DataTypeTestConcept_stringValue_1), base.DataTypeTestConcept)).to.equal(base.DataTypeTestConcept_stringValue_1)
 
-        equal(
-            resolvedContainmentFrom(metaPointerForFeature(base.LinkTestConcept_containment_1), base.LinkTestConcept),
-            base.LinkTestConcept_containment_1
-        )
+        expect(resolvedContainmentFrom(metaPointerForFeature(base.LinkTestConcept_containment_1), base.LinkTestConcept)).to.equal(base.LinkTestConcept_containment_1)
 
-        equal(
-            resolvedReferenceFrom(metaPointerForFeature(base.LinkTestConcept_reference_1), base.LinkTestConcept),
-            base.LinkTestConcept_reference_1
-        )
+        expect(resolvedReferenceFrom(metaPointerForFeature(base.LinkTestConcept_reference_1), base.LinkTestConcept)).to.equal(base.LinkTestConcept_reference_1)
     })
 
     it("throw on features of the wrong meta-type", () => {
         const { resolvedPropertyFrom, resolvedContainmentFrom, resolvedReferenceFrom } = featureResolvers()
 
-        throws(
-            () => {
+        expect(() => {
                 resolvedPropertyFrom(metaPointerForFeature(base.LinkTestConcept_containment_1), base.LinkTestConcept)
-            },
-            `feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-containment_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept"} is not a Property but a Containment`
-        )
+            }).to.throw(`feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-containment_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept"} is not a Property but a Containment`)
 
-        throws(
-            () => {
+        expect(() => {
                 resolvedContainmentFrom(metaPointerForFeature(base.LinkTestConcept_reference_1), base.LinkTestConcept)
-            },
-            `feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-reference_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept"} is not a Containment but a Reference`
-        )
+            }).to.throw(`feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-reference_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept"} is not a Containment but a Reference`)
 
-        throws(
-            () => {
+        expect(() => {
                 resolvedReferenceFrom(metaPointerForFeature(base.DataTypeTestConcept_stringValue_1), base.DataTypeTestConcept)
-            },
-            `feature with meta-pointer {"language":"TestLanguage","version":"0","key":"DataTypeTestConcept-stringValue_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"DataTypeTestConcept"} is not a Reference but a Property`
-        )
+            }).to.throw(`feature with meta-pointer {"language":"TestLanguage","version":"0","key":"DataTypeTestConcept-stringValue_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"DataTypeTestConcept"} is not a Reference but a Property`)
     })
 
     it("throw on features that aren't there", () => {
         const { resolvedPropertyFrom, resolvedContainmentFrom, resolvedReferenceFrom } = featureResolvers()
 
-        throws(
-            () => {
+        expect(() => {
                 resolvedPropertyFrom(metaPointerForFeature(base.DataTypeTestConcept_stringValue_1), base.TestAnnotation)
-            },
-            `couldn't resolve feature with meta-pointer {"language":"TestLanguage","version":"0","key":"DataTypeTestConcept-stringValue_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"TestAnnotation"}`
-        )
+            }).to.throw(`couldn't resolve feature with meta-pointer {"language":"TestLanguage","version":"0","key":"DataTypeTestConcept-stringValue_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"TestAnnotation"}`)
 
-        throws(
-            () => {
+        expect(() => {
                 resolvedContainmentFrom(metaPointerForFeature(base.LinkTestConcept_containment_1), base.TestAnnotation)
-            },
-            `couldn't resolve feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-containment_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"TestAnnotation"}`
-        )
+            }).to.throw(`couldn't resolve feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-containment_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"TestAnnotation"}`)
 
-        throws(
-            () => {
+        expect(() => {
                 resolvedReferenceFrom(metaPointerForFeature(base.LinkTestConcept_reference_1), base.TestAnnotation)
-            },
-            `couldn't resolve feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-reference_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"TestAnnotation"}`
-        )
+            }).to.throw(`couldn't resolve feature with meta-pointer {"language":"TestLanguage","version":"0","key":"LinkTestConcept-reference_1"} on classifier with meta-pointer {"language":"TestLanguage","version":"0","key":"TestAnnotation"}`)
     })
 
 })

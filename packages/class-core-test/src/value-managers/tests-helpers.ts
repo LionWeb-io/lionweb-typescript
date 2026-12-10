@@ -15,19 +15,32 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { DeltaReceiver, nodeBaseDeserializerWith } from "@lionweb/class-core"
+import { DeltaReceiver, IDelta, nodeBaseDeserializerWith } from "@lionweb/class-core"
 import { TestLanguageBase } from "@lionweb/class-core-test-language"
 import { AccumulatingProblemReporter } from "@lionweb/core"
 import { LionWebJsonChunk } from "@lionweb/json"
 
-import { equal } from "../assertions.js"
+import { expect } from "chai"
 
 
 export const deserializeNodesAssertingNoProblems = (serializationChunk: LionWebJsonChunk, receiveDelta?: DeltaReceiver) => {
     const problemReporter = new AccumulatingProblemReporter()
     const deserialize = nodeBaseDeserializerWith({ languageBases: [TestLanguageBase.INSTANCE], receiveDelta, problemReporter })
     const deserializedNodes = deserialize(serializationChunk)
-    equal(problemReporter.allProblems.length, 0)
+    expect(problemReporter.allProblems.length).to.equal(0)
     return deserializedNodes
+}
+
+/**
+ * @return a `assertDeltaEmitted` function that asserts that one delta has been emitted since the previous call to `assertDeltaEmitted`,
+ * or since the call to `emittedDeltaAsserter` if there’s no previous call, and that it deep-equals the given `expectedDelta`.
+ */
+export const emittedDeltaAsserter = (deltas: IDelta[]) => {
+    let numberOfExpectedDeltas = deltas.length
+    return (expectedDelta: IDelta) => {
+        numberOfExpectedDeltas += 1
+        expect(deltas.length, `number of expected deltas`).to.equal(numberOfExpectedDeltas)
+        expect(deltas[numberOfExpectedDeltas - 1]).to.deep.equal(expectedDelta)
+    }
 }
 

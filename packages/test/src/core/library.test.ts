@@ -10,7 +10,8 @@ import {
 
 import { libraryModel, libraryReader, libraryWriter } from "../instances/library.js"
 import { libraryLanguage } from "../languages/library.js"
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("Library test model", () => {
@@ -18,22 +19,22 @@ describe("Library test model", () => {
         const serializationChunk = serializerWith({ reader: libraryReader })(libraryModel)
         // TODO  ensure that serialization does not produce key-value pairs with value === undefined
         const deserialization = deserializerWith({ writer: libraryWriter, languages: [libraryLanguage] })(serializationChunk)
-        deepEqual(deserialization, libraryModel)
+        expect(deserialization).to.deep.equal(libraryModel)
     })
 
     it(`"dynamify" example library through serialization and deserialization using the DynamicNode facades`, () => {
         const serializationChunk = serializerWith({ reader: libraryReader })(libraryModel)
         const dynamification = deserializerWith({ writer: dynamicWriter, languages: [libraryLanguage] })(serializationChunk)
-        deepEqual(dynamification.length, 2)
+        expect(dynamification.length).to.deep.equal(2)
         const lookup = nameBasedClassifierDeducerFor(libraryLanguage)
-        deepEqual(dynamification[0].classifier, lookup("Library"))
-        deepEqual(dynamification[1].classifier, lookup("GuideBookWriter"))
+        expect(dynamification[0].classifier).to.deep.equal(lookup("Library"))
+        expect(dynamification[1].classifier).to.deep.equal(lookup("GuideBookWriter"))
         const [library, writer] = dynamification
         const books = library.settings["books"] as DynamicNode[]
-        deepEqual(books.length, 1)
+        expect(books.length).to.deep.equal(1)
         const book = books[0]
-        deepEqual(book.classifier, lookup("Book"))
-        deepEqual(book.settings["author"], writer)
+        expect(book.classifier).to.deep.equal(lookup("Book"))
+        expect(book.settings["author"]).to.deep.equal(writer)
     })
 })
 
@@ -41,8 +42,8 @@ describe("Library test metamodel", () => {
     it("serialize it", () => {
         const serializationChunk = serializeLanguagesFor({ languages: [libraryLanguage] })
         const deserialization = deserializeLanguagesFrom({ serializationChunk })
-        deepEqual(deserialization.length, 1)
-        deepEqual(deserialization[0], libraryLanguage)
+        expect(deserialization.length).to.deep.equal(1)
+        expect(deserialization[0]).to.deep.equal(libraryLanguage)
     })
 })
 

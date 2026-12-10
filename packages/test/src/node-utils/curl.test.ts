@@ -17,7 +17,8 @@
 
 import { getFromHttps } from "@lionweb/node-utils"
 
-import { equal, fail, isTrue } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe(`"curl"`, () => {
@@ -25,22 +26,22 @@ describe(`"curl"`, () => {
     it("detects host not existing", async () => {
         await getFromHttps("https://foo.bar")
             .then(() => {
-                fail("expected a rejection")
+                expect.fail("expected a rejection")
             })
             .catch((reason) => {
-                isTrue(reason instanceof Error)
-                equal(reason.code, "ENOTFOUND")
+                expect(reason instanceof Error).to.be.true
+                expect(reason.code).to.equal("ENOTFOUND")
             })
     })
 
     it("detects host returning a 404", async () => {
         await getFromHttps("https://www.dslconsultancy.com/foo")
             .then(() => {
-                fail("expected a rejection")
+                expect.fail("expected a rejection")
             })
             .catch((reason) => {
-                isTrue(reason instanceof Error)
-                equal(reason.message, "not OK: status code = 404")
+                expect(reason instanceof Error).to.be.true
+                expect(reason.message).to.equal("not OK: status code = 404")
             })
     })
 
