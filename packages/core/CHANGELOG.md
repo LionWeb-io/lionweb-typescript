@@ -105,6 +105,9 @@
   The parameters’ order is now: referenc**ed** target node, instance of `LinkSettingCoordinates`.
   * Remove the `simpleNameDeducer` function, as it was only used once, and it didn’t deserve the type `ResolveInfoDeducer`.
 
+* The `LinkSettingCoordinates` type now has an additional generic type parameter, whose value is either `Containment` or `Reference`, and is the *first* parameter.
+  (This change is propagated to the entire codebase.)
+
 
 ## Restructure how property values get (de-)serialized
 

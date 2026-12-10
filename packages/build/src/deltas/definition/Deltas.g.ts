@@ -284,20 +284,20 @@ export class Deltas extends $lwClassCore.NodeBase {
     addDeltas(newValue: Delta) {
         this._deltas.add(newValue)
     }
-    removeDeltas(valueToRemove: Delta) {
-        this._deltas.remove(valueToRemove)
-    }
     addDeltasAtIndex(newValue: Delta, index: number) {
         this._deltas.insertAtIndex(newValue, index)
-    }
-    replaceDeltasAtIndex(movedChild: Delta, newIndex: number) {
-        this._deltas.replaceAtIndex(movedChild, newIndex)
     }
     moveDeltas(oldIndex: number, indexOffset: number) {
         this._deltas.move(oldIndex, indexOffset)
     }
     moveAndReplaceDeltas(oldIndex: number, indexOffset: number) {
         this._deltas.moveAndReplace(oldIndex, indexOffset)
+    }
+    replaceDeltasAtIndex(movedChild: Delta, newIndex: number) {
+        this._deltas.replaceAtIndex(movedChild, newIndex)
+    }
+    removeDeltas(valueToRemove: Delta) {
+        this._deltas.remove(valueToRemove)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -567,20 +567,20 @@ export class Delta extends $lwClassCore.NodeBase implements $lwClassCore.INamed 
     addFields(newValue: Field) {
         this._fields.add(newValue)
     }
-    removeFields(valueToRemove: Field) {
-        this._fields.remove(valueToRemove)
-    }
     addFieldsAtIndex(newValue: Field, index: number) {
         this._fields.insertAtIndex(newValue, index)
-    }
-    replaceFieldsAtIndex(movedChild: Field, newIndex: number) {
-        this._fields.replaceAtIndex(movedChild, newIndex)
     }
     moveFields(oldIndex: number, indexOffset: number) {
         this._fields.move(oldIndex, indexOffset)
     }
     moveAndReplaceFields(oldIndex: number, indexOffset: number) {
         this._fields.moveAndReplace(oldIndex, indexOffset)
+    }
+    replaceFieldsAtIndex(movedChild: Field, newIndex: number) {
+        this._fields.replaceAtIndex(movedChild, newIndex)
+    }
+    removeFields(valueToRemove: Field) {
+        this._fields.remove(valueToRemove)
     }
 
     private readonly _name: $lwClassCore.RequiredPropertyValueManager<string>

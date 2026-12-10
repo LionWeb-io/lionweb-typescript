@@ -455,20 +455,20 @@ export abstract class Classifier extends LanguageEntity {
     addFeatures(newValue: Feature) {
         this._features.add(newValue)
     }
-    removeFeatures(valueToRemove: Feature) {
-        this._features.remove(valueToRemove)
-    }
     addFeaturesAtIndex(newValue: Feature, index: number) {
         this._features.insertAtIndex(newValue, index)
-    }
-    replaceFeaturesAtIndex(movedChild: Feature, newIndex: number) {
-        this._features.replaceAtIndex(movedChild, newIndex)
     }
     moveFeatures(oldIndex: number, indexOffset: number) {
         this._features.move(oldIndex, indexOffset)
     }
     moveAndReplaceFeatures(oldIndex: number, indexOffset: number) {
         this._features.moveAndReplace(oldIndex, indexOffset)
+    }
+    replaceFeaturesAtIndex(movedChild: Feature, newIndex: number) {
+        this._features.replaceAtIndex(movedChild, newIndex)
+    }
+    removeFeatures(valueToRemove: Feature) {
+        this._features.remove(valueToRemove)
     }
 
     protected constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -509,17 +509,17 @@ export class Annotation extends Classifier {
     get implements(): $lwCore.MultiRef<Interface> {
         return this._implements.get()
     }
-    addImplements(newValue: Interface) {
-        this._implements.add(newValue)
+    addImplements(newValue: Interface, resolveInfo?: string) {
+        this._implements.add(newValue, resolveInfo)
     }
-    removeImplements(valueToRemove: Interface) {
-        this._implements.remove(valueToRemove)
-    }
-    addImplementsAtIndex(newValue: Interface, index: number) {
-        this._implements.insertAtIndex(newValue, index)
+    addImplementsAtIndex(newValue: Interface, index: number, resolveInfo?: string) {
+        this._implements.insertAtIndex(newValue, index, resolveInfo)
     }
     moveImplements(oldIndex: number, newIndex: number) {
         this._implements.move(oldIndex, newIndex)
+    }
+    removeImplements(valueToRemove: Interface) {
+        this._implements.remove(valueToRemove)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -572,17 +572,17 @@ export class Concept extends Classifier {
     get implements(): $lwCore.MultiRef<Interface> {
         return this._implements.get()
     }
-    addImplements(newValue: Interface) {
-        this._implements.add(newValue)
+    addImplements(newValue: Interface, resolveInfo?: string) {
+        this._implements.add(newValue, resolveInfo)
     }
-    removeImplements(valueToRemove: Interface) {
-        this._implements.remove(valueToRemove)
-    }
-    addImplementsAtIndex(newValue: Interface, index: number) {
-        this._implements.insertAtIndex(newValue, index)
+    addImplementsAtIndex(newValue: Interface, index: number, resolveInfo?: string) {
+        this._implements.insertAtIndex(newValue, index, resolveInfo)
     }
     moveImplements(oldIndex: number, newIndex: number) {
         this._implements.move(oldIndex, newIndex)
+    }
+    removeImplements(valueToRemove: Interface) {
+        this._implements.remove(valueToRemove)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -619,17 +619,17 @@ export class Interface extends Classifier {
     get extends(): $lwCore.MultiRef<Interface> {
         return this._extends.get()
     }
-    addExtends(newValue: Interface) {
-        this._extends.add(newValue)
+    addExtends(newValue: Interface, resolveInfo?: string) {
+        this._extends.add(newValue, resolveInfo)
     }
-    removeExtends(valueToRemove: Interface) {
-        this._extends.remove(valueToRemove)
-    }
-    addExtendsAtIndex(newValue: Interface, index: number) {
-        this._extends.insertAtIndex(newValue, index)
+    addExtendsAtIndex(newValue: Interface, index: number, resolveInfo?: string) {
+        this._extends.insertAtIndex(newValue, index, resolveInfo)
     }
     moveExtends(oldIndex: number, newIndex: number) {
         this._extends.move(oldIndex, newIndex)
+    }
+    removeExtends(valueToRemove: Interface) {
+        this._extends.remove(valueToRemove)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -666,20 +666,20 @@ export class Enumeration extends DataType {
     addLiterals(newValue: EnumerationLiteral) {
         this._literals.add(newValue)
     }
-    removeLiterals(valueToRemove: EnumerationLiteral) {
-        this._literals.remove(valueToRemove)
-    }
     addLiteralsAtIndex(newValue: EnumerationLiteral, index: number) {
         this._literals.insertAtIndex(newValue, index)
-    }
-    replaceLiteralsAtIndex(movedChild: EnumerationLiteral, newIndex: number) {
-        this._literals.replaceAtIndex(movedChild, newIndex)
     }
     moveLiterals(oldIndex: number, indexOffset: number) {
         this._literals.move(oldIndex, indexOffset)
     }
     moveAndReplaceLiterals(oldIndex: number, indexOffset: number) {
         this._literals.moveAndReplace(oldIndex, indexOffset)
+    }
+    replaceLiteralsAtIndex(movedChild: EnumerationLiteral, newIndex: number) {
+        this._literals.replaceAtIndex(movedChild, newIndex)
+    }
+    removeLiterals(valueToRemove: EnumerationLiteral) {
+        this._literals.remove(valueToRemove)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -751,14 +751,8 @@ export class Language extends $lwClassCore.NodeBase implements IKeyed {
     addEntities(newValue: LanguageEntity) {
         this._entities.add(newValue)
     }
-    removeEntities(valueToRemove: LanguageEntity) {
-        this._entities.remove(valueToRemove)
-    }
     addEntitiesAtIndex(newValue: LanguageEntity, index: number) {
         this._entities.insertAtIndex(newValue, index)
-    }
-    replaceEntitiesAtIndex(movedChild: LanguageEntity, newIndex: number) {
-        this._entities.replaceAtIndex(movedChild, newIndex)
     }
     moveEntities(oldIndex: number, indexOffset: number) {
         this._entities.move(oldIndex, indexOffset)
@@ -766,22 +760,28 @@ export class Language extends $lwClassCore.NodeBase implements IKeyed {
     moveAndReplaceEntities(oldIndex: number, indexOffset: number) {
         this._entities.moveAndReplace(oldIndex, indexOffset)
     }
+    replaceEntitiesAtIndex(movedChild: LanguageEntity, newIndex: number) {
+        this._entities.replaceAtIndex(movedChild, newIndex)
+    }
+    removeEntities(valueToRemove: LanguageEntity) {
+        this._entities.remove(valueToRemove)
+    }
 
     private readonly _dependsOn: $lwClassCore.OptionalMultiReferenceValueManager<Language>
     get dependsOn(): $lwCore.MultiRef<Language> {
         return this._dependsOn.get()
     }
-    addDependsOn(newValue: Language) {
-        this._dependsOn.add(newValue)
+    addDependsOn(newValue: Language, resolveInfo?: string) {
+        this._dependsOn.add(newValue, resolveInfo)
     }
-    removeDependsOn(valueToRemove: Language) {
-        this._dependsOn.remove(valueToRemove)
-    }
-    addDependsOnAtIndex(newValue: Language, index: number) {
-        this._dependsOn.insertAtIndex(newValue, index)
+    addDependsOnAtIndex(newValue: Language, index: number, resolveInfo?: string) {
+        this._dependsOn.insertAtIndex(newValue, index, resolveInfo)
     }
     moveDependsOn(oldIndex: number, newIndex: number) {
         this._dependsOn.move(oldIndex, newIndex)
+    }
+    removeDependsOn(valueToRemove: Language) {
+        this._dependsOn.remove(valueToRemove)
     }
 
     private readonly _key: $lwClassCore.RequiredPropertyValueManager<string>

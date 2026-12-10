@@ -19,6 +19,7 @@ import {
     Classifier,
     completeSerializationConfigurationWithDefaults,
     Containment,
+    LinkSettingCoordinates,
     MemoisingSymbolTable,
     Property,
     Reference,
@@ -50,6 +51,18 @@ export type Deserializer<T> = (
 
 
 /**
+ * A (tuple) type to indicate an unresolved reference,
+ * consisting of the reference data in the chunk,
+ * and {@link LinkSettingCoordinates coordinates} for the reference to resolve.
+ */
+export type UnresolvedReferenceData = [ resolveInfo: string | undefined, coordinates: LinkSettingCoordinates<Reference, INodeBase> ]
+
+/**
+ * Convenience type for maps ID &rarr; data w.r.t. unresolved reference**s**.
+ */
+export type UnresolvedReferencesById = Record<LionWebId, UnresolvedReferenceData[]>
+
+/**
  * A quasi-tuple of the deserialized nodes and roots (both of type {@link INodeBase}) of a model,
  * and its {@link IdMapping} instance.
  */
@@ -72,10 +85,18 @@ export type DetailedDeserialization = {
      */
     idMapping: IdMapping
 
+    /**
+     * The references that weren’t resolvable —
+     *  either to a node that should be in the chunk to deserialize,
+     *  or one managed by the {@link IdMapping} instance.
+     * The references are given as a map ID-of-unresolved-target &rarr; data to resolve with.
+     */
+    unresolvedReferencesByRefId: UnresolvedReferencesById
+
 }
 
 
-// convenience types:
+// internal convenience types:
 
 type ContainmentsToInstall = [ node: INodeBase, containment: Containment, childrenIds: LionWebId[] ]
 
@@ -100,6 +121,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
 
         const containmentsToInstall: ContainmentsToInstall[] = []
         const referencesToInstall: ReferencesToInstall[] = []
+        const unresolvedReferencesByRefId: UnresolvedReferencesById = {}
         const annotationsToInstall: AnnotationsToInstall[] = []
 
         const createNode = ({ id, classifier: classifierMetaPointer, properties, containments, references, annotations }: LionWebJsonNode): (INodeBase | undefined) => {
@@ -178,7 +200,8 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
 
         for (const [node, reference, targets] of referencesToInstall) {
             const valueManager = node.getReferenceValueManager(reference)
-            for (const { reference: refId, resolveInfo } of targets) {
+            for (let index = 0; index < targets.length; index++) {
+                const { reference: refId, resolveInfo } = targets[index]
                 const target = (() => {
                     if (refId === null) {
                         return resolveInfo === null
@@ -193,6 +216,12 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                     problemReporter.reportProblem(
                         `couldn't resolve the target with id="${refId}" (and resolveInfo="${resolveInfo}") of a "${reference.name}" reference on the node with id=${node.id}${metaTypeMessage}`
                     )
+                    if (refId !== null) {
+                        if (!(refId in unresolvedReferencesByRefId)) {
+                            unresolvedReferencesByRefId[refId] = []
+                        }
+                        unresolvedReferencesByRefId[refId].push([ resolveInfo ?? undefined, { container: node, link: reference, index } ])
+                    }
                 }
                 valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined), resolveInfo ?? undefined)
             }
@@ -225,7 +254,8 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                 .nodes
                 .filter(({ parent }) => parent === null)
                 .map(({ id }) => nodesById[id]),
-            idMapping: new IdMapping(nodesById)
+            idMapping: new IdMapping(nodesById),
+            unresolvedReferencesByRefId
         }
 
     }

@@ -149,7 +149,7 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         return target
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined) {
+    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: string) {
         const oldTarget = this.getDirectly()
         if (oldTarget === newTarget) {
             // do nothing as nothing changes
@@ -158,7 +158,7 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         if (newTarget === undefined) {
             this.throwOnUnset()
         } else {
-            this.setDirectly(newTarget)
+            this.setDirectly(newTarget, resolveInfo)
             if (oldTarget === undefined) {
                 this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget))
             } else {
@@ -213,6 +213,11 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
         this.insertAtIndexDirectly(newTarget, index, resolveInfo)
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
+    }
+
+    @action replaceAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+        checkIndex(index, this.wrappedReferences.length, false)
+        this.wrappedReferences.splice(index, 1, { target: newTarget, resolveInfo })
     }
 
     @action removeDirectly(targetToRemove: SingleRef<RT>): number {

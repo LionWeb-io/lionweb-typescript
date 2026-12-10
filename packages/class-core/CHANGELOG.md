@@ -55,15 +55,24 @@
     * Add second, optional `resolveInfo` argument to the `addDirectly` method.
   * For the `SingleReferenceValueManager` class:
     * Add a `getResolveInfo` method.
-    * Add second, optional `resolveInfo` argument to the `addDirectly` method, and “unwiden” its first argument to `SingleRef<RT>`.
-  * Add second, optional `resolveInfo` argument to the `setDirectly` method.
+    * Add a second, optional `resolveInfo` argument to the `addDirectly` method, and “unwiden” its first argument to `SingleRef<RT>`.
+    * Add second, optional `resolveInfo` argument to the `setDirectly` method.
   * For the `OptionalSingleReferenceValueManager` class:
     * Add second, optional `resolveInfo` argument to the `addDirectly` method.
+    * Add a second, optional `resolveInfo` argument to the `set` method.
+  * For the `RequiredSingleReferenceValueManager` class:
+    * Add a second, optional `resolveInfo` argument to the `set` method.
   * For the `MultiReferenceValueManager` class:
     * Add a `getResolveInfos` method.
     * Add second, optional `resolveInfo` argument to the`add`, and `addDirectly` methods.
     * Add third, optional `resolveInfo` argument to the `insertAtIndex`, and `insertAtIndexDirectly` methods.
   * The `deepDuplicateWith` function is now aware of the existence of `referenceToSet`, unresolved references, and the persistence of `resolveInfo` on references managed by a `ReferenceValueManager`.
+
+* For resolving (previously-)unresolved references:
+  * A `DetailedDeserialization` instance – as returned by `nodeBaseDetailedDeserializerWith(...)` – now also contains the unresolved references, as the `unresolvedReferencesById` field.
+  * Add a `replaceAtIndexDirectly` method to the `MultiReferenceValueManager` class.
+  * Add a `nodes` property to the `IdMapping` class that returns all mapped nodes.
+  * An instance of the `Forest` class tries to resolve unresolved references as part of invocations of the `createNode`, `addPartition`, `deserializeInto`, and `applyDelta` methods.
 
 
 ## 0.10.0

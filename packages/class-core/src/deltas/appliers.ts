@@ -402,23 +402,30 @@ export const applyDeltaWithLookup = (idMapping: IdMapping, delta: IDelta, updata
 
 
 /**
+ * @return the node that the given `delta` adds to the model, if any.
+ */
+export const maybeAddedNodeOf = (delta: IDelta): INodeBase | undefined => {
+    if (delta instanceof ChildAddedDelta || delta instanceof ChildReplacedDelta) {
+        return delta.newChild
+    }
+    if (delta instanceof AnnotationAddedDelta) {
+        return delta.newAnnotation
+    }
+    if (delta instanceof PartitionAddedDelta) {
+        return delta.newPartition
+    }
+    return undefined
+}
+
+/**
  * Updates the given {@link IdMapping ID mapping} with the given {@link IDelta delta}.
  * This is important if the delta adds a newly-created node to the model.
  * (This function is here to avoid that {@link IdMapping} needs to know about {@link IDelta delta types}.)
  */
 export const updateIdMappingWithDelta = (idMapping: IdMapping, delta: IDelta) => {
-    if (delta instanceof ChildAddedDelta) {
-        idMapping.updateWith(delta.newChild)
+    const maybeAddedNode = maybeAddedNodeOf(delta)
+    if (maybeAddedNode !== undefined) {
+        idMapping.updateWith(maybeAddedNode)
     }
-    if (delta instanceof ChildReplacedDelta) {
-        idMapping.updateWith(delta.newChild)
-    }
-    if (delta instanceof AnnotationAddedDelta) {
-        idMapping.updateWith(delta.newAnnotation)
-    }
-    if (delta instanceof PartitionAddedDelta) {
-        idMapping.updateWith(delta.newPartition)
-    }
-    // (nothing to be done: no need –yet?- to take deleted child nodes out of the ID mapping, but it does constitute a memory leak!)
 }
 
