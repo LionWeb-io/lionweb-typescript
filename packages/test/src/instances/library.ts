@@ -1,4 +1,10 @@
-import { nameBasedClassifierDeducerFor, Reader, updateSettingsNameBased, Writer as CoreWriter } from "@lionweb/core"
+import {
+    isINamed,
+    nameBasedClassifierDeducerFor,
+    Reader,
+    updateSettingsNameBased,
+    Writer as CoreWriter
+} from "@lionweb/core"
 import { hasher } from "@lionweb/utilities"
 import { libraryLanguage } from "../languages/library.js"
 import { BaseNode } from "./base.js"
@@ -55,7 +61,8 @@ export const libraryReader: Reader<BaseNode> = {
         const rtEnum = rtEnums[enumeration.key] as any
         const targetKey = rtEnum[value as number]
         return enumeration.literals.find(({ key }) => key === targetKey)
-    }
+    },
+    resolveInfoFor: (target) => isINamed(target) ? target.name : undefined
 }
 
 export const libraryWriter: CoreWriter<BaseNode> = {

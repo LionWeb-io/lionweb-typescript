@@ -3,6 +3,7 @@ import {
     Containment,
     EnumerationLiteralDecoder,
     Feature,
+    isINamed,
     Language,
     Link,
     Property,
@@ -78,4 +79,8 @@ export class TestNodeReader implements Reader<TestNode> {
         throw new Error(`Not supported: feature ${feature.name}`)
     }
 
+    resolveInfoFor = (target: TestNode) =>
+        isINamed(target.properties) ? target.properties["name"] : undefined
+
 }
+
