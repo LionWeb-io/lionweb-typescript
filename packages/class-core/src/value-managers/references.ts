@@ -49,7 +49,7 @@ const resolveInfoFrom = <RT extends Node>(referenceData?: ReferenceData<RT>): st
  */
 export abstract class ReferenceValueManager<RT extends Node> extends FeatureValueManager<Reference> {
 
-    get reference(): Reference {
+    protected get reference(): Reference {
         return this.feature
     }
 

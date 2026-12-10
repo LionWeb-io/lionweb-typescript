@@ -74,6 +74,9 @@
   * Add a `nodes` property to the `IdMapping` class that returns all mapped nodes.
   * An instance of the `Forest` class tries to resolve unresolved references as part of invocations of the `createNode`, `addPartition`, `deserializeInto`, and `applyDelta` methods.
 
+* All methods on the `FeatureValueManager` class, except for `isSet()`, are now `protected`.
+Same goes for `PropertyValueManager.property`, `ContainmentValueManager.containment`, and `ReferenceValueManager.reference`.
+
 
 ## 0.10.0
 
