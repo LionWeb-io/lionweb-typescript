@@ -20,7 +20,6 @@ import {
     CompositeDelta,
     NodeBase,
     nodeBaseDetailedDeserializerWith,
-    OptionalMultiReferenceValueManager,
     ReferenceAddedDelta,
     ReferenceDeletedDelta,
     RequiredMultiReferenceValueManager,
@@ -180,7 +179,8 @@ describe("[1..n] reference", () => {
         const node2 = LinkTestConcept.create("node2")
         const node3 = LinkTestConcept.create("node3")
         const node4 = LinkTestConcept.create("node4")
-        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+        expect(node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)).to.be.instanceof(RequiredMultiReferenceValueManager)
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
         valueManager.addDirectly(node2, "ri2")  // index = 0
         valueManager.addDirectly(node3)                    // index = 1
         expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", undefined])

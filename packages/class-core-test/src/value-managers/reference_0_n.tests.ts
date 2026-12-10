@@ -176,6 +176,7 @@ describe("[0..n] reference", () => {
         const node2 = LinkTestConcept.create("node2")
         const node3 = LinkTestConcept.create("node3")
         const node4 = LinkTestConcept.create("node4")
+        expect(node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
         valueManager.addDirectly(node2, "ri2")  // index = 0
         valueManager.addDirectly(node3)                    // index = 1

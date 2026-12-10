@@ -246,7 +246,7 @@ describe("serialization and deserialization w.r.t. a [1] containment", () => {
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
         expect(deserializedNodes.length).to.equal(1)
         const root = deserializedNodes[0]
-        expect(root instanceof LinkTestConcept).to.be.true
+        expect(root).to.be.instanceof(LinkTestConcept)
         const deserializedNode = root as LinkTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.LinkTestConcept)
@@ -272,7 +272,7 @@ describe("serialization and deserialization w.r.t. a [1] containment", () => {
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
         expect(deserializedNodes.length).to.equal(1) // (because there's only one “root”)
         const root = deserializedNodes[0]
-        expect(root instanceof LinkTestConcept).to.be.true
+        expect(root).to.be.instanceof(LinkTestConcept)
         const deserializedParent = root as LinkTestConcept
         expect(deserializedParent.id).to.equal("parent")
         expect(deserializedParent.classifier).to.equal(testLanguageBase.LinkTestConcept)

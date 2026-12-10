@@ -130,7 +130,7 @@ describe("serialization and deserialization w.r.t. a [1] reference", () => {
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
         expect(deserializedNodes.length).to.equal(1)
         const root = deserializedNodes[0]
-        expect(root instanceof LinkTestConcept).to.be.true
+        expect(root).to.be.instanceof(LinkTestConcept)
         const deserializedNode = root as LinkTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.LinkTestConcept)
@@ -159,12 +159,12 @@ describe("serialization and deserialization w.r.t. a [1] reference", () => {
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
         expect(deserializedNodes.length).to.equal(2)
         const node1 = deserializedNodes[0]
-        expect(node1 instanceof LinkTestConcept).to.be.true
+        expect(node1).to.be.instanceof(LinkTestConcept)
         const deserializedSrc = node1 as LinkTestConcept
         expect(deserializedSrc.id).to.equal("src")
         expect(deserializedSrc.classifier).to.equal(testLanguageBase.LinkTestConcept)
         expect(deserializedSrc.parent).to.equal(undefined)
-        expect(deserializedSrc.reference_1 instanceof LinkTestConcept).to.be.true
+        expect(deserializedSrc.reference_1).to.be.instanceof(LinkTestConcept)
         const deserializedDst = deserializedSrc.reference_1 as LinkTestConcept
         expect(deserializedDst.id).to.equal("dst")
         expect(deserializedDst.classifier).to.equal(testLanguageBase.LinkTestConcept)
@@ -239,7 +239,11 @@ describe("storing of resolveInfo on a [1] reference works, including serializati
         const problemReporter = new AccumulatingProblemReporter()
         const deserialization = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
         expect(problemReporter.allProblems).to.deep.equal([])
-        const reference_1ValueManager2 = (deserialization.idMapping.fromId("node1") as NodeBase).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1) as RequiredSingleReferenceValueManager<LinkTestConcept>
+        const deserializedNode1 = deserialization.idMapping.fromId("node1")
+        expect(deserializedNode1).to.be.instanceof(NodeBase)
+        const valueManager2 = (deserializedNode1 as NodeBase).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
+        expect(valueManager2).to.be.instanceof(RequiredSingleReferenceValueManager)
+        const reference_1ValueManager2 = valueManager2 as RequiredSingleReferenceValueManager<LinkTestConcept>
         expect(reference_1ValueManager2.getDirectly()).to.equal(deserialization.idMapping.fromId("node2"))
         expect(reference_1ValueManager2.getResolveInfo()).to.equal("bar")
     })

@@ -265,7 +265,7 @@ describe("[0..n] containment", () => {
         expect(newChild.parent).to.equal(parent)
         expect(oldChild.parent).to.equal(undefined)
         expect(deltas.length).to.equal(1)
-        expect(deltas[0] instanceof ChildReplacedDelta).to.be.true
+        expect(deltas[0]).to.be.instanceof(ChildReplacedDelta)
         const delta = deltas[0] as ChildReplacedDelta
         expect(delta.replacedChild).to.equal(oldChild)
         expect(delta.newChild).to.equal(newChild)
@@ -306,7 +306,7 @@ describe("[0..n] containment", () => {
         expect(child2.parent).to.equal(parent)
         expect(child3.parent).to.equal(parent)
         expect(deltas.length).to.equal(1)
-        expect(deltas[0] instanceof ChildMovedAndReplacedInSameContainmentInSameParentDelta).to.be.true
+        expect(deltas[0]).to.be.instanceof(ChildMovedAndReplacedInSameContainmentInSameParentDelta)
         const delta = deltas[0] as ChildMovedAndReplacedInSameContainmentInSameParentDelta
         expect(delta.movedChild.id).to.equal(child2.id)
         expect(delta.replacedChild.id).to.equal(child1.id)
@@ -330,7 +330,7 @@ describe("[0..n] containment", () => {
         expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_n)
         expect(child1.parent).to.equal(undefined)
         expect(deltas.length).to.equal(1)
-        expect(deltas[0] instanceof ChildMovedAndReplacedFromOtherContainmentInSameParentDelta).to.be.true
+        expect(deltas[0]).to.be.instanceof(ChildMovedAndReplacedFromOtherContainmentInSameParentDelta)
         const delta = deltas[0] as ChildMovedAndReplacedFromOtherContainmentInSameParentDelta
         expect(delta.movedChild.id).to.equal(child2.id)
         expect(delta.replacedChild.id).to.equal(child1.id)
@@ -354,7 +354,7 @@ describe("[0..n] containment", () => {
         expect(child2.parent).to.equal(parent1)
         expect(child1.parent).to.equal(undefined)
         expect(deltas.length).to.equal(1)
-        expect(deltas[0] instanceof ChildMovedAndReplacedFromContainmentInOtherParentDelta).to.be.true
+        expect(deltas[0]).to.be.instanceof(ChildMovedAndReplacedFromContainmentInOtherParentDelta)
         const delta = deltas[0] as ChildMovedAndReplacedFromContainmentInOtherParentDelta
         expect(delta.movedChild.id).to.equal(child2.id)
         expect(delta.replacedChild.id).to.equal(child1.id)

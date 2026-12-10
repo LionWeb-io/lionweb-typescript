@@ -63,7 +63,7 @@ describe("[1] string property", () => {
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk, receiveDelta)
         expect(deserializedNodes.length).to.equal(1)
         const root = deserializedNodes[0]
-        expect(root instanceof DataTypeTestConcept).to.be.true
+        expect(root).to.be.instanceof(DataTypeTestConcept)
         const deserializedNode = root as DataTypeTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
@@ -104,7 +104,7 @@ describe("[1] string property", () => {
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk, receiveDelta)
         expect(deserializedNodes.length).to.equal(1)
         const root = deserializedNodes[0]
-        expect(root instanceof DataTypeTestConcept).to.be.true
+        expect(root).to.be.instanceof(DataTypeTestConcept)
         const deserializedNode = root as DataTypeTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
