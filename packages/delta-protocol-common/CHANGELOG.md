@@ -15,6 +15,10 @@
   * Introduce the `QueryRequestMessage` and `QueryResponseMessage` interfaces: all concrete query request and response message types now extend those, instead of `QueryMessage` directly.
   * Introduce the `ClientToRepositoryMessage` (= sum of the `Command` and `QueryRequestMessage`), and `RepositoryToClientMessage` (= sum of the `Event` and `QueryResponseMessage`) message types.
 
+* For the `{Add|Change|Delete}Reference` commands, and `Reference{Added|Changed|Deleted}Changed` events:
+  * Use the `ResolveInfo` type for the various `resolveInfo` properties.
+  * Make all properties required.
+
 
 ## 0.10.0
 
