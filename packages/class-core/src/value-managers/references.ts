@@ -205,6 +205,11 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.insertAtIndex(newTarget, this.getDirectly().length, resolveInfo)
     }
 
+    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+        checkIndex(index, this.referencesData.length, false)
+        this.referencesData.splice(index, 1, { target: newTarget, resolveInfo })
+    }
+
     @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
         checkIndex(index, this.referencesData.length, true)
         this.referencesData.splice(index, 0, { target: newTarget, resolveInfo })
@@ -213,11 +218,6 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
         this.insertAtIndexDirectly(newTarget, index, resolveInfo)
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
-    }
-
-    @action replaceAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
-        checkIndex(index, this.referencesData.length, false)
-        this.referencesData.splice(index, 1, { target: newTarget, resolveInfo })
     }
 
     @action removeDirectly(targetToRemove: SingleRef<RT>): number {

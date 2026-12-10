@@ -77,6 +77,8 @@
 * All methods on the `FeatureValueManager` class, except for `isSet()`, are now `protected`.
 Same goes for `PropertyValueManager.property`, `ContainmentValueManager.containment`, and `ReferenceValueManager.reference`.
 
+* Rename the `replaceAtIndexDirectly` method of the `MultiReferenceValueManager` class to `setAtIndexDirectly`.
+
 
 ## 0.10.0
 

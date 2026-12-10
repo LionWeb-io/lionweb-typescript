@@ -457,7 +457,7 @@ describe("Forest", () => {
             const ref_0_n = multiRefOf(forest, "link1")
 
             // overwrite only the installed [0..n] entry at index 1 with a mismatching resolveInfo ("third" is pending):
-            ref_0_n.replaceAtIndexDirectly(new UnresolvedReference("link3", "differentRI"), 1)
+            ref_0_n.setAtIndexDirectly(new UnresolvedReference("link3", "differentRI"), 1)
 
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 

@@ -158,7 +158,7 @@ export class Forest {
                     const currentValue = valueManager.getDirectly()[index]
                     if (isUnresolvedReference(currentValue)) {
                         if (currentValue.targetId === target.id && currentValue.resolveInfo === resolveInfo) {
-                            valueManager.replaceAtIndexDirectly(target, index, resolveInfo)
+                            valueManager.setAtIndexDirectly(target, index, resolveInfo)
                             continue
                         } else if (this.problemReporter !== undefined) {
                             this.problemReporter.reportProblem(
