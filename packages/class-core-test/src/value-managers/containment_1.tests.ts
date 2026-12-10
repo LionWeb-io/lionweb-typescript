@@ -45,7 +45,7 @@ describe("read access to a [1] containment", () => {
 
         // action+check:
         expect(() => {
-                expect(node.containment_1).to.equal(undefined)
+                expect(node.containment_1).to.be.undefined
             }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=node`)
     })
 
@@ -91,7 +91,7 @@ describe("write access to a [1] containment through .set", () => {
 
         // pre-check:
         expect(deltas.length).to.equal(2)
-        expect(childToAssign.parent).to.equal(undefined)
+        expect(childToAssign.parent).to.be.undefined
 
         // action:
         parent.containment_1 = childToAssign
@@ -100,7 +100,7 @@ describe("write access to a [1] containment through .set", () => {
         expect(parent.containment_1).to.equal(childToAssign)
         expect(childToAssign.parent).to.equal(parent)
         expect(childToAssign.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
-        expect(childAlreadyAssigned.parent).to.equal(undefined)
+        expect(childAlreadyAssigned.parent).to.be.undefined
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new ChildReplacedDelta(parent, testLanguageBase.LinkTestConcept_containment_1, 0, childAlreadyAssigned, childToAssign))
     })
@@ -117,7 +117,7 @@ describe("write access to a [1] containment through .set", () => {
         expect(child.parent).to.equal(srcParent)
         expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
         expect(() => {
-                expect(dstParent.containment_1).to.equal(undefined)
+                expect(dstParent.containment_1).to.be.undefined
             }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=dstParent`)
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new ChildAddedDelta(srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
@@ -127,7 +127,7 @@ describe("write access to a [1] containment through .set", () => {
         expect(child.parent).to.equal(dstParent)
         expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
         expect(() => {
-                expect(srcParent.containment_1).to.equal(undefined)
+                expect(srcParent.containment_1).to.be.undefined
             }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=srcParent`)
         expect(deltas.length).to.equal(4)
         expect(deltas[3]).to.deep.equal(new ChildMovedFromContainmentInOtherParentDelta(srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, dstParent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
@@ -144,7 +144,7 @@ describe("write access to a [1] containment through .set", () => {
         expect(child.parent).to.equal(parent)
         expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_1)
         expect(() => {
-                expect(parent.containment_1).to.equal(undefined)
+                expect(parent.containment_1).to.be.undefined
             }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=parent`)
         expect(deltas.length).to.equal(2)
         expect(deltas[1]).to.deep.equal(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, child))
@@ -153,7 +153,7 @@ describe("write access to a [1] containment through .set", () => {
         parent.containment_1 = child
         expect(child.parent).to.equal(parent)
         expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
-        expect(parent.containment_0_1).to.equal(undefined)
+        expect(parent.containment_0_1).to.be.undefined
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new ChildMovedFromOtherContainmentInSameParentDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, child, testLanguageBase.LinkTestConcept_containment_1, 0))
     })
@@ -194,12 +194,12 @@ describe("write access to a [1] containment through .set", () => {
         // action+check:
         dstParent.containment_1 = childToMove
         expect(() => {
-                expect(srcParent.containment_1).to.equal(undefined)
+                expect(srcParent.containment_1).to.be.undefined
             }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=srcParent`)
 
         expect(dstParent.containment_1).to.equal(childToMove)
         expect(childToMove.parent).to.equal(dstParent)
-        expect(childAlreadyAssigned.parent).to.equal(undefined)
+        expect(childAlreadyAssigned.parent).to.be.undefined
         expect(deltas.length).to.equal(5)
         expect(deltas[4]).to.deep.equal(new ChildMovedAndReplacedFromContainmentInOtherParentDelta(dstParent, testLanguageBase.LinkTestConcept_containment_1, 0, childToMove, srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, childAlreadyAssigned))
     })
@@ -219,7 +219,7 @@ describe("write access to a [1] containment through .set", () => {
         parent.containment_1 = childToMove
         expect(parent.containment_1).to.equal(childToMove)
         expect(childToMove.parent).to.equal(parent)
-        expect(childAlreadyAssigned.parent).to.equal(undefined)
+        expect(childAlreadyAssigned.parent).to.be.undefined
         expect(deltas.length).to.equal(4)
         expect(deltas[3]).to.deep.equal(new ChildMovedAndReplacedFromOtherContainmentInSameParentDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, testLanguageBase.LinkTestConcept_containment_1, 0, childToMove, childAlreadyAssigned))
     })
@@ -250,9 +250,9 @@ describe("serialization and deserialization w.r.t. a [1] containment", () => {
         const deserializedNode = root as LinkTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.LinkTestConcept)
-        expect(deserializedNode.parent).to.equal(undefined)
+        expect(deserializedNode.parent).to.be.undefined
         expect(() => {
-                expect(deserializedNode.containment_1).to.equal(undefined)
+                expect(deserializedNode.containment_1).to.be.undefined
             }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=node`)
     })
 
@@ -276,7 +276,7 @@ describe("serialization and deserialization w.r.t. a [1] containment", () => {
         const deserializedParent = root as LinkTestConcept
         expect(deserializedParent.id).to.equal("parent")
         expect(deserializedParent.classifier).to.equal(testLanguageBase.LinkTestConcept)
-        expect(deserializedParent.parent).to.equal(undefined)
+        expect(deserializedParent.parent).to.be.undefined
         expect(deserializedParent.containment_1 instanceof LinkTestConcept).to.be.true
         const deserializedChild = deserializedParent.containment_1
         expect(deserializedChild.id).to.equal("child")

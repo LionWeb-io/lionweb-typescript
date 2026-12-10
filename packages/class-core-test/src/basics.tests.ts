@@ -47,16 +47,16 @@ describe("instantiation", () => {
         const instance = DataTypeTestConcept.create("foo")
         expect(instance.id).to.equal("foo")
         expect(instance.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
-        expect(instance.parent).to.equal(undefined)
-        expect(instance.containment).to.equal(undefined)
+        expect(instance.parent).to.be.undefined
+        expect(instance.containment).to.be.undefined
     })
 
     it("instantiation via factory", () => {
         const instance = testLanguageBase.factory()(testLanguageBase.DataTypeTestConcept, "foo")
         expect(instance.id).to.equal("foo")
         expect(instance.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
-        expect(instance.parent).to.equal(undefined)
-        expect(instance.containment).to.equal(undefined)
+        expect(instance.parent).to.be.undefined
+        expect(instance.containment).to.be.undefined
     })
 
 })
@@ -75,7 +75,7 @@ describe("getting and setting", () => {
 
     it("getting and setting .stringValue_1 via a value manager", () => {
         const instance = DataTypeTestConcept.create("foo")
-        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly()).to.equal(undefined)
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly()).to.be.undefined
         instance.stringValue_1 = "bar"
         expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly()).to.equal("bar")
     })
@@ -91,7 +91,7 @@ describe("getting and setting", () => {
 
     it("getting and setting .newValue via a value manager", () => {
         const instance = DataTypeTestConcept.create("foo")
-        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly()).to.equal(undefined)
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly()).to.be.undefined
         instance.enumValue_1 = TestEnumeration.literal3
         expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly()).to.equal(TestEnumeration.literal3)
     })
@@ -152,8 +152,8 @@ describe(`(de-)serialization (also "vs." ∂s)`, () => {
         const node1 = nodes[0]
         expect(node1.id).to.equal("foo")
         expect(node1.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
-        expect(node1.parent).to.equal(undefined)
-        expect(node1.containment).to.equal(undefined)
+        expect(node1.parent).to.be.undefined
+        expect(node1.containment).to.be.undefined
         expect(node1 instanceof DataTypeTestConcept).to.be.true
         const instance = node1 as DataTypeTestConcept
         const partition = TestPartition.create("partition", receiveDelta)

@@ -41,7 +41,7 @@ describe("[0..1] string property", () => {
         expect(deltas.length).to.equal(1)
 
         // action+check:
-        expect(node.stringValue_0_1).to.equal(undefined)
+        expect(node.stringValue_0_1).to.be.undefined
         expect(deltas.length).to.equal(1)
     })
 
@@ -66,8 +66,8 @@ describe("[0..1] string property", () => {
         const deserializedNode = root as DataTypeTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
-        expect(deserializedNode.parent).to.equal(undefined)
-        expect(deserializedNode.stringValue_0_1).to.equal(undefined)
+        expect(deserializedNode.parent).to.be.undefined
+        expect(deserializedNode.stringValue_0_1).to.be.undefined
         expect(deltas.length).to.equal(0)
     })
 
@@ -105,7 +105,7 @@ describe("[0..1] string property", () => {
         const deserializedNode = root as DataTypeTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
-        expect(deserializedNode.parent).to.equal(undefined)
+        expect(deserializedNode.parent).to.be.undefined
         expect(deserializedNode.stringValue_0_1).to.equal("foo")
         expect(deltas.length).to.equal(0)
     })
@@ -120,7 +120,7 @@ describe("[0..1] string property", () => {
 
         // action+check:
         node.stringValue_0_1 = undefined
-        expect(node.stringValue_0_1).to.equal(undefined)
+        expect(node.stringValue_0_1).to.be.undefined
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new PropertyDeletedDelta(node, testLanguageBase.DataTypeTestConcept_stringValue_0_1, "foo"))
     })

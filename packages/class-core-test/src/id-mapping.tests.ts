@@ -53,7 +53,7 @@ describe("ID mapping", () => {
         idMapping.updateWith(node)
 
         expect(idMapping.tryFromId("node")).to.equal(node)
-        expect(idMapping.tryFromId("foo")).to.equal(undefined)
+        expect(idMapping.tryFromId("foo")).to.be.undefined
     })
 
     it("updating ID mapping registers children as well", () => {

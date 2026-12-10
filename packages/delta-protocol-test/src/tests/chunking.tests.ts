@@ -97,21 +97,21 @@ describe("chunking (in isolation)", () => {
     it("multiple chunks, out of order, no merging", () => {
         const initialMessage: TestMessage = testMessageWith()
         const chunkingInfo = new ChunkingInfo(initialMessage, "chunk")
-        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(2, true))).to.equal(undefined)
-        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(0, false))).to.equal(undefined)
+        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(2, true))).to.be.undefined
+        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(0, false))).to.be.undefined
         expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(1, false))).to.deep.equal(testMessageWith())
     })
 
     it("fault scenarios", () => {
         const initialMessage: TestMessage = testMessageWith()
         const chunkingInfo = new ChunkingInfo(initialMessage, "chunk")
-        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(0, false))).to.equal(undefined)
+        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(0, false))).to.be.undefined
         expect(
             () => {
                 chunkingInfo.maybeCompletedMessage(testChunkMessage(0, false))
             }
         ).to.throw("received continued chunk with sequence number 0 more than once")
-        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(2, true))).to.equal(undefined)
+        expect(chunkingInfo.maybeCompletedMessage(testChunkMessage(2, true))).to.be.undefined
         expect(
             () => {
                 chunkingInfo.maybeCompletedMessage(testChunkMessage(1, true))
@@ -176,7 +176,7 @@ describe("handling continued events", () => {
     it("this is how it’s done for 1 initial event", () => {
         const initialEvent = partitionAddedEvent(0, true, partition, node1)
         const chunkingInfo = new ChunkingInfo(initialEvent, "newPartition")
-        expect(chunkingInfo.maybeCompletedMessage(testContinuedEvent(1, 1, true, initialEvent.sequenceNumber, node2))).to.equal(undefined)
+        expect(chunkingInfo.maybeCompletedMessage(testContinuedEvent(1, 1, true, initialEvent.sequenceNumber, node2))).to.be.undefined
         const combinedEvent = chunkingInfo.maybeCompletedMessage(testContinuedEvent(2, 0, false, initialEvent.sequenceNumber, node3)) as PartitionAddedEvent
         expect(combinedEvent).to.deep.equal(partitionAddedEvent(0, true, partition, node1, node3, node2))
     })

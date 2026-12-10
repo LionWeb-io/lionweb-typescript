@@ -118,7 +118,7 @@ describe("[1..n] containment", () => {
         // action+check:
         parent.removeContainment_1_n(child2)
         expect(parent.containment_1_n).to.deep.equal([child1, child3])
-        expect(child2.parent).to.equal(undefined)
+        expect(child2.parent).to.be.undefined
         expect(deltas.length).to.equal(5)
         expect(deltas[4]).to.deep.equal(new ChildDeletedDelta(parent, testLanguageBase.LinkTestConcept_containment_1_n, 1, child2))
     })
@@ -139,7 +139,7 @@ describe("[1..n] containment", () => {
 
         // action+check:
         parent.removeContainment_1_n(child2)
-        expect(child2.parent).to.equal(undefined)
+        expect(child2.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
         expect(parent.containment_1_n).to.deep.equal([child1])
     })
@@ -166,7 +166,7 @@ describe("[1..n] containment", () => {
         dstParent.addContainment_1_n(child)
         expect(child.parent).to.equal(dstParent)
         expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1_n)
-        expect(srcParent.containment_0_1).to.equal(undefined)
+        expect(srcParent.containment_0_1).to.be.undefined
         expect(deltas.length).to.equal(4)
         expect(deltas[3]).to.deep.equal(new ChildMovedFromContainmentInOtherParentDelta(srcParent, testLanguageBase.LinkTestConcept_containment_0_1, 0, dstParent, testLanguageBase.LinkTestConcept_containment_1_n, 0, child))
     })
@@ -240,7 +240,7 @@ describe("[1..n] containment", () => {
 
         expect(parent.containment_1_n).to.deep.equal([newChild])
         expect(newChild.parent).to.equal(parent)
-        expect(oldChild.parent).to.equal(undefined)
+        expect(oldChild.parent).to.be.undefined
         expect(deltas.length).to.equal(1)
         expect(deltas[0]).to.be.instanceof(ChildReplacedDelta)
         const delta = deltas[0] as ChildReplacedDelta
@@ -279,7 +279,7 @@ describe("[1..n] containment", () => {
         expect(parent.containment_1_n.length).to.equal(2)
         expect(parent.containment_1_n[0].id).to.equal(child2.id)
         expect(parent.containment_1_n[1].id).to.equal(child3.id)
-        expect(child1.parent).to.equal(undefined)
+        expect(child1.parent).to.be.undefined
         expect(child2.parent).to.equal(parent)
         expect(child3.parent).to.equal(parent)
         expect(deltas.length).to.equal(1)
@@ -305,7 +305,7 @@ describe("[1..n] containment", () => {
         expect(parent.containment_0_n.length).to.equal(0)
         expect(child2.parent).to.equal(parent)
         expect(child2.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1_n)
-        expect(child1.parent).to.equal(undefined)
+        expect(child1.parent).to.be.undefined
         expect(deltas.length).to.equal(1)
         expect(deltas[0]).to.be.instanceof(ChildMovedAndReplacedFromOtherContainmentInSameParentDelta)
         const delta = deltas[0] as ChildMovedAndReplacedFromOtherContainmentInSameParentDelta
@@ -329,7 +329,7 @@ describe("[1..n] containment", () => {
         expect(parent1.containment_1_n[0].id).to.equal(child2.id)
         expect(() => parent2.containment_1_n.length).to.throw(`can't read required containment "containment_1_n" that's unset on instance of TestLanguage.LinkTestConcept with id=parent2`)
         expect(child2.parent).to.equal(parent1)
-        expect(child1.parent).to.equal(undefined)
+        expect(child1.parent).to.be.undefined
         expect(deltas.length).to.equal(1)
         expect(deltas[0]).to.be.instanceof(ChildMovedAndReplacedFromContainmentInOtherParentDelta)
         const delta = deltas[0] as ChildMovedAndReplacedFromContainmentInOtherParentDelta

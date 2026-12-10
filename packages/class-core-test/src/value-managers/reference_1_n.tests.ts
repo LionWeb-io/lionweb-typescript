@@ -66,7 +66,7 @@ describe("[1..n] reference", () => {
         // action+check:
         src.addReference_1_n(dst1)
         expect(src.reference_1_n).to.deep.equal([dst1])
-        expect(dst1.parent).to.equal(undefined)
+        expect(dst1.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
         expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1))
 
@@ -74,7 +74,7 @@ describe("[1..n] reference", () => {
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)
         src.addReference_1_n(dst2)
         expect(src.reference_1_n).to.deep.equal([dst1, dst2])
-        expect(dst2.parent).to.equal(undefined)
+        expect(dst2.parent).to.be.undefined
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2))
     })
@@ -86,7 +86,7 @@ describe("[1..n] reference", () => {
 
         // pre-check:
         src.addReference_1_n(dst)
-        expect(dst.parent).to.equal(undefined)
+        expect(dst.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
 
         // action+check:
@@ -105,11 +105,11 @@ describe("[1..n] reference", () => {
 
         // pre-check:
         src.addReference_1_n(dst1)
-        expect(dst1.parent).to.equal(undefined)
+        expect(dst1.parent).to.be.undefined
         src.addReference_1_n(dst2)
-        expect(dst2.parent).to.equal(undefined)
+        expect(dst2.parent).to.be.undefined
         src.addReference_1_n(dst3)
-        expect(dst3.parent).to.equal(undefined)
+        expect(dst3.parent).to.be.undefined
         expect(deltas.length).to.equal(4)
 
         // action+check:
@@ -126,7 +126,7 @@ describe("[1..n] reference", () => {
 
         // pre-check:
         src.addReference_1_n(dst1)
-        expect(dst1.parent).to.equal(undefined)
+        expect(dst1.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
 
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)

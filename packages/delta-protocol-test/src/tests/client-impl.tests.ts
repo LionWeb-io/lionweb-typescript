@@ -116,7 +116,7 @@ describe("implementation of LionWeb client", async function() {
         expect(lionWebClient.forest.partitions).deep.equal([partitionA])
 
         await lionWebClient.signOff("query-2")
-        expect(lionWebClient.participationId).to.equal(undefined)
+        expect(lionWebClient.participationId).to.be.undefined
 
         const partitionB = lionWebClient.forest.createNode(testLanguageBase.TestPartition, "partition-B")
         throws(

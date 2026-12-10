@@ -41,7 +41,7 @@ describe("[1] string property", () => {
 
         // action+check:
         expect(() => {
-                expect(node.stringValue_1).to.equal(undefined)
+                expect(node.stringValue_1).to.be.undefined
             }).to.throw(`can't read required property "stringValue_1" that's unset on instance of TestLanguage.DataTypeTestConcept with id=node`)
         expect(deltas.length).to.equal(0)
     })
@@ -67,9 +67,9 @@ describe("[1] string property", () => {
         const deserializedNode = root as DataTypeTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
-        expect(deserializedNode.parent).to.equal(undefined)
+        expect(deserializedNode.parent).to.be.undefined
         expect(() => {
-                expect(node.stringValue_1).to.equal(undefined)
+                expect(node.stringValue_1).to.be.undefined
             }).to.throw(`can't read required property "stringValue_1" that's unset on instance of TestLanguage.DataTypeTestConcept with id=node`)
         expect(deltas.length).to.equal(0)
     })
@@ -108,7 +108,7 @@ describe("[1] string property", () => {
         const deserializedNode = root as DataTypeTestConcept
         expect(deserializedNode.id).to.equal("node")
         expect(deserializedNode.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
-        expect(deserializedNode.parent).to.equal(undefined)
+        expect(deserializedNode.parent).to.be.undefined
         expect(deserializedNode.stringValue_1).to.equal("foo")
         expect(deltas.length).to.equal(0)
     })

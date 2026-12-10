@@ -320,7 +320,7 @@ describe("deserialization", () => {
                 1
             ]
         ])
-        expect(model[0].settings[aContainment.key]).to.equal(undefined)
+        expect(model[0].settings[aContainment.key]).to.be.undefined
     })
 
     it("deserializeLanguagesFrom doesn’t clutter dependsOn", () => {

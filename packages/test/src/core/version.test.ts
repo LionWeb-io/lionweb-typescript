@@ -29,7 +29,7 @@ describe("LionWeb version", () => {
         it("no lookup in version 2023.1", () => {
             expect(
                 LionWebVersions.v2023_1.lookUpBuiltinLionCoreNodeBy("LionWeb.LionCore_M3.Annotation")
-            ).to.equal(undefined)
+            ).to.be.undefined
         })
 
         for (const version of allLionWebVersions.filter((version) => version !== LionWebVersions.v2023_1)) {
