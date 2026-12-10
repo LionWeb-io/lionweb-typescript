@@ -117,17 +117,21 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
             }
         }
 
+        // temporary kludge to replace null -> undefined:
+        const withNullAsUndefined = <T>(t: T) =>
+            t === null ? undefined : t
+
         for (const [duplicatedNode, reference, originalNode, originalReferenceTargets] of referencesToDuplicate) {
             const valueManager = duplicatedNode.getReferenceValueManager(reference)
             for (let index = 0; index < originalReferenceTargets.length; index++) {
                 const originalReferenceTarget = originalReferenceTargets[index]
                 if (isReferenceToSet(originalReferenceTarget)) {
-                    valueManager.addDirectly(referenceToSet, resolveInfoFrom({ container: originalNode, link: reference, index }))
+                    valueManager.addDirectly(referenceToSet, withNullAsUndefined(resolveInfoFrom({ container: originalNode, link: reference, index })))
                 } else if (isUnresolvedReference(originalReferenceTarget)) {
                     valueManager.addDirectly(new UnresolvedReference(originalReferenceTarget.targetId, originalReferenceTarget.resolveInfo))
                 } else {
                     const targetToInstall = duplicatedNodesByOriginalId[originalReferenceTarget.id] ?? originalReferenceTarget
-                    valueManager.addDirectly(targetToInstall, nodeBaseResolveInfoDeducer(targetToInstall, { container: originalNode, link: reference, index }))
+                    valueManager.addDirectly(targetToInstall, withNullAsUndefined(nodeBaseResolveInfoDeducer(targetToInstall, { container: originalNode, link: reference, index })))
                 }
             }
         }

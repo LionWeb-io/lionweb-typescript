@@ -15,7 +15,7 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { isUnresolvedReference, MultiRef, Node, Reference, SingleRef } from "@lionweb/core"
+import { isUnresolvedReference, MultiRef, Node, Reference, ResolveInfo, SingleRef } from "@lionweb/core"
 import { action, observable } from "mobx"
 
 import { INodeBase } from "../base-types.js"
@@ -31,10 +31,10 @@ type ReferenceData<RT extends Node> = {
     /**
      * The `resolveInfo` value in case `ref` is either a proper reference or a {@link referenceToSet}.
      */
-    resolveInfo?: string
+    resolveInfo?: ResolveInfo
 }
 
-const resolveInfoFrom = <RT extends Node>(referenceData: ReferenceData<RT>): string | undefined =>
+const resolveInfoFrom = <RT extends Node>(referenceData: ReferenceData<RT>): ResolveInfo | undefined =>
     isUnresolvedReference(referenceData.target)
         ? referenceData.target.resolveInfo
         : referenceData.resolveInfo
@@ -56,7 +56,7 @@ export abstract class ReferenceValueManager<RT extends Node> extends FeatureValu
      * For a single-valued reference, this replaces an already-present target.
      * **Note**: this method predominantly exists for the benefit of the deserializer and duplicator!
      */
-    abstract addDirectly(newTarget: SingleRef<RT> | undefined, resolveInfo?: string): void
+    abstract addDirectly(newTarget: SingleRef<RT> | undefined, resolveInfo?: ResolveInfo): void
 
 }
 
@@ -74,7 +74,7 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         return this.referenceData.get()?.target
     }
 
-    getResolveInfo(): string | undefined {
+    getResolveInfo(): ResolveInfo | undefined {
         const maybeReferenceData = this.referenceData.get()
         return maybeReferenceData === undefined ? undefined : resolveInfoFrom(maybeReferenceData)
     }
@@ -83,7 +83,7 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         return this.referenceData.get() !== undefined
     }
 
-    @action setDirectly(newTarget: undefined | SingleRef<RT>, resolveInfo?: string) {
+    @action setDirectly(newTarget: undefined | SingleRef<RT>, resolveInfo?: ResolveInfo) {
         if (newTarget === undefined) {
             this.referenceData.set(undefined)
         } else {
@@ -91,7 +91,7 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         }
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
+    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: ResolveInfo) {
         this.setDirectly(newTarget, resolveInfo)
     }
 
@@ -109,7 +109,7 @@ export class OptionalSingleReferenceValueManager<RT extends Node> extends Single
         return this.getDirectly()
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: string) {
+    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: ResolveInfo) {
         const oldTarget = this.getDirectly()
         if (oldTarget === newTarget) {
             // do nothing as nothing changes
@@ -150,7 +150,7 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         return target
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: string) {
+    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: ResolveInfo) {
         const oldTarget = this.getDirectly()
         if (oldTarget === newTarget) {
             // do nothing as nothing changes
@@ -189,7 +189,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         return this.getDirectly().slice()  // make defensive copy
     }
 
-    getResolveInfos(): (string | undefined)[] {
+    getResolveInfos(): (ResolveInfo | undefined)[] {
         return this.referencesData
             .map((wrappedReference) => resolveInfoFrom(wrappedReference))
     }
@@ -198,25 +198,25 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         return this.referencesData.length > 0
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
+    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: ResolveInfo) {
         this.referencesData.push({ target: newTarget, resolveInfo })
     }
 
-    @action add(newTarget: SingleRef<RT>, resolveInfo?: string) {
+    @action add(newTarget: SingleRef<RT>, resolveInfo?: ResolveInfo) {
         this.insertAtIndex(newTarget, this.getDirectly().length, resolveInfo)
     }
 
-    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: ResolveInfo) {
         checkIndex(index, this.referencesData.length, false)
         this.referencesData.splice(index, 1, { target: newTarget, resolveInfo })
     }
 
-    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: ResolveInfo) {
         checkIndex(index, this.referencesData.length, true)
         this.referencesData.splice(index, 0, { target: newTarget, resolveInfo })
     }
 
-    @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+    @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo?: ResolveInfo) {
         this.insertAtIndexDirectly(newTarget, index, resolveInfo)
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
     }

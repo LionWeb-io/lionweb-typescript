@@ -42,6 +42,7 @@ import {
     idOf,
     isUnresolvedReference,
     ProblemReporter,
+    ResolveInfo,
     UnresolvedReference
 } from "@lionweb/core"
 import { when } from "mobx"
@@ -318,7 +319,7 @@ describe("Forest", () => {
          * @return the exact text of the problem the forest reports when a pending unresolved-reference entry doesn't match
          * the installed unresolved reference.  (Literal copy of the message template in `forest.ts`.)
          */
-        const mismatchProblem = (link: { name: string }, index: number | undefined, containerId: string, targetId: string, installed: UnresolvedReference, pendingResolveInfo: string | undefined) =>
+        const mismatchProblem = (link: { name: string }, index: number | undefined, containerId: string, targetId: string, installed: UnresolvedReference, pendingResolveInfo: ResolveInfo) =>
             `couldn't resolve the pending "${link.name}" reference${index === undefined ? "" : ` at index ${index}`} on the node with ID="${containerId}": the node with ID="${targetId}" was added, but the installed unresolved reference (targetId="${installed.targetId}", resolveInfo="${installed.resolveInfo}") doesn't match the pending resolveInfo="${pendingResolveInfo}" - leaving the reference unresolved`
 
         /**

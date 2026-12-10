@@ -23,6 +23,7 @@ import {
     MemoisingSymbolTable,
     Property,
     Reference,
+    ResolveInfo,
     UnresolvedReference
 } from "@lionweb/core"
 import { LionWebId, LionWebJsonNode, LionWebJsonReferenceTarget, OnlyNodesOfLionWebJsonChunk } from "@lionweb/json"
@@ -55,7 +56,7 @@ export type Deserializer<T> = (
  * consisting of the reference data in the chunk,
  * and {@link LinkSettingCoordinates coordinates} for the reference to resolve.
  */
-export type UnresolvedReferenceData = [ resolveInfo: string | undefined, coordinates: LinkSettingCoordinates<Reference, INodeBase> ]
+export type UnresolvedReferenceData = [ resolveInfo: ResolveInfo, coordinates: LinkSettingCoordinates<Reference, INodeBase> ]
 
 /**
  * Convenience type for maps ID &rarr; data w.r.t. unresolved reference**s**.
@@ -220,7 +221,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                         if (!(refId in unresolvedReferencesByRefId)) {
                             unresolvedReferencesByRefId[refId] = []
                         }
-                        unresolvedReferencesByRefId[refId].push([ resolveInfo ?? undefined, { container: node, link: reference, index } ])
+                        unresolvedReferencesByRefId[refId].push([ resolveInfo, { container: node, link: reference, index } ])
                     }
                 }
                 valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined), resolveInfo ?? undefined)

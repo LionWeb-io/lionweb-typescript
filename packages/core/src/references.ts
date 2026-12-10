@@ -6,6 +6,14 @@ import { INamed } from "./m3/index.js"
 
 
 /**
+ * Representation of a resolveInfo value.
+ * `null` means: purposely no resolveInfo given,
+ * but in this case a target node – or ultimately: its ID – MUST be known.
+ */
+export type ResolveInfo = string | null
+
+
+/**
  * Representation of an unresolved reference.
  * At most one of `targetId` or `resolveInfo` can be `undefined`.
  *
@@ -13,8 +21,8 @@ import { INamed } from "./m3/index.js"
  * i.e.: the resolved target of an unresolved reference will be a different object!
  */
 export class UnresolvedReference {
-    constructor(public readonly targetId?: LionWebId, public resolveInfo?: string) {
-        if (targetId === undefined && resolveInfo === undefined) {
+    constructor(public readonly targetId?: LionWebId, public resolveInfo?: ResolveInfo) {
+        if (targetId === undefined && (resolveInfo === undefined || resolveInfo === null)) {
             throw new Error(`either targetId or resolveInfo have to be given for an unresolved reference`)
         }
     }
@@ -56,14 +64,15 @@ export const isResolvedReference = <RT extends Node>(ref?: SingleRef<RT>): ref i
     ref !== undefined && !isReferenceToSet(ref) && !isUnresolvedReference(ref)
 
 /**
- * @return either the referenced node’s name, or the `resolveInfo` if the reference is unresolved, or `undefined`.
+ * @return a sensible rendering of the optionally-given {@link SingleRef} as text,
+ * or `undefined` if no such text can be derived.
  */
 export const tryToRenderAsText = <RT extends Node & INamed>(ref?: SingleRef<RT>): string | undefined => {
     if (ref === undefined || isReferenceToSet(ref)) {
         return undefined
     }
     if (isUnresolvedReference(ref)) {
-        return ref.resolveInfo
+        return ref.resolveInfo ?? ref.targetId  // prefer resolveInfo (that could be human-readable) of targetID, if it’s not null
     }
     return ref.name
 }

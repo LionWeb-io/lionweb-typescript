@@ -1,11 +1,5 @@
-import {
-    Classifier,
-    Enumeration,
-    EnumerationLiteral,
-    Feature,
-    Link,
-    Reference
-} from "./m3/index.js"
+import { Classifier, Enumeration, EnumerationLiteral, Feature, Link, Reference } from "./m3/index.js"
+import { ResolveInfo } from "./references.js"
 import { Node } from "./types.js"
 
 
@@ -29,7 +23,7 @@ export type LinkSettingCoordinates<LT extends Link, NT extends Node> = {
  * or `undefined` to indicate that no `resolveInfo` could be derived / was provided.
  * The function’s arguments are the target {@link Node} and its containing {@link Reference}.
  */
-export type ResolveInfoDeducer<NT extends Node, RT extends Node = NT> = (target: RT, coordinates: LinkSettingCoordinates<Reference, NT>) => string | undefined
+export type ResolveInfoDeducer<NT extends Node, RT extends Node = NT> = (target: RT, coordinates: LinkSettingCoordinates<Reference, NT>) => ResolveInfo | undefined
 
 /**
  * Type def. for functions that, given a runtime encoding of a {@link EnumerationLiteral} of the given {@link Enumeration},
