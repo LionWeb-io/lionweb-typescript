@@ -200,7 +200,7 @@ npm test
 
 The output should look similar to this (but much longer):
 
-<img src="./documentation/images/test-output.png" alt="test" width="50%"/>
+<img src="documentation/docker/test-output.png" alt="test" width="50%"/>
 
 The following command statically _style_-checks the source code in all the packages:
 
