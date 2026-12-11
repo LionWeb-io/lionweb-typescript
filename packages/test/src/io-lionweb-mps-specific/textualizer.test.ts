@@ -36,17 +36,18 @@ import {
 } from "@lionweb/io-lionweb-mps-specific"
 import { concatenator } from "@lionweb/ts-utils"
 
-import { equal } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("io.lionweb.mps.specific textualizer (textualizationOfAnnotationsIn)", () => {
 
     it("returns empty string for empty language array", () => {
-        equal(textualizationOfAnnotationsIn([]), "")
+        expect(textualizationOfAnnotationsIn([])).to.equal("")
     })
 
     it("textualizes the io.lionweb.mps.specific language itself", () => {
-        equal(textualizationOfAnnotationsIn([ioLionWebMpsSpecificLanguage]), "")
+        expect(textualizationOfAnnotationsIn([ioLionWebMpsSpecificLanguage])).to.equal("")
         // (ioLionWebMpsSpecificLanguage has itself no annotations)
     })
 
@@ -93,9 +94,7 @@ describe("io.lionweb.mps.specific textualizer (textualizationOfAnnotationsIn)", 
         literal1.annotations.push(literalDesc)
 
         try {
-            equal(
-                textualizationOfAnnotationsIn([testLanguage]),
-`language TestLanguage:
+            expect(textualizationOfAnnotationsIn([testLanguage])).to.equal(`language TestLanguage:
     concept DataTypeTestConcept:
         @ConceptDescription:
             short description: short desc
@@ -118,8 +117,7 @@ describe("io.lionweb.mps.specific textualizer (textualizationOfAnnotationsIn)", 
     concept TestPartition:
         @ShortDescription:
             description: A short description
-`
-            )
+`)
         } finally {
             // remove annotations again to not pollute the singleton TestLanguage language:
             for (const node of [ dataTypeConcept, linkConcept, testPartition, literal1 ]) {
@@ -138,16 +136,13 @@ describe("io.lionweb.mps.specific textualizer (textualizationOfAnnotationsIn)", 
             concept.annotations.push(new ShortDescription("sd-empty"))
             concept.annotations.push(new KeyedDescription("kd-empty"))
 
-            equal(
-                textualizationOfAnnotationsIn([testLanguage]),
-`language TestLanguage:
+            expect(textualizationOfAnnotationsIn([testLanguage])).to.equal(`language TestLanguage:
     concept DataTypeTestConcept:
         @ConceptDescription: (no info)
         @Deprecated: (no info)
         @ShortDescription: (no info)
         @KeyedDescription: (no info)
-`
-            )
+`)
         } finally {
             // clean up:
             removeAnnotationsFrom(concept)
@@ -170,9 +165,7 @@ describe("io.lionweb.mps.specific textualizer (textualizationOfAnnotationsIn)", 
             literalDesc.description = "literal description"
             literal1.annotations.push(literalDesc)
 
-            equal(
-                textualizationOfAnnotationsIn([testLanguage]),
-`language TestLanguage:
+            expect(textualizationOfAnnotationsIn([testLanguage])).to.equal(`language TestLanguage:
     concept DataTypeTestConcept:
         property stringValue_1:
             @Deprecated:
@@ -181,8 +174,7 @@ describe("io.lionweb.mps.specific textualizer (textualizationOfAnnotationsIn)", 
         enumeration literal literal1:
             @ShortDescription:
                 description: literal description
-`
-            )
+`)
         } finally {
             // clean up:
             const property = dataTypeConcept.features.find(({ name }) => name === "stringValue_1")!
@@ -205,9 +197,7 @@ describe("io.lionweb.mps.specific textualizer (textualizationOfAnnotationsIn)", 
         desc2.description = "Second language concept"
         concept2.annotations.push(desc2)
 
-        equal(
-            textualizationOfAnnotationsIn([factory1.language, factory2.language]),
-`language Lang1:
+        expect(textualizationOfAnnotationsIn([factory1.language, factory2.language])).to.equal(`language Lang1:
     concept Concept1:
         @ShortDescription:
             description: First language concept
@@ -215,8 +205,7 @@ language Lang2:
     concept Concept2:
         @ShortDescription:
             description: Second language concept
-`
-        )
+`)
     })
 
 })

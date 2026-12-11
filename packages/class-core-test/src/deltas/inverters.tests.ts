@@ -25,10 +25,10 @@ import {
 } from "@lionweb/class-core"
 
 import { LinkTestConcept, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, isUndefined } from "../assertions.js"
-
+import { expect } from "chai"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
+
 
 describe("invertDelta for CompositeDelta", () => {
 
@@ -36,8 +36,8 @@ describe("invertDelta for CompositeDelta", () => {
         const delta = new CompositeDelta([])
         const inverted = invertDelta(delta)
 
-        equal(inverted instanceof CompositeDelta, true)
-        deepEqual((inverted as CompositeDelta).parts, [])
+        expect(inverted instanceof CompositeDelta).to.equal(true)
+        expect((inverted as CompositeDelta).parts).to.deep.equal([])
     })
 
     it("inverts CompositeDelta with single delta", () => {
@@ -49,21 +49,21 @@ describe("invertDelta for CompositeDelta", () => {
         const delta = new CompositeDelta([childAdded])
         const inverted = invertDelta(delta)
 
-        equal(inverted instanceof CompositeDelta, true)
+        expect(inverted instanceof CompositeDelta).to.equal(true)
         const parts = (inverted as CompositeDelta).parts
-        equal(parts.length, 1)
-        equal(parts[0] instanceof ChildDeletedDelta, true)
+        expect(parts.length).to.equal(1)
+        expect(parts[0] instanceof ChildDeletedDelta).to.equal(true)
         const childDeleted = parts[0] as ChildDeletedDelta
-        equal(childDeleted.parent, parent)
-        equal(childDeleted.containment, containment)
-        equal(childDeleted.index, 0)
-        equal(childDeleted.deletedChild, child)
+        expect(childDeleted.parent).to.equal(parent)
+        expect(childDeleted.containment).to.equal(containment)
+        expect(childDeleted.index).to.equal(0)
+        expect(childDeleted.deletedChild).to.equal(child)
 
         // apply forward and inverted deltas to verify inversion:
         applyDelta(delta)
-        equal(parent.containment_0_1, child)
+        expect(parent.containment_0_1).to.equal(child)
         applyDelta(inverted)
-        isUndefined(parent.containment_0_1)
+        expect(parent.containment_0_1).to.be.undefined
     })
 
     it("inverts CompositeDelta with multiple deltas and reverses order", () => {
@@ -78,27 +78,27 @@ describe("invertDelta for CompositeDelta", () => {
 
         const inverted = invertDelta(compositeDelta)
 
-        equal(inverted instanceof CompositeDelta, true)
+        expect(inverted instanceof CompositeDelta).to.equal(true)
         const parts = (inverted as CompositeDelta).parts
-        equal(parts.length, 2)
+        expect(parts.length).to.equal(2)
 
         // order should be reversed - delta2's inversion (delete child2) should come first:
-        equal(parts[0] instanceof ChildDeletedDelta, true)
+        expect(parts[0] instanceof ChildDeletedDelta).to.equal(true)
         const childDeleted0 = parts[0] as ChildDeletedDelta
-        equal(childDeleted0.index, 1)
-        equal(childDeleted0.deletedChild.id, child2.id)
+        expect(childDeleted0.index).to.equal(1)
+        expect(childDeleted0.deletedChild.id).to.equal(child2.id)
 
-        equal(parts[1] instanceof ChildDeletedDelta, true)
+        expect(parts[1] instanceof ChildDeletedDelta).to.equal(true)
         const childDeleted1 = parts[1] as ChildDeletedDelta
-        equal(childDeleted1.index, 0)
-        equal(childDeleted1.deletedChild.id, child1.id)
+        expect(childDeleted1.index).to.equal(0)
+        expect(childDeleted1.deletedChild.id).to.equal(child1.id)
 
         // apply forward and inverted deltas to verify inversion:
         applyDelta(compositeDelta)
-        deepEqual(parent.containment_0_n, [child1, child2])
+        expect(parent.containment_0_n).to.deep.equal([child1, child2])
 
         applyDelta(inverted)
-        deepEqual(parent.containment_0_n, [])
+        expect(parent.containment_0_n).to.deep.equal([])
     })
 
     it("inverts nested CompositeDelta", () => {
@@ -115,30 +115,30 @@ describe("invertDelta for CompositeDelta", () => {
 
         const inverted = invertDelta(outerComposite)
 
-        equal(inverted instanceof CompositeDelta, true)
+        expect(inverted instanceof CompositeDelta).to.equal(true)
         const parts = (inverted as CompositeDelta).parts
-        equal(parts.length, 2)
+        expect(parts.length).to.equal(2)
 
         // order should be reversed:
-        equal(parts[0] instanceof NoOpDelta, true)
+        expect(parts[0] instanceof NoOpDelta).to.equal(true)
 
-        equal(parts[1] instanceof CompositeDelta, true)
+        expect(parts[1] instanceof CompositeDelta).to.equal(true)
         const invertedInner = parts[1] as CompositeDelta
-        equal(invertedInner.parts.length, 2)
+        expect(invertedInner.parts.length).to.equal(2)
 
         // inner composite should also be reversed and inverted:
-        equal(invertedInner.parts[0] instanceof ChildDeletedDelta, true)
-        equal((invertedInner.parts[0] as ChildDeletedDelta).deletedChild.id, child2.id)
+        expect(invertedInner.parts[0] instanceof ChildDeletedDelta).to.equal(true)
+        expect((invertedInner.parts[0] as ChildDeletedDelta).deletedChild.id).to.equal(child2.id)
 
-        equal(invertedInner.parts[1] instanceof ChildDeletedDelta, true)
-        equal((invertedInner.parts[1] as ChildDeletedDelta).deletedChild.id, child1.id)
+        expect(invertedInner.parts[1] instanceof ChildDeletedDelta).to.equal(true)
+        expect((invertedInner.parts[1] as ChildDeletedDelta).deletedChild.id).to.equal(child1.id)
 
         // apply forward and inverted deltas to verify inversion:
         applyDelta(outerComposite)
-        deepEqual(parent.containment_0_n, [child1, child2])
+        expect(parent.containment_0_n).to.deep.equal([child1, child2])
 
         applyDelta(inverted)
-        deepEqual(parent.containment_0_n, [])
+        expect(parent.containment_0_n).to.deep.equal([])
     })
 
     it("inverts CompositeDelta with NoOpDelta", () => {
@@ -146,18 +146,18 @@ describe("invertDelta for CompositeDelta", () => {
         const delta = new CompositeDelta([noOp])
         const inverted = invertDelta(delta)
 
-        equal(inverted instanceof CompositeDelta, true)
+        expect(inverted instanceof CompositeDelta).to.equal(true)
         const parts = (inverted as CompositeDelta).parts
-        equal(parts.length, 1)
-        equal(parts[0] instanceof NoOpDelta, true)
+        expect(parts.length).to.equal(1)
+        expect(parts[0] instanceof NoOpDelta).to.equal(true)
 
         // apply forward and inverted deltas - NoOpDelta should not change state:
         const parent = LinkTestConcept.create("parent")
         applyDelta(delta)
-        deepEqual(parent.containment_0_n, [])
+        expect(parent.containment_0_n).to.deep.equal([])
 
         applyDelta(inverted)
-        deepEqual(parent.containment_0_n, [])
+        expect(parent.containment_0_n).to.deep.equal([])
     })
 
     it("inverts CompositeDelta with mixed delta types", () => {
@@ -173,31 +173,31 @@ describe("invertDelta for CompositeDelta", () => {
         const compositeDelta = new CompositeDelta([childAdded1, childAdded2])
         const inverted = invertDelta(compositeDelta)
 
-        equal(inverted instanceof CompositeDelta, true)
+        expect(inverted instanceof CompositeDelta).to.equal(true)
         const parts = (inverted as CompositeDelta).parts
-        equal(parts.length, 2)
+        expect(parts.length).to.equal(2)
 
         // order should be reversed:
-        equal(parts[0] instanceof ChildDeletedDelta, true)
+        expect(parts[0] instanceof ChildDeletedDelta).to.equal(true)
         const childDeleted2 = parts[0] as ChildDeletedDelta
-        equal(childDeleted2.deletedChild.id, child2.id)
-        equal(childDeleted2.parent.id, parent.id)
-        equal(childDeleted2.containment.key, containment2.key)
+        expect(childDeleted2.deletedChild.id).to.equal(child2.id)
+        expect(childDeleted2.parent.id).to.equal(parent.id)
+        expect(childDeleted2.containment.key).to.equal(containment2.key)
 
-        equal(parts[1] instanceof ChildDeletedDelta, true)
+        expect(parts[1] instanceof ChildDeletedDelta).to.equal(true)
         const childDeleted1 = parts[1] as ChildDeletedDelta
-        equal(childDeleted1.deletedChild.id, child1.id)
-        equal(childDeleted1.parent.id, parent.id)
-        equal(childDeleted1.containment.key, containment1.key)
+        expect(childDeleted1.deletedChild.id).to.equal(child1.id)
+        expect(childDeleted1.parent.id).to.equal(parent.id)
+        expect(childDeleted1.containment.key).to.equal(containment1.key)
 
         // apply forward and inverted deltas to verify inversion:
         applyDelta(compositeDelta)
-        equal(parent.containment_0_1, child1)
-        deepEqual(parent.containment_0_n, [child2])
+        expect(parent.containment_0_1).to.equal(child1)
+        expect(parent.containment_0_n).to.deep.equal([child2])
 
         applyDelta(inverted)
-        isUndefined(parent.containment_0_1)
-        deepEqual(parent.containment_0_n, [])
+        expect(parent.containment_0_1).to.be.undefined
+        expect(parent.containment_0_n).to.deep.equal([])
     })
 
     it("double inversion of CompositeDelta returns original structure", () => {
@@ -214,22 +214,22 @@ describe("invertDelta for CompositeDelta", () => {
         const invertedTwice = invertDelta(invertedOnce)
 
         // double inversion should give us back the original structure:
-        equal(invertedTwice instanceof CompositeDelta, true)
+        expect(invertedTwice instanceof CompositeDelta).to.equal(true)
         const parts = (invertedTwice as CompositeDelta).parts
-        equal(parts.length, 2)
+        expect(parts.length).to.equal(2)
 
         // the deltas should be the same type and have the same properties:
-        equal(parts[0] instanceof ChildAddedDelta, true)
-        equal((parts[0] as ChildAddedDelta).newChild.id, child1.id)
-        equal((parts[0] as ChildAddedDelta).parent.id, parent.id)
-        equal((parts[0] as ChildAddedDelta).containment.key, containment.key)
-        equal((parts[0] as ChildAddedDelta).index, 0)
+        expect(parts[0] instanceof ChildAddedDelta).to.equal(true)
+        expect((parts[0] as ChildAddedDelta).newChild.id).to.equal(child1.id)
+        expect((parts[0] as ChildAddedDelta).parent.id).to.equal(parent.id)
+        expect((parts[0] as ChildAddedDelta).containment.key).to.equal(containment.key)
+        expect((parts[0] as ChildAddedDelta).index).to.equal(0)
 
-        equal(parts[1] instanceof ChildAddedDelta, true)
-        equal((parts[1] as ChildAddedDelta).newChild.id, child2.id)
-        equal((parts[1] as ChildAddedDelta).parent.id, parent.id)
-        equal((parts[1] as ChildAddedDelta).containment.key, containment.key)
-        equal((parts[1] as ChildAddedDelta).index, 1)
+        expect(parts[1] instanceof ChildAddedDelta).to.equal(true)
+        expect((parts[1] as ChildAddedDelta).newChild.id).to.equal(child2.id)
+        expect((parts[1] as ChildAddedDelta).parent.id).to.equal(parent.id)
+        expect((parts[1] as ChildAddedDelta).containment.key).to.equal(containment.key)
+        expect((parts[1] as ChildAddedDelta).index).to.equal(1)
 
         // apply forward deltas, then double-inverted deltas should have same effect:
         const parent2 = LinkTestConcept.create("parent2")
@@ -243,7 +243,7 @@ describe("invertDelta for CompositeDelta", () => {
         const doubleInverted = invertDelta(invertDelta(composite2))
 
         applyDelta(doubleInverted)
-        deepEqual(parent2.containment_0_n, [child1_2, child2_2])
+        expect(parent2.containment_0_n).to.deep.equal([child1_2, child2_2])
     })
 
 })

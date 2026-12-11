@@ -17,54 +17,34 @@
 
 import { invertedMoveAndReplaceWithOffset, moveAndReplaceWithOffset, moveWithOffset } from "@lionweb/ts-utils"
 import { invertedMoveWithOffset } from "@lionweb/ts-utils/dist/move-utils.js"
-import { deepEqual, equal, throws } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const runNegativeCheckIndicesUnitTests = (action: (ts: string[], oldIndex: number, indexOffset: number) => any) =>
     it("throws on invalid input", () => {
-        throws(
-            () => {
+        expect(() => {
                 action([], 1.3, 2.1)
-            },
-            /oldIndex is not an integer: \d+\.\d+/
-        )
-        throws(
-            () => {
+            }).to.throw(/oldIndex is not an integer: \d+\.\d+/)
+        expect(() => {
                 action([], 3, 2.1)
-            },
-            /indexOffset is not an integer: \d+\.\d+/
-        )
-        throws(
-            () => {
+            }).to.throw(/indexOffset is not an integer: \d+\.\d+/)
+        expect(() => {
                 action([], 1, 0)
-            },
-            /oldIndex is outside of array bounds: 1 > n - 1, with n = 0 = length of array/
-        )
-        throws(
-            () => {
+            }).to.throw(/oldIndex is outside of array bounds: 1 > n - 1, with n = 0 = length of array/)
+        expect(() => {
                 action([], -1, 0)
-            },
-            /oldIndex is outside of array bounds: -1 < 0/
-        )
-        throws(
-            () => {
+            }).to.throw(/oldIndex is outside of array bounds: -1 < 0/)
+        expect(() => {
                 action(["a"], 0, 0)
-            },
-            /indexOffset can’t be 0 \(would make the operation idempotent\)/
-        )
-        throws(
-            () => {
+            }).to.throw(/indexOffset can’t be 0 \(would make the operation idempotent\)/)
+        expect(() => {
                 action(["a", "b"], 0, 2)
-            },
-            /can’t move outside of array bounds: oldIndex \+ indexOffset = 2 > n - 1, with n = 2 = length of array/
-        )
-        throws(
-            () => {
+            }).to.throw(/can’t move outside of array bounds: oldIndex \+ indexOffset = 2 > n - 1, with n = 2 = length of array/)
+        expect(() => {
                 action(["a", "b"], 1, -2)
-            },
-            /can’t move outside of array bounds: oldIndex \+ indexOffset = -1 < 0/
-        )
+            }).to.throw(/can’t move outside of array bounds: oldIndex \+ indexOffset = -1 < 0/)
     })
     // Note: the actual “semantical” tests also function as positive tests for checkIndices.
 
@@ -77,23 +57,23 @@ describe("moving an item (without replacing), with offset", () => {
 
     it("example 1 in doc: indexOffset > 0", () => {
         const list = ["A", "B", "C", "X", "D", "E", "F", "G"]
-        deepEqual(moveWithOffset(list, 3, 2), [5, "X"])
-        deepEqual(list, ["A", "B", "C", "D", "E", "X", "F", "G"])
+        expect(moveWithOffset(list, 3, 2)).to.deep.equal([5, "X"])
+        expect(list).to.deep.equal(["A", "B", "C", "D", "E", "X", "F", "G"])
     })
 
     it("example 2 in doc: indexOffset < 0", () => {
         const list = ["A", "B", "C", "D", "X", "E", "F", "G"]
-        deepEqual(moveWithOffset(list, 4, -3), [1, "X"])
-        deepEqual(list, ["A", "X", "B", "C", "D", "E", "F", "G"])
+        expect(moveWithOffset(list, 4, -3)).to.deep.equal([1, "X"])
+        expect(list).to.deep.equal(["A", "X", "B", "C", "D", "E", "F", "G"])
     })
 
     it("swap cases + at outsides of list", () => {
         const list = ["a", "b"]
-        deepEqual(moveWithOffset(list, 1, -1), [0, "b"])
-        deepEqual(list, ["b", "a"])
+        expect(moveWithOffset(list, 1, -1)).to.deep.equal([0, "b"])
+        expect(list).to.deep.equal(["b", "a"])
 
-        deepEqual(moveWithOffset(list, 0, 1), [1, "b"])
-        deepEqual(list, ["a", "b"])
+        expect(moveWithOffset(list, 0, 1)).to.deep.equal([1, "b"])
+        expect(list).to.deep.equal(["a", "b"])
     })
 
 })
@@ -106,15 +86,15 @@ describe("inverting a move with offset", () => {
         const oldIndex = 3
         const indexOffset = 2
         const [newIndex, movedItem] = moveWithOffset(list, oldIndex, indexOffset)
-        equal(newIndex, 5)
-        equal(movedItem, "X")
-        equal(list[newIndex], movedItem)
-        deepEqual(list, ["A", "B", "C", "D", "E", "X", "F", "G"])
+        expect(newIndex).to.equal(5)
+        expect(movedItem).to.equal("X")
+        expect(list[newIndex]).to.equal(movedItem)
+        expect(list).to.deep.equal(["A", "B", "C", "D", "E", "X", "F", "G"])
         const [invertedOldIndex, invertedIndexOffset] = invertedMoveWithOffset(oldIndex, indexOffset)
-        equal(invertedOldIndex, 5)
-        equal(invertedIndexOffset, -2)
-        deepEqual(moveWithOffset(list, invertedOldIndex, invertedIndexOffset), [3, "X"])
-        deepEqual(list, originalList)
+        expect(invertedOldIndex).to.equal(5)
+        expect(invertedIndexOffset).to.equal(-2)
+        expect(moveWithOffset(list, invertedOldIndex, invertedIndexOffset)).to.deep.equal([3, "X"])
+        expect(list).to.deep.equal(originalList)
     })
 
     it("example 2 in doc: indexOffset > 0", () => {
@@ -123,15 +103,15 @@ describe("inverting a move with offset", () => {
         const oldIndex = 4
         const indexOffset = -3
         const [newIndex, movedItem] = moveWithOffset(list, oldIndex, indexOffset)
-        equal(newIndex, 1)
-        equal(movedItem, "X")
-        equal(list[newIndex], movedItem)
-        deepEqual(list, ["A", "X", "B", "C", "D", "E", "F", "G"])
+        expect(newIndex).to.equal(1)
+        expect(movedItem).to.equal("X")
+        expect(list[newIndex]).to.equal(movedItem)
+        expect(list).to.deep.equal(["A", "X", "B", "C", "D", "E", "F", "G"])
         const [invertedOldIndex, invertedIndexOffset] = invertedMoveWithOffset(oldIndex, indexOffset)
-        equal(invertedOldIndex, 1)
-        equal(invertedIndexOffset, 3)
-        deepEqual(moveWithOffset(list, invertedOldIndex, invertedIndexOffset), [4, "X"])
-        deepEqual(list, originalList)
+        expect(invertedOldIndex).to.equal(1)
+        expect(invertedIndexOffset).to.equal(3)
+        expect(moveWithOffset(list, invertedOldIndex, invertedIndexOffset)).to.deep.equal([4, "X"])
+        expect(list).to.deep.equal(originalList)
     })
 
 })
@@ -145,26 +125,26 @@ describe("moving an item and replacing another, with offset", () => {
 
     it("example 1 in doc: indexOffset > 0", () => {
         const list = ["A", "B", "C", "X", "D", "E", "F", "G"]
-        deepEqual(moveAndReplaceWithOffset(list, 3, 3), [5, "X", "F"])
-        deepEqual(list, ["A", "B", "C", "D", "E", "X", "G"])
+        expect(moveAndReplaceWithOffset(list, 3, 3)).to.deep.equal([5, "X", "F"])
+        expect(list).to.deep.equal(["A", "B", "C", "D", "E", "X", "G"])
     })
 
     it("example 2 in doc: indexOffset < 0", () => {
         const list = ["A", "B", "C", "D", "X", "E", "F"]
-        deepEqual(moveAndReplaceWithOffset(list, 4, -3), [1, "X", "B"])
-        deepEqual(list, ["A", "X", "C", "D", "E", "F"])
+        expect(moveAndReplaceWithOffset(list, 4, -3)).to.deep.equal([1, "X", "B"])
+        expect(list).to.deep.equal(["A", "X", "C", "D", "E", "F"])
     })
 
     it("replace previous sibling + at outsides of list", () => {
         const list = ["a", "b"]
-        deepEqual(moveAndReplaceWithOffset(list, 1, -1), [0, "b", "a"])
-        deepEqual(list, ["b"])
+        expect(moveAndReplaceWithOffset(list, 1, -1)).to.deep.equal([0, "b", "a"])
+        expect(list).to.deep.equal(["b"])
     })
 
     it("replace next sibling + at outsides of list", () => {
         const list = ["a", "b"]
-        deepEqual(moveAndReplaceWithOffset(list, 0, 1), [0, "a", "b"])
-        deepEqual(list, ["a"])
+        expect(moveAndReplaceWithOffset(list, 0, 1)).to.deep.equal([0, "a", "b"])
+        expect(list).to.deep.equal(["a"])
     })
 
 })
@@ -176,16 +156,16 @@ describe("inverting a move+replace with offset", () => {
         const list = originalList.slice()
         const oldIndex = 3
         const indexOffset = 3
-        deepEqual(moveAndReplaceWithOffset(list, oldIndex, indexOffset), [5, "X", "F"])
-        deepEqual(list, ["A", "B", "C", "D", "E", "X", "G"])
+        expect(moveAndReplaceWithOffset(list, oldIndex, indexOffset)).to.deep.equal([5, "X", "F"])
+        expect(list).to.deep.equal(["A", "B", "C", "D", "E", "X", "G"])
         const [insertionIndex, invertedOldIndex, invertedIndexOffset] = invertedMoveAndReplaceWithOffset(oldIndex, indexOffset)
-        equal(insertionIndex, 6)
-        equal(invertedOldIndex, 5)
-        equal(invertedIndexOffset, -2)
+        expect(insertionIndex).to.equal(6)
+        expect(invertedOldIndex).to.equal(5)
+        expect(invertedIndexOffset).to.equal(-2)
         list.splice(insertionIndex, 0, "F")
-        deepEqual(list, ["A", "B", "C", "D", "E", "X", "F", "G"])
-        deepEqual(moveWithOffset(list, invertedOldIndex, invertedIndexOffset), [3, "X"])
-        deepEqual(list, originalList)
+        expect(list).to.deep.equal(["A", "B", "C", "D", "E", "X", "F", "G"])
+        expect(moveWithOffset(list, invertedOldIndex, invertedIndexOffset)).to.deep.equal([3, "X"])
+        expect(list).to.deep.equal(originalList)
     })
 
     it("example 2 in doc: indexOffset < 0", () => {
@@ -193,16 +173,16 @@ describe("inverting a move+replace with offset", () => {
         const list = originalList.slice()
         const oldIndex = 4
         const indexOffset = -3
-        deepEqual(moveAndReplaceWithOffset(list, oldIndex, indexOffset), [1, "X", "B"])
-        deepEqual(list, ["A", "X", "C", "D", "E", "F"])
+        expect(moveAndReplaceWithOffset(list, oldIndex, indexOffset)).to.deep.equal([1, "X", "B"])
+        expect(list).to.deep.equal(["A", "X", "C", "D", "E", "F"])
         const [insertionIndex, invertedOldIndex, invertedIndexOffset] = invertedMoveAndReplaceWithOffset(oldIndex, indexOffset)
-        equal(insertionIndex, 1)
-        equal(invertedOldIndex, 2)
-        equal(invertedIndexOffset, 2)
+        expect(insertionIndex).to.equal(1)
+        expect(invertedOldIndex).to.equal(2)
+        expect(invertedIndexOffset).to.equal(2)
         list.splice(insertionIndex, 0, "B")
-        deepEqual(list, ["A", "B", "X", "C", "D", "E", "F"])
-        deepEqual(moveWithOffset(list, invertedOldIndex, invertedIndexOffset), [4, "X"])
-        deepEqual(list, originalList)
+        expect(list).to.deep.equal(["A", "B", "X", "C", "D", "E", "F"])
+        expect(moveWithOffset(list, invertedOldIndex, invertedIndexOffset)).to.deep.equal([4, "X"])
+        expect(list).to.deep.equal(originalList)
     })
 
     it("replace previous sibling + at outsides of list", () => {
@@ -210,14 +190,14 @@ describe("inverting a move+replace with offset", () => {
         const list = originalList.slice()
         const oldIndex = 1
         const indexOffset = -1
-        deepEqual(moveAndReplaceWithOffset(list, oldIndex, indexOffset), [0, "b", "a"])
-        deepEqual(list, ["b"])
+        expect(moveAndReplaceWithOffset(list, oldIndex, indexOffset)).to.deep.equal([0, "b", "a"])
+        expect(list).to.deep.equal(["b"])
         const [insertionIndex, invertedOldIndex, invertedIndexOffset] = invertedMoveAndReplaceWithOffset(oldIndex, indexOffset)
-        equal(insertionIndex, 0)
-        equal(invertedOldIndex, 1)
-        equal(invertedIndexOffset, 0)
+        expect(insertionIndex).to.equal(0)
+        expect(invertedOldIndex).to.equal(1)
+        expect(invertedIndexOffset).to.equal(0)
         list.splice(insertionIndex, 0, "a")
-        deepEqual(list, ["a", "b"])
+        expect(list).to.deep.equal(["a", "b"])
     })
 
     it("replace next sibling + at outsides of list", () => {
@@ -225,14 +205,14 @@ describe("inverting a move+replace with offset", () => {
         const list = originalList.slice()
         const oldIndex = 0
         const indexOffset = 1
-        deepEqual(moveAndReplaceWithOffset(list, oldIndex, indexOffset), [0, "a", "b"])
-        deepEqual(list, ["a"])
+        expect(moveAndReplaceWithOffset(list, oldIndex, indexOffset)).to.deep.equal([0, "a", "b"])
+        expect(list).to.deep.equal(["a"])
         const [insertionIndex, invertedOldIndex, invertedIndexOffset] = invertedMoveAndReplaceWithOffset(oldIndex, indexOffset)
-        equal(insertionIndex, 1)
-        equal(invertedOldIndex, 0)
-        equal(invertedIndexOffset, 0)
+        expect(insertionIndex).to.equal(1)
+        expect(invertedOldIndex).to.equal(0)
+        expect(invertedIndexOffset).to.equal(0)
         list.splice(insertionIndex, 0, "b")
-        deepEqual(list, ["a", "b"])
+        expect(list).to.deep.equal(["a", "b"])
     })
 
 })

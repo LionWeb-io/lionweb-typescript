@@ -52,9 +52,9 @@ describe("event-to-delta translator", () => {
         const idMapping = new IdMapping({})
 
         const delta = eventAsDelta(event, idMapping)
-        expect(delta instanceof PartitionAddedDelta).to.be.true
-        expect(idMapping.fromId(rootId) instanceof TestPartition).to.be.true
-        expect(idMapping.fromId(childId) instanceof DataTypeTestConcept).to.be.true
+        expect(delta).to.be.instanceof(PartitionAddedDelta)
+        expect(idMapping.fromId(rootId)).to.be.instanceof(TestPartition)
+        expect(idMapping.fromId(childId)).to.be.instanceof(DataTypeTestConcept)
     })
 
     it("detects when a single delta chunk doesn’t have exactly 1 anchor node", () => {

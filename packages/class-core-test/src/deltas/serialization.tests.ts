@@ -25,12 +25,9 @@ import {
 import { propertyValueSerializerWith } from "@lionweb/core"
 
 import { attachedDataTypeTestConcept, TestEnumeration, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { deepEqual, equal } from "../assertions.js"
+import { expect } from "chai"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
-const serializeDelta = deltaSerializer(propertyValueSerializerWith({
-    enumerationLiteralFrom: nodeBaseReader.enumerationLiteralFrom
-}))
 
 
 describe("serializing a delta", () => {
@@ -40,15 +37,19 @@ describe("serializing a delta", () => {
         const dttc = attachedDataTypeTestConcept("dttc", receiveDelta)
 
         // pre-check:
-        equal(dttc.enumValue_0_1, undefined)
-        equal(deltas.length, 1)
+        expect(dttc.enumValue_0_1).to.be.undefined
+        expect(deltas.length).to.equal(1)
+
+        const serializeDelta = deltaSerializer(propertyValueSerializerWith({
+            enumerationLiteralFrom: nodeBaseReader.enumerationLiteralFrom
+        }))
 
         // action+check:
         dttc.enumValue_0_1 = TestEnumeration.literal1
-        equal(deltas.length, 2)
-        deepEqual(deltas[1], new PropertyAddedDelta(dttc, testLanguageBase.DataTypeTestConcept_enumValue_0_1, TestEnumeration.literal1))
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new PropertyAddedDelta(dttc, testLanguageBase.DataTypeTestConcept_enumValue_0_1, TestEnumeration.literal1))
         const serializedDelta = serializeDelta(deltas[1])
-        deepEqual(serializedDelta, {
+        expect(serializedDelta).to.deep.equal({
             kind: "PropertyAdded",
             node: "dttc",
             property: { language: testLanguageBase.language.key, version: testLanguageBase.language.version, key: testLanguageBase.DataTypeTestConcept_enumValue_0_1.key },

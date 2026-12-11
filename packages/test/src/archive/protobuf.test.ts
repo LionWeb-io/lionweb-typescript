@@ -1,10 +1,9 @@
-import { LionWebJsonChunk } from "@lionweb/json"
-import { assert } from "chai"
-
 import { convertJsonChunkToPBChunk, decodeChunk, encodeChunk } from "@lionweb/archive"
-import { bobsLibrary, libraryLanguage, readBytes, withoutEmptyFeatures } from "./helpers.js"
 
-const { deepEqual, equal } = assert
+import { LionWebJsonChunk } from "@lionweb/json"
+import { bobsLibrary, libraryLanguage, readBytes, withoutEmptyFeatures } from "./helpers.js"
+import { expect } from "chai"
+
 
 /** A chunk exercising nulls, multiple languages, annotations and references without target or resolve info. */
 const chunk2024: LionWebJsonChunk = {
@@ -71,46 +70,46 @@ const chunk2024: LionWebJsonChunk = {
 
 describe("protobuf encoding of chunks", () => {
     it("decodes a chunk encoded by LionWeb Java", () => {
-        deepEqual(decodeChunk(readBytes("src/archive/fixtures/jvm/bobslibrary.binpb")), withoutEmptyFeatures(bobsLibrary))
+        expect(decodeChunk(readBytes("src/archive/fixtures/jvm/bobslibrary.binpb"))).to.deep.equal(withoutEmptyFeatures(bobsLibrary))
     })
 
     it("round-trips an instance chunk", () => {
-        deepEqual(decodeChunk(encodeChunk(bobsLibrary)), bobsLibrary)
+        expect(decodeChunk(encodeChunk(bobsLibrary))).to.deep.equal(bobsLibrary)
     })
 
     it("round-trips a language chunk", () => {
-        deepEqual(decodeChunk(encodeChunk(libraryLanguage)), libraryLanguage)
+        expect(decodeChunk(encodeChunk(libraryLanguage))).to.deep.equal(libraryLanguage)
     })
 
     it("round-trips a 2024.1 chunk with nulls, annotations and unresolved references", () => {
-        deepEqual(decodeChunk(encodeChunk(chunk2024)), chunk2024)
+        expect(decodeChunk(encodeChunk(chunk2024))).to.deep.equal(chunk2024)
     })
 
     it("round-trips an empty chunk", () => {
         const chunk: LionWebJsonChunk = { serializationFormatVersion: "2023.1", languages: [], nodes: [] }
-        deepEqual(decodeChunk(encodeChunk(chunk)), chunk)
+        expect(decodeChunk(encodeChunk(chunk))).to.deep.equal(chunk)
     })
 
     it("omits empty features when asked, as LionWeb Java does", () => {
         const jvmDecoded = decodeChunk(readBytes("src/archive/fixtures/jvm/bobslibrary.binpb"))
-        deepEqual(decodeChunk(encodeChunk(bobsLibrary, { omitEmptyFeatures: true })), jvmDecoded)
-        deepEqual(decodeChunk(encodeChunk(chunk2024, { omitEmptyFeatures: true })), withoutEmptyFeatures(chunk2024))
+        expect(decodeChunk(encodeChunk(bobsLibrary, { omitEmptyFeatures: true }))).to.deep.equal(jvmDecoded)
+        expect(decodeChunk(encodeChunk(chunk2024, { omitEmptyFeatures: true }))).to.deep.equal(withoutEmptyFeatures(chunk2024))
     })
 
     it("keeps empty features by default", () => {
         const pbChunk = convertJsonChunkToPBChunk(chunk2024)
-        equal(pbChunk.nodes[0].properties.length, 3)
-        equal(pbChunk.nodes[0].containments.length, 2)
+        expect(pbChunk.nodes[0].properties.length).to.equal(3)
+        expect(pbChunk.nodes[0].containments.length).to.equal(2)
         const pbChunkWithoutEmptyFeatures = convertJsonChunkToPBChunk(chunk2024, { omitEmptyFeatures: true })
-        equal(pbChunkWithoutEmptyFeatures.nodes[0].properties.length, 2)
-        equal(pbChunkWithoutEmptyFeatures.nodes[0].containments.length, 1)
+        expect(pbChunkWithoutEmptyFeatures.nodes[0].properties.length).to.equal(2)
+        expect(pbChunkWithoutEmptyFeatures.nodes[0].containments.length).to.equal(1)
     })
 
     it("interns each string, language and meta-pointer once", () => {
         const pbChunk = convertJsonChunkToPBChunk(chunk2024)
-        equal(new Set(pbChunk.internedStrings).size, pbChunk.internedStrings.length)
-        equal(pbChunk.internedLanguages.length, 2)
+        expect(new Set(pbChunk.internedStrings).size).to.equal(pbChunk.internedStrings.length)
+        expect(pbChunk.internedLanguages.length).to.equal(2)
         // Root, name, description, empty, children, none, Child, target, Note, text
-        equal(pbChunk.internedMetaPointers.length, 10)
+        expect(pbChunk.internedMetaPointers.length).to.equal(10)
     })
 })

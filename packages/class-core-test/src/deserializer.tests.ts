@@ -30,8 +30,7 @@ import {
     metaPointerForFeature,
     UnresolvedReference
 } from "@lionweb/core"
-
-import { deepEqual, equal, isTrue } from "./assertions.js"
+import { expect } from "chai"
 
 
 describe("deserializer", () => {
@@ -49,11 +48,11 @@ describe("deserializer", () => {
 
         const aggregator = new AggregatingProblemReporter()
         const {roots, idMapping} = nodeBaseDetailedDeserializerWith({ languageBases: [TestLanguageBase.INSTANCE], problemReporter: aggregator })(chunk)
-        deepEqual(roots.map(idOf), ["partitionToKeep"])
-        deepEqual(aggregator.allProblems(), { "orphaned node encountered, with ID: linkTestConcept2": 1 })
+        expect(roots.map(idOf)).to.deep.equal(["partitionToKeep"])
+        expect(aggregator.allProblems()).to.deep.equal({ "orphaned node encountered, with ID: linkTestConcept2": 1 })
         const deserializedLinkTestConcept2 = idMapping.tryFromId("linkTestConcept2")
-        isTrue(deserializedLinkTestConcept2 !== undefined)               // linkTestConcept2 is not returned as root, but it is known...
-        equal(deserializedLinkTestConcept2!.parent, undefined)  // ...although it doesn’t have a parent
+        expect(deserializedLinkTestConcept2 !== undefined).to.be.true               // linkTestConcept2 is not returned as root, but it is known...
+        expect(deserializedLinkTestConcept2!.parent).to.be.undefined  // ...although it doesn’t have a parent
     })
 
     const testLanguageBase = TestLanguageBase.INSTANCE
@@ -77,28 +76,25 @@ describe("deserializer", () => {
         const problemReporter = new AggregatingProblemReporter()
         const { idMapping, unresolvedReferencesByRefId } = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
 
-        deepEqual(
-            unresolvedReferencesByRefId,
-            {
+        expect(unresolvedReferencesByRefId).to.deep.equal({
                 "link3": [
                     [
                        "third",
                         { container: idMapping.fromId("link1") as INodeBase, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 1 }
                     ]
                 ]
-            }
-        )
+            })
         const expectedProblem = `couldn't resolve the target with id="link3" (and resolveInfo="third") of a "reference_0_n" reference on the node with id=link1`
-        deepEqual(problemReporter.allProblems(), { [expectedProblem]: 1 })
+        expect(problemReporter.allProblems()).to.deep.equal({ [expectedProblem]: 1 })
 
         // the unresolved reference is still installed on the reference value manager, and the resolvable target got resolved:
         const deserializedLink1 = idMapping.fromId("link1") as LinkTestConcept
         const deserializedReference_0_n = deserializedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
         const targets = deserializedReference_0_n.getDirectly()
-        equal(targets[0], idMapping.fromId("link2"))
-        isTrue(isUnresolvedReference(targets[1]))
-        equal((targets[1] as UnresolvedReference).targetId, "link3")
-        equal((targets[1] as UnresolvedReference).resolveInfo, "third")
+        expect(targets[0]).to.equal(idMapping.fromId("link2"))
+        expect(isUnresolvedReference(targets[1])).to.be.true
+        expect((targets[1] as UnresolvedReference).targetId).to.equal("link3")
+        expect((targets[1] as UnresolvedReference).resolveInfo).to.equal("third")
     })
 
     it("groups multiple unresolved references by their target’s refId", () => {
@@ -120,9 +116,7 @@ describe("deserializer", () => {
         const problemReporter = new AggregatingProblemReporter()
         const { idMapping, unresolvedReferencesByRefId } = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
 
-        deepEqual(
-            unresolvedReferencesByRefId,
-            {
+        expect(unresolvedReferencesByRefId).to.deep.equal({
                 "link3": [
                     [
                         "third",
@@ -133,8 +127,7 @@ describe("deserializer", () => {
                         { container: idMapping.fromId("link2") as INodeBase, link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 }
                     ]
                 ]
-            }
-        )
+            })
     })
 
     it("doesn’t collect resolvable references as unresolved", () => {
@@ -149,12 +142,9 @@ describe("deserializer", () => {
         const problemReporter = new AggregatingProblemReporter()
         const { idMapping, unresolvedReferencesByRefId } = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
 
-        deepEqual(unresolvedReferencesByRefId, {})
-        deepEqual(problemReporter.allProblems(), {})
-        equal(
-            (idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getDirectly(),
-            idMapping.fromId("link2")
-        )
+        expect(unresolvedReferencesByRefId).to.deep.equal({})
+        expect(problemReporter.allProblems()).to.deep.equal({})
+        expect((idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getDirectly()).to.equal(idMapping.fromId("link2"))
     })
 
     it("doesn’t collect reference targets without an ID (reference=null) as unresolved", () => {
@@ -175,12 +165,12 @@ describe("deserializer", () => {
         const problemReporter = new AggregatingProblemReporter()
         const { idMapping, unresolvedReferencesByRefId } = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
 
-        deepEqual(unresolvedReferencesByRefId, {})  // (there’s no ID to link post-deserialization)
-        equal(Object.keys(problemReporter.allProblems()).length, 1)  // (but a problem was reported)
+        expect(unresolvedReferencesByRefId).to.deep.equal({})  // (there’s no ID to link post-deserialization)
+        expect(Object.keys(problemReporter.allProblems()).length).to.equal(1)  // (but a problem was reported)
         const target = (idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getDirectly()
-        isTrue(isUnresolvedReference(target))
-        equal((target as UnresolvedReference).targetId, undefined)
-        equal((target as UnresolvedReference).resolveInfo, "no-such-builtin")
+        expect(isUnresolvedReference(target)).to.be.true
+        expect((target as UnresolvedReference).targetId).to.be.undefined
+        expect((target as UnresolvedReference).resolveInfo).to.equal("no-such-builtin")
     })
 
 })

@@ -18,7 +18,7 @@
 import { ChildAddedDelta, collectingDeltaReceiver } from "@lionweb/class-core"
 
 import { LinkTestConcept, TestLanguageBase, TestPartition } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, isFalse, isTrue } from "../assertions.js"
+import { expect } from "chai"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
@@ -26,12 +26,12 @@ const testLanguageBase = TestLanguageBase.INSTANCE
 describe(`unattached nodes`, () => {
 
     it(`only 1 "child added" event should be sent`, () => {
-        isTrue(testLanguageBase.TestPartition.partition)
-        isFalse(testLanguageBase.DataTypeTestConcept.partition)
+        expect(testLanguageBase.TestPartition.partition).to.be.true
+        expect(testLanguageBase.DataTypeTestConcept.partition).to.be.false
 
         const [receiveDelta, deltas] = collectingDeltaReceiver()
         const parent = TestPartition.create("parent", receiveDelta)
-        equal(deltas.length, 0)
+        expect(deltas.length).to.equal(0)
         // Note: no delta sent, because only an explicit client call will generate a PartitionAdded event.
 
         const child1 = LinkTestConcept.create("child_1", receiveDelta)
@@ -39,11 +39,11 @@ describe(`unattached nodes`, () => {
         const child2 = LinkTestConcept.create("child_2", receiveDelta)
         child2.name = "child 2"
         child1.containment_0_1 = child2
-        deepEqual(deltas.map((delta) => delta.constructor.name), [])
+        expect(deltas.map((delta) => delta.constructor.name)).to.deep.equal([])
 
         parent.addLinks(child1)
-        equal(deltas.length, 1)
-        deepEqual(deltas[0], new ChildAddedDelta(parent, testLanguageBase.TestPartition_links, 0, child1))
+        expect(deltas.length).to.equal(1)
+        expect(deltas[0]).to.deep.equal(new ChildAddedDelta(parent, testLanguageBase.TestPartition_links, 0, child1))
     })
 
 })

@@ -44,7 +44,7 @@ export function getAllDirectories(dirPath: string, arrayOfDirs: string[]) {
 }
 
 export function printIssues(result: ValidationResult, file?: string): void {
-    result.issues.forEach(issue => console.log((file == undefined ? "" : `File ${file}: `) + issue.errorMsg()))
+    result.issues.forEach(issue => console.log((file === undefined ? "" : `File ${file}: `) + issue.errorMsg()))
 }
 
 export function issuestoString(vresult: ValidationResult, file?: string): string {

@@ -31,7 +31,7 @@ describe("delta-to-command translator", () => {
         const dttc = attachedDataTypeTestConcept("mg", receiveDelta)
 
         // pre-check:
-        expect(dttc.enumValue_0_1).to.equal(undefined)
+        expect(dttc.enumValue_0_1).to.be.undefined
         expect(deltas.length).to.equal(1)
 
         // action+check:

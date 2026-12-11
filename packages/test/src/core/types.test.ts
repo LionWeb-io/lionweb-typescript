@@ -1,7 +1,8 @@
 import { ConceptModifier, LanguageFactory } from "@lionweb/core"
 import { concatenator, lastOf } from "@lionweb/ts-utils"
 
-import { deepEqual, equal } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 describe("M3 types", () => {
     it("factory performs auto-containment, but also prevents duplication", () => {
@@ -9,27 +10,27 @@ describe("M3 types", () => {
         const { language } = factory
 
         const concept = factory.concept("Concept", ConceptModifier.concrete)
-        equal(language.entities.length, 1)
+        expect(language.entities.length).to.equal(1)
         language.havingEntities(concept)
-        equal(language.entities.length, 1)
+        expect(language.entities.length).to.equal(1)
 
         const containment = factory.containment(concept, "containment")
-        equal(concept.features.length, 1)
+        expect(concept.features.length).to.equal(1)
         concept.havingFeatures(containment)
-        equal(concept.features.length, 1)
+        expect(concept.features.length).to.equal(1)
 
         const enumeration = factory.enumeration("enumeration")
         const literal = factory.enumerationLiteral(enumeration, "literal")
-        equal(enumeration.literals.length, 1)
+        expect(enumeration.literals.length).to.equal(1)
         enumeration.havingLiterals(literal)
-        equal(enumeration.literals.length, 1)
+        expect(enumeration.literals.length).to.equal(1)
 
         const baseLanguage = new LanguageFactory("BaseLanguage", "0", concatenator("-"), lastOf).language
-        deepEqual(language.dependsOn, [])
+        expect(language.dependsOn).to.deep.equal([])
         language.dependingOn(baseLanguage)
-        deepEqual(language.dependsOn, [baseLanguage])
+        expect(language.dependsOn).to.deep.equal([baseLanguage])
         language.dependingOn(baseLanguage)
-        deepEqual(language.dependsOn, [baseLanguage])
+        expect(language.dependsOn).to.deep.equal([baseLanguage])
     })
 })
 

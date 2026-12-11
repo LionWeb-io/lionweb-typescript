@@ -29,9 +29,8 @@ import { AccumulatingProblemReporter, metaPointerForFeature, referenceToSet, Unr
 import { LionWebJsonMetaPointer, LionWebJsonReference, LionWebJsonReferenceTarget } from "@lionweb/json"
 
 import { attachedLinkTestConcept, LinkTestConcept, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, isTrue, isUndefined } from "../assertions.js"
-import { deserializeNodesAssertingNoProblems } from "./tests-helpers.js"
 import { expect } from "chai"
+import { deserializeNodesAssertingNoProblems } from "./tests-helpers.js"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
@@ -43,10 +42,10 @@ describe("[0..1] reference", () => {
         const node = LinkTestConcept.create("node", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 0)
+        expect(deltas.length).to.equal(0)
 
         // action+check:
-        equal(node.reference_0_1, undefined)
+        expect(node.reference_0_1).to.be.undefined
     })
 
     it("setting a [0..1] reference", () => {
@@ -55,23 +54,20 @@ describe("[0..1] reference", () => {
         const src = attachedLinkTestConcept("src", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 1)
+        expect(deltas.length).to.equal(1)
 
         // action+check:
         src.reference_0_1 = dst
-        equal(src.reference_0_1, dst)
-        equal(dst.parent, undefined)
-        equal(deltas.length, 2)
-        deepEqual(
-            deltas[1],
-            new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst)
-        )
+        expect(src.reference_0_1).to.equal(dst)
+        expect(dst.parent).to.be.undefined
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst))
 
         // action+check:
         src.reference_0_1 = dst
-        equal(src.reference_0_1, dst)
-        equal(dst.parent, undefined)
-        equal(deltas.length, 2)    // (no new delta)
+        expect(src.reference_0_1).to.equal(dst)
+        expect(dst.parent).to.be.undefined
+        expect(deltas.length).to.equal(2)    // (no new delta)
     })
 
     it("unsetting a [0..1] reference", () => {
@@ -81,16 +77,13 @@ describe("[0..1] reference", () => {
 
         // pre-check:
         src.reference_0_1 = dst
-        equal(dst.parent, undefined)
-        equal(deltas.length, 2)
+        expect(dst.parent).to.be.undefined
+        expect(deltas.length).to.equal(2)
 
         // action+check:
         src.reference_0_1 = undefined
-        equal(deltas.length, 3)
-        deepEqual(
-            deltas[2],
-            new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst)
-        )
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst))
     })
 
     it("setting a [0..1] reference, replacing an already set target", () => {
@@ -101,18 +94,15 @@ describe("[0..1] reference", () => {
 
         // pre-check:
         src.reference_0_1 = dst1
-        equal(dst1.parent, undefined)
-        equal(deltas.length, 2)
+        expect(dst1.parent).to.be.undefined
+        expect(deltas.length).to.equal(2)
 
         // action+check:
         src.reference_0_1 = dst2
-        equal(src.reference_0_1, dst2)
-        equal(dst2.parent, undefined)
-        equal(deltas.length, 3)
-        deepEqual(
-            deltas[2],
-            new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst2, dst1)
-        )
+        expect(src.reference_0_1).to.equal(dst2)
+        expect(dst2.parent).to.be.undefined
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst2, dst1))
     })
 
 })
@@ -130,19 +120,19 @@ describe("serialization and deserialization w.r.t. a [0..1] reference", () => {
         const node = LinkTestConcept.create("node")    // leave .reference_0_1 unset
         const serializationChunk = serializeNodeBases([node])
         const {nodes} = serializationChunk
-        equal(nodes.length, 1)
+        expect(nodes.length).to.equal(1)
         const serReference = nodes[0].references.find(({ reference }) => reference.key === metaPointer.key)
-        isUndefined(serReference)
+        expect(serReference).to.be.undefined
 
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
-        equal(deserializedNodes.length, 1)
+        expect(deserializedNodes.length).to.equal(1)
         const root = deserializedNodes[0]
-        isTrue(root instanceof LinkTestConcept)
+        expect(root).to.be.instanceof(LinkTestConcept)
         const deserializedNode = root as LinkTestConcept
-        equal(deserializedNode.id, "node")
-        equal(deserializedNode.classifier, testLanguageBase.LinkTestConcept)
-        equal(deserializedNode.parent, undefined)
-        equal(deserializedNode.reference_0_1, undefined)
+        expect(deserializedNode.id).to.equal("node")
+        expect(deserializedNode.classifier).to.equal(testLanguageBase.LinkTestConcept)
+        expect(deserializedNode.parent).to.be.undefined
+        expect(deserializedNode.reference_0_1).to.be.undefined
     })
 
     it("serializes a set reference correctly", () => {
@@ -151,9 +141,9 @@ describe("serialization and deserialization w.r.t. a [0..1] reference", () => {
         src.reference_0_1 = dst
         const serializationChunk = serializeNodeBases([src, dst])
         const {nodes} = serializationChunk
-        equal(nodes.length, 2)
+        expect(nodes.length).to.equal(2)
         const serReference = nodes[0].references.find(({ reference }) => reference.key === metaPointer.key)
-        deepEqual(serReference, {
+        expect(serReference).to.deep.equal({
             reference: metaPointer,
             targets: [{
                 reference: "dst",
@@ -162,18 +152,18 @@ describe("serialization and deserialization w.r.t. a [0..1] reference", () => {
         })
 
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
-        equal(deserializedNodes.length, 2)
+        expect(deserializedNodes.length).to.equal(2)
         const node1 = deserializedNodes[0]
-        isTrue(node1 instanceof LinkTestConcept)
+        expect(node1).to.be.instanceof(LinkTestConcept)
         const deserializedSrc = node1 as LinkTestConcept
-        equal(deserializedSrc.id, "src")
-        equal(deserializedSrc.classifier, testLanguageBase.LinkTestConcept)
-        equal(deserializedSrc.parent, undefined)
-        isTrue(deserializedSrc.reference_0_1 instanceof LinkTestConcept)
+        expect(deserializedSrc.id).to.equal("src")
+        expect(deserializedSrc.classifier).to.equal(testLanguageBase.LinkTestConcept)
+        expect(deserializedSrc.parent).to.be.undefined
+        expect(deserializedSrc.reference_0_1).to.be.instanceof(LinkTestConcept)
         const deserializedDst = deserializedSrc.reference_0_1 as LinkTestConcept
-        equal(deserializedDst.id, "dst")
-        equal(deserializedDst.classifier, testLanguageBase.LinkTestConcept)
-        equal(deserializedDst.parent, undefined)
+        expect(deserializedDst.id).to.equal("dst")
+        expect(deserializedDst.classifier).to.equal(testLanguageBase.LinkTestConcept)
+        expect(deserializedDst.parent).to.be.undefined
     })
 
 })

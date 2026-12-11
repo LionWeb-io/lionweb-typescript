@@ -36,10 +36,10 @@ export class TestNodeReader implements Reader<TestNode> {
     classifierOf(node: TestNode): Classifier {
         const classifier = this.knownLanguages
             .map((language) =>
-                language.entities.find(entity => entity instanceof Classifier && entity.name == node.classifier) as Classifier
+                language.entities.find(entity => entity instanceof Classifier && entity.name === node.classifier) as Classifier
             )
             .find((c) => c !== null)
-        if (classifier == null) {
+        if (classifier === null) {
             throw new Error(`Cannot find Classifier with given name ${node.classifier}`)
         }
         return classifier as Classifier
@@ -70,7 +70,7 @@ export class TestNodeReader implements Reader<TestNode> {
                         : value
                 )
                 : (
-                    (value === undefined || value.length == 0)
+                    (value === undefined || value.length === 0)
                         ? undefined
                         : value[0]
                 )

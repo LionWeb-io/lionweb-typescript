@@ -1,6 +1,7 @@
 import { flatMapNonCyclingFollowing, trivialFlatMapper } from "@lionweb/ts-utils"
 
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 describe("flatMapNonCyclingFollowing", () => {
 
@@ -9,7 +10,7 @@ describe("flatMapNonCyclingFollowing", () => {
         const flatMap = flatMapNonCyclingFollowing(trivialFlatMapper, _ => [])
         const result = flatMap(thing)
 
-        deepEqual(result, [thing])
+        expect(result).to.deep.equal([thing])
     })
 
     it("should detect not cycle indefinitely", () => {
@@ -24,7 +25,7 @@ describe("flatMapNonCyclingFollowing", () => {
         const flatMap = flatMapNonCyclingFollowing(trivialFlatMapper, (node: number) => graph[node])
         const result = flatMap(1)
 
-        deepEqual(result, [1, 2, 4, 3])
+        expect(result).to.deep.equal([1, 2, 4, 3])
     })
 
 })

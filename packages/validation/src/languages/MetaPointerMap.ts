@@ -14,7 +14,7 @@ export class MetaPointerMap {
             return
         }
         const key = keyProperty.value
-        if (key === undefined || key == null || key === "") {
+        if (key === undefined || key === null || key === "") {
             console.log("MetaPointerMap.add: trying to add node without key property being empty or null.")
             return
         }

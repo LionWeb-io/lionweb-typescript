@@ -23,7 +23,8 @@ import {
 } from "@lionweb/io-lionweb-mps-specific"
 import { LionWebJsonChunk } from "@lionweb/json"
 import { readFileAsJsonSync } from "@lionweb/node-utils"
-import { equal } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 const mpsLanguageName = ioLionWebMpsSpecificLanguage.name.replaceAll(".", "-")
 
@@ -34,7 +35,7 @@ describe(`repairing w.r.t. ${mpsLanguageName} annotations`, () => {
         const repairedLanguagesJson = withRepairedIoLionWebMpsSpecificAnnotations(languagesJson)
         const problemReporter = new AccumulatingProblemReporter()
         deserializeLanguagesWithIoLionWebMpsSpecificFrom({ serializationChunk: repairedLanguagesJson, problemReporter })
-        equal(problemReporter.allProblems.length, 0)
+        expect(problemReporter.allProblems.length).to.equal(0)
     })
 
 })

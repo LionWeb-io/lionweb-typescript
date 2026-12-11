@@ -10,26 +10,26 @@ import {
     nestedFlatMap3,
     sumOfNumbers
 } from "@lionweb/ts-utils"
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 describe("nested map utils work", () => {
     it("mapValuesMapper", () => {
-        deepEqual(mapValuesMapper((num: number) => num + 1)({ x: 0, y: 1 }), {
+        expect(mapValuesMapper((num: number) => num + 1)({ x: 0, y: 1 })).to.deep.equal({
             x: 1,
             y: 2
         })
     })
 
     it("2-nested mapper", () => {
-        deepEqual(nested2Mapper((num: number) => num + 1)({ x: { a: 0, b: 1 }, y: { c: 2 } }), {
+        expect(nested2Mapper((num: number) => num + 1)({ x: { a: 0, b: 1 }, y: { c: 2 } })).to.deep.equal({
             x: { a: 1, b: 2 },
             y: { c: 3 }
         })
     })
 
     it("3-nested mapper", () => {
-        deepEqual(
-            nested3Mapper((num: number) => num + 1)({
+        expect(nested3Mapper((num: number) => num + 1)({
                 x: {
                     a: { i: 0 },
                     b: { j: 1 }
@@ -37,8 +37,7 @@ describe("nested map utils work", () => {
                 y: {
                     c: { k: 2 }
                 }
-            }),
-            {
+            })).to.deep.equal({
                 x: {
                     a: { i: 1 },
                     b: { j: 2 }
@@ -46,28 +45,27 @@ describe("nested map utils work", () => {
                 y: {
                     c: { k: 3 }
                 }
-            }
-        )
+            })
     })
 
     const fragmentAt = (index: number) => (str: string) => str.split(":")[index]
 
     it("grouping mapper", () => {
         const g = grouper((str: string) => str)
-        deepEqual(g([]), {})
-        deepEqual(g(["x", "y", "x"]), { x: ["x", "x"], y: ["y"] })
+        expect(g([])).to.deep.equal({})
+        expect(g(["x", "y", "x"])).to.deep.equal({ x: ["x", "x"], y: ["y"] })
     })
 
     it("2-nested grouper", () => {
         const n2g = nested2Grouper(fragmentAt(0), fragmentAt(1))
-        deepEqual(n2g([]), {})
-        deepEqual(n2g(["x:x", "y:x", "x:x", "x:y"]), { x: { x: ["x:x", "x:x"], y: ["x:y"] }, y: { x: ["y:x"] } })
+        expect(n2g([])).to.deep.equal({})
+        expect(n2g(["x:x", "y:x", "x:x", "x:y"])).to.deep.equal({ x: { x: ["x:x", "x:x"], y: ["x:y"] }, y: { x: ["y:x"] } })
     })
 
     it("3-nested grouper", () => {
         const n3g = nested3Grouper(fragmentAt(0), fragmentAt(1), fragmentAt(2))
-        deepEqual(n3g([]), {})
-        deepEqual(n3g(["x:x:x", "y:x:x", "x:x:x", "x:y:x", "y:x:y", "x:x:y"]), {
+        expect(n3g([])).to.deep.equal({})
+        expect(n3g(["x:x:x", "y:x:x", "x:x:x", "x:y:x", "y:x:y", "x:x:y"])).to.deep.equal({
             x: {
                 x: { x: ["x:x:x", "x:x:x"], y: ["x:x:y"] },
                 y: { x: ["x:y:x"] }
@@ -79,23 +77,14 @@ describe("nested map utils work", () => {
     })
 
     it("flatMapValues", () => {
-        deepEqual(
-            flatMapValues({ x: [0, 1], y: [2, 3] }, (nums, key1) => `${key1}:${sumOfNumbers(nums)}`),
-            ["x:1", "y:5"]
-        )
+        expect(flatMapValues({ x: [0, 1], y: [2, 3] }, (nums, key1) => `${key1}:${sumOfNumbers(nums)}`)).to.deep.equal(["x:1", "y:5"])
     })
 
     it("nestedFlatMap2", () => {
-        deepEqual(
-            nestedFlatMap2({ x: { y: [0, 1], z: [2] }, a: { b: [3, 4] } }, (nums, key1, key2) => `${key1}:${key2}:${sumOfNumbers(nums)}`),
-            ["x:y:1", "x:z:2", "a:b:7"]
-        )
+        expect(nestedFlatMap2({ x: { y: [0, 1], z: [2] }, a: { b: [3, 4] } }, (nums, key1, key2) => `${key1}:${key2}:${sumOfNumbers(nums)}`)).to.deep.equal(["x:y:1", "x:z:2", "a:b:7"])
     })
 
     it("nestedFlatMap3", () => {
-        deepEqual(
-            nestedFlatMap3({ x: { y: { z: [1] } } }, (nums, key1, key2, key3) => `${key1}:${key2}:${key3}:${sumOfNumbers(nums)}`),
-            ["x:y:z:1"]
-        )
+        expect(nestedFlatMap3({ x: { y: { z: [1] } } }, (nums, key1, key2, key3) => `${key1}:${key2}:${key3}:${sumOfNumbers(nums)}`)).to.deep.equal(["x:y:z:1"])
     })
 })

@@ -29,7 +29,7 @@ import {
 } from "@lionweb/class-core"
 
 import { LinkTestConcept, TestAnnotation, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, isUndefined, throws } from "../assertions.js"
+import { expect } from "chai"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
@@ -49,7 +49,7 @@ describe("delta application sets parentage correctly", () => {
 
             applyDelta(delta)
 
-            equal(child.parent, parent)
+            expect(child.parent).to.equal(parent)
         })
     })
 
@@ -62,8 +62,8 @@ describe("delta application sets parentage correctly", () => {
 
         applyDelta(delta)
 
-        equal(child.parent, dstLtc)
-        isUndefined(parent.containment_0_1)
+        expect(child.parent).to.equal(dstLtc)
+        expect(parent.containment_0_1).to.be.undefined
     })
 
     it("child replaced", () => {
@@ -77,8 +77,8 @@ describe("delta application sets parentage correctly", () => {
 
         applyDelta(delta)
 
-        equal(child1.parent, dstParent)
-        isUndefined(child2.parent)
+        expect(child1.parent).to.equal(dstParent)
+        expect(child2.parent).to.be.undefined
     })
 
     it("child deleted", () => {
@@ -89,8 +89,8 @@ describe("delta application sets parentage correctly", () => {
 
         applyDelta(delta)
 
-        isUndefined(child.parent)
-        isUndefined(parent.containment_0_1)
+        expect(child.parent).to.be.undefined
+        expect(parent.containment_0_1).to.be.undefined
     })
 
     it("annotation added", () => {
@@ -100,8 +100,8 @@ describe("delta application sets parentage correctly", () => {
 
         applyDelta(delta)
 
-        equal(annotation.parent, node)
-        deepEqual(node.annotations, [annotation])
+        expect(annotation.parent).to.equal(node)
+        expect(node.annotations).to.deep.equal([annotation])
     })
 
     it("annotation deleted", () => {
@@ -112,8 +112,8 @@ describe("delta application sets parentage correctly", () => {
 
         applyDelta(delta)
 
-        isUndefined(annotation.parent)
-        deepEqual(node.annotations, [])
+        expect(annotation.parent).to.be.undefined
+        expect(node.annotations).to.deep.equal([])
     })
 
     it("reference deleted from wrong index throws", () => {
@@ -124,16 +124,16 @@ describe("delta application sets parentage correctly", () => {
         srcNode.addReference_0_n(targetNode1)
         srcNode.addReference_0_n(targetNode2)
 
-        throws(() => {
+        expect(() => {
             applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode2))
-        }, "index 0 doesn’t match deleted reference")
+        }).to.throw("index 0 doesn’t match deleted reference")
 
-        throws(() => {
+        expect(() => {
             applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 3, targetNode2))
-        }, "index 3 doesn’t match deleted reference")
+        }).to.throw("index 3 doesn’t match deleted reference")
 
         applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode1))
-        deepEqual(srcNode.reference_0_n, [targetNode1, targetNode2])
+        expect(srcNode.reference_0_n).to.deep.equal([targetNode1, targetNode2])
     })
 
 })

@@ -9,19 +9,20 @@ import { libraryModel, libraryReader } from "../instances/library.js"
 import { multiModel, multiReader } from "../instances/multi.js"
 import { minimalLibraryLanguage } from "../languages/minimal-library.js"
 import { multiLanguage } from "../languages/multi.js"
-import { deepEqual, equal } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("inferLanguagesFromChunk", () => {
     const assertLanguagesAreEqual = (language1: Language, language2: Language) => {
         const asSortedJson = (language: Language) => sortedSerializationChunk(serializeLanguagesFor({ languages: [language] }), true)
-        deepEqual(asSortedJson(language1), asSortedJson(language2))
+        expect(asSortedJson(language1)).to.deep.equal(asSortedJson(language2))
     }
     it("should correctly infer the minimal library language from the instance", () => {
         const serializationChunk = serializerWith({ reader: libraryReader })(libraryModel)
 
         const languages = inferLanguagesFromSerializationChunk(serializationChunk)
-        equal(languages.length, 1)
+        expect(languages.length).to.equal(1)
         const inferredLanguage = languages[0]
 
         assertLanguagesAreEqual(inferredLanguage, minimalLibraryLanguage)
@@ -31,7 +32,7 @@ describe("inferLanguagesFromChunk", () => {
         const serializationChunk = serializerWith({ reader: multiReader })(multiModel)
 
         const languages = inferLanguagesFromSerializationChunk(serializationChunk)
-        equal(languages.length, 2)
+        expect(languages.length).to.equal(2)
         const inferredMultiLanguage = languages[0]
         const inferredLibraryLanguage = languages[1]
 
@@ -48,7 +49,7 @@ describe("deriveLikelyPropertyName", () => {
         ["-", "_"].forEach(separator => {
             const propertyKey = ["languageKey", "classifierKey", "propertyKey"].join(separator)
             it(`should derive the property name when using separator '${separator}'`, () => {
-                equal(deriveLikelyPropertyName(propertyKey), "propertyKey")
+                expect(deriveLikelyPropertyName(propertyKey)).to.equal("propertyKey")
             })
         })
     })
@@ -56,7 +57,7 @@ describe("deriveLikelyPropertyName", () => {
     describe("for unsupported formats", () => {
         const propertyKey = "classifierKey$propertyKey"
         it("should return the entire key", () => {
-            equal(deriveLikelyPropertyName(propertyKey), propertyKey)
+            expect(deriveLikelyPropertyName(propertyKey)).to.equal(propertyKey)
         })
     })
 })

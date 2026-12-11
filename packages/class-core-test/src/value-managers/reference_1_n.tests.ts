@@ -20,7 +20,6 @@ import {
     CompositeDelta,
     NodeBase,
     nodeBaseDetailedDeserializerWith,
-    OptionalMultiReferenceValueManager,
     ReferenceAddedDelta,
     ReferenceDeletedDelta,
     RequiredMultiReferenceValueManager,
@@ -33,10 +32,9 @@ import {
     LinkTestConcept,
     TestLanguageBase
 } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, throws } from "../assertions.js"
-import { expect } from "chai"
 import { AccumulatingProblemReporter, metaPointerForFeature } from "@lionweb/core"
 import { LionWebJsonReference } from "@lionweb/json"
+import { expect } from "chai"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
 
@@ -48,16 +46,13 @@ describe("[1..n] reference", () => {
         const node = LinkTestConcept.create("node", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 0)
+        expect(deltas.length).to.equal(0)
 
         // action+check:
-        throws(
-            () => {
-                deepEqual(node.reference_1_n, [])
-            },
-            `can't read required reference "reference_1_n" that's unset on instance of TestLanguage.LinkTestConcept with id=node`
-        )
-        equal(deltas.length, 0)
+        expect(() => {
+                expect(node.reference_1_n).to.deep.equal([])
+            }).to.throw(`can't read required reference "reference_1_n" that's unset on instance of TestLanguage.LinkTestConcept with id=node`)
+        expect(deltas.length).to.equal(0)
     })
 
     it("adding to a [1..n] reference", () => {
@@ -66,28 +61,22 @@ describe("[1..n] reference", () => {
         const src = attachedLinkTestConcept("src", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 1)
+        expect(deltas.length).to.equal(1)
 
         // action+check:
         src.addReference_1_n(dst1)
-        deepEqual(src.reference_1_n, [dst1])
-        equal(dst1.parent, undefined)
-        equal(deltas.length, 2)
-        deepEqual(
-            deltas[1],
-            new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1)
-        )
+        expect(src.reference_1_n).to.deep.equal([dst1])
+        expect(dst1.parent).to.be.undefined
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1))
 
         // action+check:
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)
         src.addReference_1_n(dst2)
-        deepEqual(src.reference_1_n, [dst1, dst2])
-        equal(dst2.parent, undefined)
-        equal(deltas.length, 3)
-        deepEqual(
-            deltas[2],
-            new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2)
-        )
+        expect(src.reference_1_n).to.deep.equal([dst1, dst2])
+        expect(dst2.parent).to.be.undefined
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2))
     })
 
     it("unsetting a [1..n] reference", () => {
@@ -97,17 +86,14 @@ describe("[1..n] reference", () => {
 
         // pre-check:
         src.addReference_1_n(dst)
-        equal(dst.parent, undefined)
-        equal(deltas.length, 2)
+        expect(dst.parent).to.be.undefined
+        expect(deltas.length).to.equal(2)
 
         // action+check:
-        throws(
-            () => {
+        expect(() => {
                 src.removeReference_1_n(dst)
-            },
-            `can't unset required reference "reference_1_n" on instance of TestLanguage.LinkTestConcept with id=src`
-        )
-        equal(deltas.length, 2)
+            }).to.throw(`can't unset required reference "reference_1_n" on instance of TestLanguage.LinkTestConcept with id=src`)
+        expect(deltas.length).to.equal(2)
     })
 
     it("remove a target", () => {
@@ -119,21 +105,18 @@ describe("[1..n] reference", () => {
 
         // pre-check:
         src.addReference_1_n(dst1)
-        equal(dst1.parent, undefined)
+        expect(dst1.parent).to.be.undefined
         src.addReference_1_n(dst2)
-        equal(dst2.parent, undefined)
+        expect(dst2.parent).to.be.undefined
         src.addReference_1_n(dst3)
-        equal(dst3.parent, undefined)
-        equal(deltas.length, 4)
+        expect(dst3.parent).to.be.undefined
+        expect(deltas.length).to.equal(4)
 
         // action+check:
         src.removeReference_1_n(dst2)
-        deepEqual(src.reference_1_n, [dst1, dst3])
-        equal(deltas.length, 5)
-        deepEqual(
-            deltas[4],
-            new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2)
-        )
+        expect(src.reference_1_n).to.deep.equal([dst1, dst3])
+        expect(deltas.length).to.equal(5)
+        expect(deltas[4]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2))
     })
 
     it("trying to remove a target that wasn't in there", () => {
@@ -143,15 +126,15 @@ describe("[1..n] reference", () => {
 
         // pre-check:
         src.addReference_1_n(dst1)
-        equal(dst1.parent, undefined)
-        equal(deltas.length, 2)
+        expect(dst1.parent).to.be.undefined
+        expect(deltas.length).to.equal(2)
 
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)
 
         // action+check:
         src.removeReference_1_n(dst2)
-        equal(deltas.length, 2)
-        deepEqual(src.reference_1_n, [dst1])
+        expect(deltas.length).to.equal(2)
+        expect(src.reference_1_n).to.deep.equal([dst1])
     })
 
     it("moving a reference around", () => {
@@ -165,36 +148,30 @@ describe("[1..n] reference", () => {
         })
 
         // pre-check:
-        equal(deltas.length, 1 + nChildren)
+        expect(deltas.length).to.equal(1 + nChildren)
 
         // action1+check:
         parent.moveReference_1_n(1, 3)
-        deepEqual(parent.reference_1_n, [0, 2, 3, 1, 4].map(child))
-        equal(deltas.length, nChildren + 2)
-        deepEqual(
-            deltas[nChildren + 1],
-            new CompositeDelta([
+        expect(parent.reference_1_n).to.deep.equal([0, 2, 3, 1, 4].map(child))
+        expect(deltas.length).to.equal(nChildren + 2)
+        expect(deltas[nChildren + 1]).to.deep.equal(new CompositeDelta([
                 new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 1, child(1)),
                 new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 2, child(1))
-            ])
-        )
+            ]))
 
         // action2+check:
         parent.moveReference_1_n(3, 1)
-        deepEqual(parent.reference_1_n, [0, 1, 2, 3, 4].map(child))
-        equal(deltas.length, nChildren + 3)
-        deepEqual(
-            deltas[nChildren + 2],
-            new CompositeDelta([
+        expect(parent.reference_1_n).to.deep.equal([0, 1, 2, 3, 4].map(child))
+        expect(deltas.length).to.equal(nChildren + 3)
+        expect(deltas[nChildren + 2]).to.deep.equal(new CompositeDelta([
                 new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 3, child(1)),
                 new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 1, child(1))
-            ])
-        )
+            ]))
 
         // action3+check:
         parent.moveReference_1_n(2, 2)
-        deepEqual(parent.reference_1_n, [0, 1, 2, 3, 4].map(child))
-        equal(deltas.length, nChildren + 3)
+        expect(parent.reference_1_n).to.deep.equal([0, 1, 2, 3, 4].map(child))
+        expect(deltas.length).to.equal(nChildren + 3)
     })
 
     it("replaceAtIndexDirectly replaces the target and resolveInfo at the given index, without emitting a delta", () => {
@@ -202,21 +179,19 @@ describe("[1..n] reference", () => {
         const node2 = LinkTestConcept.create("node2")
         const node3 = LinkTestConcept.create("node3")
         const node4 = LinkTestConcept.create("node4")
-        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+        expect(node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)).to.be.instanceof(RequiredMultiReferenceValueManager)
+        const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
         valueManager.addDirectly(node2, "ri2")  // index = 0
         valueManager.addDirectly(node3)                    // index = 1
-        deepEqual(valueManager.getResolveInfos(), ["ri2", undefined])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", undefined])
 
         // action:
         valueManager.replaceAtIndexDirectly(node4, 1, "ri4")
-        equal(valueManager.getDirectly()[0], node2)
-        equal(valueManager.getDirectly()[1], node4)
-        deepEqual(valueManager.getResolveInfos(), ["ri2", "ri4"])
+        expect(valueManager.getDirectly()[0]).to.equal(node2)
+        expect(valueManager.getDirectly()[1]).to.equal(node4)
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", "ri4"])
 
-        throws(
-            () => valueManager.replaceAtIndexDirectly(node4, 5),
-            `the largest valid index for an array with 2 elements is 1, but got: 5`
-        )
+        expect(() => valueManager.replaceAtIndexDirectly(node4, 5)).to.throw(`the largest valid index for an array with 2 elements is 1, but got: 5`)
     })
 
 })

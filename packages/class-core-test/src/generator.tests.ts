@@ -20,7 +20,8 @@ import { generateApiFromLanguages, generateLanguage } from "@lionweb/class-core-
 import { ConceptModifier, LanguageFactory, LionWebVersions } from "@lionweb/core"
 import { ioLionWebMpsSpecificLanguage } from "@lionweb/io-lionweb-mps-specific"
 import { concatenator } from "@lionweb/ts-utils"
-import { isTrue } from "./assertions.js"
+
+import { expect } from "chai"
 
 describe(`class-core generator`, () => {
 
@@ -37,9 +38,9 @@ describe(`class-core generator`, () => {
 
         const languageFile = languageFileFor(factory.language, lionWebVersion, { verbose: false, genericImportLocation: "@lionweb/class-core", sortByName: false, semicolons: false })
         const matchExtendsNode = languageFile.match(/export class ConceptExtendingNode extends ([A-Za-z.$]+) \{/)
-        isTrue(matchExtendsNode !== null && matchExtendsNode[1] === "$lwClassCore.NodeBase")
+        expect(matchExtendsNode !== null && matchExtendsNode[1] === "$lwClassCore.NodeBase").to.be.true
         const matchExtendsNothing = languageFile.match(/export class ConceptExtendingNothing extends ([A-Za-z.$]+) \{/)
-        isTrue(matchExtendsNothing !== null && matchExtendsNothing[1] === "$lwClassCore.NodeBase")
+        expect(matchExtendsNothing !== null && matchExtendsNothing[1] === "$lwClassCore.NodeBase").to.be.true
     })
 
     it(`reference on a classifier refers to Node => the Node type is used instead of INodeBase`, () => {
@@ -52,8 +53,8 @@ describe(`class-core generator`, () => {
         factory.reference(AnInterface, "ref").ofType(node)
 
         const languageFile = languageFileFor(factory.language, lionWebVersion, { verbose: false, genericImportLocation: "@lionweb/class-core", sortByName: false, semicolons: false })
-        isTrue(languageFile.match(/<\$lwClassCore\.INodeBase>/) === null, "found <INodeBase>")
-        isTrue(languageFile.match(/<\$lwCore\.Node>/) !== null, "didn’t find <Node>")
+        expect(languageFile.match(/<\$lwClassCore\.INodeBase>/) === null, "found <INodeBase>").to.be.true
+        expect(languageFile.match(/<\$lwCore\.Node>/) !== null, "didn’t find <Node>").to.be.true
     })
 
     it(`generate API for: LionCore, LionCore-builtins, and io.lionweb.mps.specific`, () => {

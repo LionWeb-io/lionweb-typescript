@@ -30,7 +30,7 @@ import {
     TestAnnotation,
     TestPartition
 } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, isUndefined, throws } from "../assertions.js"
+import { expect } from "chai"
 
 
 describe("annotations", () => {
@@ -39,8 +39,8 @@ describe("annotations", () => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()
         const ltc = LinkTestConcept.create("ltc", receiveDelta)
         TestAnnotation.create("anno", receiveDelta)
-        equal(deltas.length, 0)
-        deepEqual(ltc.annotations, [])
+        expect(deltas.length).to.equal(0)
+        expect(ltc.annotations).to.deep.equal([])
     })
 
     it("adding an annotation", () => {
@@ -50,17 +50,17 @@ describe("annotations", () => {
         const annotation = TestAnnotation.create("anno", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 1)
+        expect(deltas.length).to.equal(1)
 
         // action:
         ltc.addAnnotation(annotation)
 
         // assert:
-        deepEqual(ltc.annotations, [annotation])
-        equal(annotation.parent, ltc)
-        equal(annotation.containment, null)
-        equal(deltas.length, 2)
-        deepEqual(deltas[1], new AnnotationAddedDelta(ltc, 0, annotation))
+        expect(ltc.annotations).to.deep.equal([annotation])
+        expect(annotation.parent).to.equal(ltc)
+        expect(annotation.containment).to.be.null
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new AnnotationAddedDelta(ltc, 0, annotation))
     })
 
     it("removing an annotation", () => {
@@ -71,17 +71,17 @@ describe("annotations", () => {
         ltc.addAnnotation(annotation)
 
         // pre-check:
-        deepEqual(ltc.annotations, [annotation])
-        equal(deltas.length, 2)
+        expect(ltc.annotations).to.deep.equal([annotation])
+        expect(deltas.length).to.equal(2)
 
         // action:
         ltc.removeAnnotation(annotation)
 
         // assert:
-        equal(ltc.annotations.length, 0)
-        equal(annotation.parent, null)
-        equal(deltas.length, 3)
-        deepEqual(deltas[2], new AnnotationDeletedDelta(ltc, 0, annotation))
+        expect(ltc.annotations.length).to.equal(0)
+        expect(annotation.parent).to.be.undefined
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new AnnotationDeletedDelta(ltc, 0, annotation))
     })
 
     it("deleting an annotation that’s not contained through the value manager does nothing", () => {
@@ -90,13 +90,13 @@ describe("annotations", () => {
         const annotation = TestAnnotation.create("annotation", receiveDelta)
 
         // pre-check:
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
 
         // action:
         partition.removeAnnotation(annotation)
 
         // assert:
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
     })
 
 
@@ -110,19 +110,19 @@ describe("annotations", () => {
         ltc.addAnnotation(annotation1)
 
         // pre-check:
-        deepEqual(ltc.annotations, [annotation0, annotation1])
-        equal(deltas.length, 3)
+        expect(ltc.annotations).to.deep.equal([annotation0, annotation1])
+        expect(deltas.length).to.equal(3)
 
         // action:
         const annotation2 = TestAnnotation.create("annotation2", receiveDelta)
         ltc.insertAnnotationAtIndex(annotation2, 1)
 
         // assert:
-        deepEqual(ltc.annotations, [annotation0, annotation2, annotation1])
-        equal(annotation2.parent, ltc)
-        equal(annotation2.containment, null)
-        equal(deltas.length, 4)
-        deepEqual(deltas[3], new AnnotationAddedDelta(ltc, 1, annotation2))
+        expect(ltc.annotations).to.deep.equal([annotation0, annotation2, annotation1])
+        expect(annotation2.parent).to.equal(ltc)
+        expect(annotation2.containment).to.be.null
+        expect(deltas.length).to.equal(4)
+        expect(deltas[3]).to.deep.equal(new AnnotationAddedDelta(ltc, 1, annotation2))
     })
 
     it("inserting an annotation at a wrong index", () => {
@@ -132,18 +132,18 @@ describe("annotations", () => {
         const annotation = TestAnnotation.create("annotation", receiveDelta)
 
         // pre-check:
-        deepEqual(ltc.annotations, [])
-        equal(deltas.length, 1)
+        expect(ltc.annotations).to.deep.equal([])
+        expect(deltas.length).to.equal(1)
 
         // assert:
-        throws(() => {
+        expect(() => {
             // action:
             ltc.insertAnnotationAtIndex(annotation, 1)
-        }, `the largest valid insert index for an array with 0 elements is 0, but got: 1`)
-        throws(() => {
+        }).to.throw(`the largest valid insert index for an array with 0 elements is 0, but got: 1`)
+        expect(() => {
             // action:
             ltc.insertAnnotationAtIndex(annotation, -1)
-        }, `an array index must be a non-negative integer, but got: -1`)
+        }).to.throw(`an array index must be a non-negative integer, but got: -1`)
     })
 
     it("moving an annotation between parents", () => {
@@ -155,22 +155,22 @@ describe("annotations", () => {
         const dstLtc = attachedLinkTestConcept("dstLtc", receiveDelta)
 
         // pre-check:
-        deepEqual(srcLtc.annotations, [annotation])
-        equal(annotation.parent, srcLtc)
-        equal(annotation.containment, null)
-        deepEqual(dstLtc.annotations, [])
-        equal(deltas.length, 3)
+        expect(srcLtc.annotations).to.deep.equal([annotation])
+        expect(annotation.parent).to.equal(srcLtc)
+        expect(annotation.containment).to.be.null
+        expect(dstLtc.annotations).to.deep.equal([])
+        expect(deltas.length).to.equal(3)
 
         // action:
         dstLtc.addAnnotation(annotation)
 
         // assert:
-        deepEqual(srcLtc.annotations, [])
-        deepEqual(dstLtc.annotations, [annotation])
-        equal(annotation.parent, dstLtc)
-        equal(annotation.containment, null)
-        equal(deltas.length, 4)
-        deepEqual(deltas[3], new AnnotationMovedFromOtherParentDelta(srcLtc, 0, dstLtc, 0, annotation))
+        expect(srcLtc.annotations).to.deep.equal([])
+        expect(dstLtc.annotations).to.deep.equal([annotation])
+        expect(annotation.parent).to.equal(dstLtc)
+        expect(annotation.containment).to.be.null
+        expect(deltas.length).to.equal(4)
+        expect(deltas[3]).to.deep.equal(new AnnotationMovedFromOtherParentDelta(srcLtc, 0, dstLtc, 0, annotation))
     })
 
     it("replacing an annotation", () => {
@@ -182,17 +182,17 @@ describe("annotations", () => {
         const annotation2 = TestAnnotation.create("annotation2", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 2)
+        expect(deltas.length).to.equal(2)
 
         // action:
         ltc.replaceAnnotationAtIndex(annotation2, 0)
 
         // assert:
-        deepEqual(ltc.annotations, [annotation2])
-        isUndefined(annotation1.parent)
-        equal(annotation1.containment, null)
-        equal(deltas.length, 3)
-        deepEqual(deltas[2], new AnnotationReplacedDelta(ltc, 0, annotation1, annotation2))
+        expect(ltc.annotations).to.deep.equal([annotation2])
+        expect(annotation1.parent).to.be.undefined
+        expect(annotation1.containment).to.be.undefined
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new AnnotationReplacedDelta(ltc, 0, annotation1, annotation2))
     })
 
     it("moving an annotation", () => {
@@ -206,12 +206,12 @@ describe("annotations", () => {
         })
 
         // pre-check:
-        equal(deltas.length, nAnnotations + 1)
+        expect(deltas.length).to.equal(nAnnotations + 1)
 
         // action:
         ltc.moveAnnotation(3, 2)
 
-        deepEqual(ltc.annotations, [
+        expect(ltc.annotations).to.deep.equal([
             annotations[0],
             annotations[1],
             annotations[2],
@@ -220,8 +220,8 @@ describe("annotations", () => {
             annotations[3],
             annotations[6]
         ])
-        equal(deltas.length, nAnnotations + 2)
-        deepEqual(deltas[deltas.length - 1], new AnnotationMovedInSameParentDelta(ltc, 3, 2, annotations[3]))
+        expect(deltas.length).to.equal(nAnnotations + 2)
+        expect(deltas[deltas.length - 1]).to.deep.equal(new AnnotationMovedInSameParentDelta(ltc, 3, 2, annotations[3]))
     })
 
 })

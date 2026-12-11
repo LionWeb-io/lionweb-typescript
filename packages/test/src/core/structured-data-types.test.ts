@@ -31,7 +31,7 @@ import { concatenator, lastOf } from "@lionweb/ts-utils"
 
 import { expect } from "chai"
 import { Amount, ComplexNumber, Decimal, FaultySDT, languageWithSDTs } from "../languages/with-SDTs.js"
-import { deepEqual, equal, isTrue } from "../test-utils/assertions.js"
+
 import {
     decimal42,
     eur42NonDigital,
@@ -46,17 +46,17 @@ describe("structured data types", () => {
     it("roundtrip (de-)serialization of M2: Language-with-SDTs", () => {
         const serialization = serializeLanguagesFor({ lionWebVersion: LionWebVersions.v2024_1, languages: [languageWithSDTs] })
         const deserialization = deserializeLanguagesFrom({ serializationChunk: serialization, lionWebVersion: LionWebVersions.v2024_1 })
-        deepEqual(deserialization.length, 1)
-        deepEqual(deserialization[0], languageWithSDTs)
+        expect(deserialization.length).to.deep.equal(1)
+        expect(deserialization[0]).to.deep.equal(languageWithSDTs)
         const language = deserialization[0]
         const entity1 = language.entities[1]
-        isTrue(entity1 instanceof StructuredDataType)
+        expect(entity1).to.be.instanceof(StructuredDataType)
         const sdt1 = entity1 as StructuredDataType
-        deepEqual(sdt1.name, "Amount")
-        deepEqual(sdt1.fields.length, 3)
+        expect(sdt1.name).to.deep.equal("Amount")
+        expect(sdt1.fields.length).to.deep.equal(3)
         const field1 = sdt1.fields[0]
-        deepEqual(field1.name, "value")
-        deepEqual(field1.type, LionWebVersions.v2024_1.builtinsFacade.primitiveTypes.integerDataType)
+        expect(field1.name).to.deep.equal("value")
+        expect(field1.type).to.deep.equal(LionWebVersions.v2024_1.builtinsFacade.primitiveTypes.integerDataType)
     })
 
     const serialized = structuredDataSerializer(simpleDataSerializer)
@@ -65,11 +65,11 @@ describe("structured data types", () => {
     const checkSerializationRoundtrip = (structuredData: StructuredData, structuredDataType: StructuredDataType, expectedSerialization: StructuredData) => {
         const accumulator = new AccumulatingProblemReporter()
         const serialization = serialized(structuredDataType, structuredData, accumulator)
-        deepEqual(serialization, expectedSerialization)
-        equal(accumulator.allProblems.length, 0)
+        expect(serialization).to.deep.equal(expectedSerialization)
+        expect(accumulator.allProblems.length).to.equal(0)
         const deserialization = deserialized(structuredDataType, serialization, accumulator)
-        deepEqual(deserialization, structuredData)
-        equal(accumulator.allProblems.length, 0)
+        expect(deserialization).to.deep.equal(structuredData)
+        expect(accumulator.allProblems.length).to.equal(0)
     }
 
     it("roundtrip (de-)serialization (as structured JSON) of an M1: Amount 42 EUR non-digital", () => {
@@ -110,10 +110,7 @@ describe("structured data types", () => {
     const assertSerializationProblems = (structuredDataType: StructuredDataType, json: StructuredData, ...expectedProblems: string[]) => {
         const accumulator = new AccumulatingProblemReporter()
         serialized(structuredDataType, json, accumulator)
-        deepEqual(
-            accumulator.allProblems,
-            expectedProblems
-        )
+        expect(accumulator.allProblems).to.deep.equal(expectedProblems)
     }
 
     it("serialization reports invalid field values", () => {
@@ -153,10 +150,7 @@ describe("structured data types", () => {
     const assertDeserializationProblems = (structuredDataType: StructuredDataType, json: StructuredData, ...expectedProblems: string[]) => {
         const accumulator = new AccumulatingProblemReporter()
         deserialized(structuredDataType, json, accumulator)
-        deepEqual(
-            accumulator.allProblems,
-            expectedProblems
-        )
+        expect(accumulator.allProblems).to.deep.equal(expectedProblems)
     }
 
     it("deserialization reports invalid field values [1/2]", () => {

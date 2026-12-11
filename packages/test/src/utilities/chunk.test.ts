@@ -18,7 +18,8 @@
 import { LionWebVersions } from "@lionweb/core"
 import { looksLikeSerializedLanguages } from "@lionweb/utilities"
 
-import { isFalse, isTrue, throws } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 
 describe("looksLikeSerializedLanguages", () => {
@@ -33,7 +34,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isTrue(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.true
         })
 
         it("returns true for a chunk with multiple languages including LionCore", () => {
@@ -45,7 +46,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isTrue(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.true
         })
 
         it("returns true for a chunk with LionCore language when specific version is provided", () => {
@@ -56,7 +57,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isTrue(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1))
+            expect(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1)).to.be.true
         })
 
     })
@@ -64,30 +65,30 @@ describe("looksLikeSerializedLanguages", () => {
     describe("with invalid serialization chunks", () => {
 
         it("returns false for undefined input", () => {
-            isFalse(looksLikeSerializedLanguages(undefined))
+            expect(looksLikeSerializedLanguages(undefined)).to.be.false
         })
 
         it("returns false for string input", () => {
-            isFalse(looksLikeSerializedLanguages("string"))
+            expect(looksLikeSerializedLanguages("string")).to.be.false
         })
 
         it("returns false for number input", () => {
-            isFalse(looksLikeSerializedLanguages(123))
+            expect(looksLikeSerializedLanguages(123)).to.be.false
         })
 
         it("returns false for boolean input", () => {
-            isFalse(looksLikeSerializedLanguages(true))
+            expect(looksLikeSerializedLanguages(true)).to.be.false
         })
 
         it("returns false for array input", () => {
-            isFalse(looksLikeSerializedLanguages([]))
+            expect(looksLikeSerializedLanguages([])).to.be.false
         })
 
         it("throws for null input", () => {
             // Note: This is a known issue in the isRecord function - null passes typeof check
             // The function should handle this, but currently it throws
             // This test documents the current behavior
-            throws(() => looksLikeSerializedLanguages(null), TypeError)
+            expect(() => looksLikeSerializedLanguages(null)).to.throw(TypeError)
         })
 
         it("returns false when languages property is missing", () => {
@@ -95,7 +96,7 @@ describe("looksLikeSerializedLanguages", () => {
                 serializationFormatVersion: "2023.1",
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.false
         })
 
         it("returns false when languages property is not an array", () => {
@@ -104,7 +105,7 @@ describe("looksLikeSerializedLanguages", () => {
                 languages: "not an array",
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.false
         })
 
         it("returns false when languages array is empty", () => {
@@ -113,7 +114,7 @@ describe("looksLikeSerializedLanguages", () => {
                 languages: [],
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.false
         })
 
         it("returns false when languages array contains non-objects", () => {
@@ -122,7 +123,7 @@ describe("looksLikeSerializedLanguages", () => {
                 languages: ["not a language"],
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.false
         })
 
         it("returns false for a chunk without LionCore language", () => {
@@ -133,7 +134,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.false
         })
 
         it("returns false for a chunk with wrong serialization format version", () => {
@@ -144,7 +145,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.false
         })
 
         it("returns false for a chunk with LionCore language but wrong version", () => {
@@ -155,7 +156,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk))
+            expect(looksLikeSerializedLanguages(chunk)).to.be.false
         })
 
     })
@@ -170,7 +171,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isTrue(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1))
+            expect(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1)).to.be.true
         })
 
         it("returns false for non-matching version", () => {
@@ -181,7 +182,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1))
+            expect(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1)).to.be.false
         })
 
         it("returns false for matching version but wrong LionCore language", () => {
@@ -192,7 +193,7 @@ describe("looksLikeSerializedLanguages", () => {
                 ],
                 nodes: []
             }
-            isFalse(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1))
+            expect(looksLikeSerializedLanguages(chunk, LionWebVersions.v2023_1)).to.be.false
         })
 
     })

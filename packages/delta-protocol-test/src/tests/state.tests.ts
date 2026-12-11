@@ -44,7 +44,7 @@ describe("message-related client state", () => {
         const state = newSimpleTestState()
 
         expect(state.signedOn).to.equal(false)
-        expect(state.participationId).to.equal(undefined)
+        expect(state.participationId).to.be.undefined
 
         state.signOnWith("participation-A")
 
@@ -54,7 +54,7 @@ describe("message-related client state", () => {
         state.signOff()
 
         expect(state.signedOn).to.equal(false)
-        expect(state.participationId).to.equal(undefined)
+        expect(state.participationId).to.be.undefined
     })
 
     it("updates the lastReceivedSequenceNumber", () => {

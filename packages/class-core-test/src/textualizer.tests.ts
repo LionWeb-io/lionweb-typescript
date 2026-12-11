@@ -19,7 +19,7 @@ import { LinkTestConcept } from "@lionweb/class-core-test-language"
 import { isINamed, referenceToSet, UnresolvedReference } from "@lionweb/core"
 import { asTreeTextWith } from "@lionweb/class-core"
 
-import { equal } from "./assertions.js"
+import { expect } from "chai"
 
 
 describe("textualizer", () => {
@@ -37,7 +37,7 @@ describe("textualizer", () => {
         const text = asTreeTextWith((node) =>
             isINamed(node) ? node.name : node.id
         )([node])
-        equal(text, `LinkTestConcept (id: node)
+        expect(text).to.equal(`LinkTestConcept (id: node)
     containment_0_1: <not set>
     containment_0_n: <none>
     containment_1: <not set>

@@ -18,7 +18,7 @@
 import { deepDuplicatorFor } from "@lionweb/class-core"
 
 import { LinkTestConcept, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { equal, isTrue, notEqual } from "./assertions.js"
+import { expect } from "chai"
 
 
 describe("deep-duplication", () => {
@@ -31,14 +31,14 @@ describe("deep-duplication", () => {
 
         const parentDuplicate = deepDuplicatorFor([TestLanguageBase.INSTANCE], originalNode => originalNode.id + "-copied")(parent)[0]
 
-        equal(parentDuplicate.id, "parent-copied")
-        notEqual(parentDuplicate, parent)
-        isTrue(parentDuplicate instanceof LinkTestConcept)
+        expect(parentDuplicate.id).to.equal("parent-copied")
+        expect(parentDuplicate).to.not.equal(parent)
+        expect(parentDuplicate).to.be.instanceof(LinkTestConcept)
         // deep-duplicated reference to node not contained by the node that’s deep-duplicated, keeps pointing to the original node:
-        equal((parentDuplicate as LinkTestConcept).reference_0_1, child1)
+        expect((parentDuplicate as LinkTestConcept).reference_0_1).to.equal(child1)
         // child of deep-duplicated node is deep-duplicated as well:
-        notEqual((parentDuplicate as LinkTestConcept).containment_0_1, child2)
-        equal((parentDuplicate as LinkTestConcept).containment_0_1?.id, "child2-copied")
+        expect((parentDuplicate as LinkTestConcept).containment_0_1).to.not.equal(child2)
+        expect((parentDuplicate as LinkTestConcept).containment_0_1?.id).to.equal("child2-copied")
     })
 })
 

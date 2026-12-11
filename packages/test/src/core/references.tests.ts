@@ -1,24 +1,22 @@
 import { isReferenceToSet, isUnresolvedReference, referenceToSet, UnresolvedReference } from "@lionweb/core"
-import { deepEqual, isTrue, throws } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 describe("reference", () => {
 
     it("an unset reference is recognized", () => {
-        isTrue(isReferenceToSet(referenceToSet))
-        deepEqual(referenceToSet, referenceToSet)
+        expect(isReferenceToSet(referenceToSet)).to.be.true
+        expect(referenceToSet).to.deep.equal(referenceToSet)
     })
 
     it("an unresolved reference is recognized", () => {
-        isTrue(isUnresolvedReference(new UnresolvedReference("foo", "bar")))
+        expect(isUnresolvedReference(new UnresolvedReference("foo", "bar"))).to.be.true
     })
 
     it("can’t create an unresolved reference without data", () => {
-        throws(
-            () => {
+        expect(() => {
                 new UnresolvedReference(undefined, undefined)
-            },
-            `either targetId or resolveInfo have to be given for an unresolved reference`
-        )
+            }).to.throw(`either targetId or resolveInfo have to be given for an unresolved reference`)
     })
 
 })

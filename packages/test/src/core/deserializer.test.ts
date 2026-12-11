@@ -21,7 +21,7 @@ import { BaseNode } from "../instances/base.js"
 import { libraryWriter } from "../instances/library.js"
 import { libraryLanguage } from "../languages/library.js"
 import { datePrimitiveType, libraryWithDatesLanguage } from "../languages/libraryWithDates.js"
-import { deepEqual, equal, isTrue } from "../test-utils/assertions.js"
+
 import { concatenator, lastOf, StringsMapper } from "@lionweb/ts-utils"
 
 
@@ -71,7 +71,7 @@ describe("deserialization", () => {
             ]
         }
         const deserialization = deserializerWith({ writer: libraryWriter, languages: [libraryLanguage] })(serializationChunk)
-        deepEqual(deserialization, [
+        expect(deserialization).to.deep.equal([
             {
                 id: "1",
                 classifier: "Library",
@@ -114,10 +114,8 @@ describe("deserialization", () => {
                 }
             ]
         }
-        deepEqual(
-            deserializerWith({ writer: libraryWithDatesWriter, languages: [libraryWithDatesLanguage] })(serializationChunk),
-            [] // because instantiation fails, but instantiation is effectively a flatmap
-        )
+        // because instantiation fails, but instantiation is effectively a flatmap:
+        expect(deserializerWith({ writer: libraryWithDatesWriter, languages: [libraryWithDatesLanguage] })(serializationChunk)).to.deep.equal([])
     })
 
     it("deserializes node with custom primitive type, works when registering custom deserializer", () => {
@@ -191,7 +189,7 @@ describe("deserialization", () => {
                 }
             ]
         }
-        deepEqual(deserializerWith({ writer: dynamicWriter, languages: [] })(serializationChunk), [])
+        expect(deserializerWith({ writer: dynamicWriter, languages: [] })(serializationChunk)).to.deep.equal([])
     })
 
     const idAndKeyGenerator: StringsMapper = (...names) => names.length === 1 ? names[0] : names.slice(1).join("-")
@@ -243,18 +241,18 @@ describe("deserialization", () => {
 
         const problemReporter = new AggregatingProblemReporter()
         const model = deserializerWith({ writer: dynamicWriter, languages: [someLanguage], problemReporter })(serializationChunk)
-        deepEqual(Object.entries(problemReporter.allProblems()), [
+        expect(Object.entries(problemReporter.allProblems())).to.deep.equal([
             [
                 `couldn't resolve the target with id="bar" (and resolveInfo="unresolvable bar") of a "aReference" reference on the node with id=foo`,
                 1
             ]
         ])
-        equal(model.length, 1)
+        expect(model.length).to.equal(1)
         const ref = model[0].settings[aReference.key]
-        isTrue(ref instanceof UnresolvedReference)
+        expect(ref).to.be.instanceof(UnresolvedReference)
         const {targetId, resolveInfo} = ref as UnresolvedReference
-        equal(targetId, "bar")
-        equal(resolveInfo, "unresolvable bar")
+        expect(targetId).to.equal("bar")
+        expect(resolveInfo).to.equal("unresolvable bar")
     })
 
     it("aggregates problems", () => {
@@ -271,7 +269,7 @@ describe("deserialization", () => {
             } as unknown as LionWebJsonChunk,
         )
         problemReporter.reportAllProblemsOnConsole(true)
-        deepEqual(Object.entries(problemReporter.allProblems()), [
+        expect(Object.entries(problemReporter.allProblems())).to.deep.equal([
             [
                 `can't deserialize from serialization format other than version "${LionWebVersions.v2023_1.serializationFormatVersion}" - assuming that version`,
                 1
@@ -316,13 +314,13 @@ describe("deserialization", () => {
 
         const problemReporter = new AggregatingProblemReporter()
         const model = deserializerWith({ writer: dynamicWriter, languages: [someLanguage], problemReporter })(serializationChunk)
-        deepEqual(Object.entries(problemReporter.allProblems()), [
+        expect(Object.entries(problemReporter.allProblems())).to.deep.equal([
             [
                 `child with id=bar doesn’t reside in this serialization chunk, so can’t add it to containment aContainment on node with id=foo`,
                 1
             ]
         ])
-        equal(model[0].settings[aContainment.key], undefined)
+        expect(model[0].settings[aContainment.key]).to.be.undefined
     })
 
     it("deserializeLanguagesFrom doesn’t clutter dependsOn", () => {
@@ -337,8 +335,8 @@ describe("deserialization", () => {
         const langChunk = serializeLanguagesFor({ languages: [lang] })
         const [deserializedLang] = deserializeLanguagesFrom({ serializationChunk: langChunk, dependentLanguages: [deserializedBase] })
 
-        deepEqual(deserializedLang.dependsOn.filter(isResolvedReference).map(nameOf), ["Base"])
-        isTrue(JSON.stringify(serializeLanguagesFor({ languages: [deserializedLang] })) === JSON.stringify(langChunk))
+        expect(deserializedLang.dependsOn.filter(isResolvedReference).map(nameOf)).to.deep.equal(["Base"])
+        expect(JSON.stringify(serializeLanguagesFor({ languages: [deserializedLang] })) === JSON.stringify(langChunk)).to.be.true
     })
 
 })

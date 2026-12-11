@@ -17,7 +17,7 @@
 
 import { action, makeObservable, observable, observe, when } from "mobx"
 
-import { fail, isTrue } from "./assertions.js"
+import { expect } from "chai"
 
 
 describe("MobX", () => {
@@ -45,7 +45,7 @@ describe("MobX", () => {
         const instance = new SomeClass()
         observe(instance, (change) => {
             console.dir(change)
-            fail("saw object changing")
+            expect.fail("saw object changing")
         }/*, true: causes an error right away: "[MobX] `observe` doesn't support the fire immediately property for observable objects." */)
         instance.value = "bar"
         done()
@@ -58,7 +58,7 @@ describe("MobX", () => {
         action(() => {
             instance.value = "bar"
         })()
-        isTrue(sawChange)
+        expect(sawChange).to.be.true
         done()
     })
 

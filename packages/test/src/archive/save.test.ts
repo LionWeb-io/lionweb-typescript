@@ -1,9 +1,16 @@
-import { assert } from "chai"
-
 import { ArchiveEntry, encodeChunk, loadArchive, saveArchive } from "@lionweb/archive"
-import { bobsLibrary, fileNamesIn, libraryLanguage, readBytes, textOfFileIn, withoutEmptyFeatures, zipOf } from "./helpers.js"
 
-const { deepEqual, equal } = assert
+import {
+    bobsLibrary,
+    fileNamesIn,
+    libraryLanguage,
+    readBytes,
+    textOfFileIn,
+    withoutEmptyFeatures,
+    zipOf
+} from "./helpers.js"
+import { expect } from "chai"
+
 
 describe("saving of archives", () => {
     it("saves an archive in the snapshot layout that loads back the same", async () => {
@@ -20,10 +27,10 @@ describe("saving of archives", () => {
             type: "uint8array"
         })
         const reloaded = await loadArchive(saved)
-        equal(reloaded.layout, "snapshot")
-        deepEqual(reloaded.partitions, original.partitions)
-        deepEqual(reloaded.otherFiles, ["README.md"])
-        equal(await textOfFileIn(saved, "README.md"), "# Hi")
+        expect(reloaded.layout).to.equal("snapshot")
+        expect(reloaded.partitions).to.deep.equal(original.partitions)
+        expect(reloaded.otherFiles).to.deep.equal(["README.md"])
+        expect(await textOfFileIn(saved, "README.md")).to.equal("# Hi")
     })
 
     it("copies the stored bytes of copied partitions, and encodes the others", async () => {
@@ -32,8 +39,8 @@ describe("saving of archives", () => {
         original.partitions.forEach(partition => (partition.chunk.nodes[0].id = "changed"))
         const [a, b] = original.partitions
         const reloaded = await loadArchive(await saveArchive({ partitions: [{ copy: a }, b], type: "uint8array" }), { validate: false })
-        equal(reloaded.partitions[0].chunk.nodes[0].id, "bl")
-        equal(reloaded.partitions[1].chunk.nodes[0].id, "changed")
+        expect(reloaded.partitions[0].chunk.nodes[0].id).to.equal("bl")
+        expect(reloaded.partitions[1].chunk.nodes[0].id).to.equal("changed")
     })
 
     it("encodes new partitions in their format, keeping empty features by default", async () => {
@@ -42,7 +49,7 @@ describe("saving of archives", () => {
             { name: "language.json", format: "json", chunk: libraryLanguage }
         ]
         const reloaded = await loadArchive(await saveArchive({ partitions, type: "uint8array" }))
-        deepEqual(reloaded.partitions, partitions)
+        expect(reloaded.partitions).to.deep.equal(partitions)
     })
 
     it("makes names unique, and renames copied partitions when asked", async () => {
@@ -56,7 +63,7 @@ describe("saving of archives", () => {
             ],
             type: "uint8array"
         })
-        deepEqual(await fileNamesIn(saved), ["library.json", "library-2.json", "Library-3.json", "renamed.json"])
+        expect(await fileNamesIn(saved)).to.deep.equal(["library.json", "library-2.json", "Library-3.json", "renamed.json"])
     })
 
     it("saves a LionWeb Archive equivalent to the one written by LionWeb Java", async () => {
@@ -66,17 +73,17 @@ describe("saving of archives", () => {
             partitions: [{ name: "bobslibrary.json", format: "json", chunk: bobsLibrary }],
             type: "uint8array"
         })
-        deepEqual(await fileNamesIn(saved), ["metadata/metadata.properties", "languages/library.binpb", "partitions/bl.binpb"])
-        equal(await textOfFileIn(saved, "metadata/metadata.properties"), "LionWeb-Version=2023.1\n")
+        expect(await fileNamesIn(saved)).to.deep.equal(["metadata/metadata.properties", "languages/library.binpb", "partitions/bl.binpb"])
+        expect(await textOfFileIn(saved, "metadata/metadata.properties")).to.equal("LionWeb-Version=2023.1\n")
 
         const reloaded = await loadArchive(saved)
         const byJava = await loadArchive(readBytes("src/archive/fixtures/jvm/bobslibrary.lwa"))
-        equal(reloaded.layout, "lwa")
-        equal(reloaded.lionWebVersion, "2023.1")
-        deepEqual(reloaded.partitions, byJava.partitions)
-        deepEqual(reloaded.partitions[0].chunk, withoutEmptyFeatures(bobsLibrary))
-        deepEqual(reloaded.languages, byJava.languages)
-        deepEqual(reloaded.diagnostics, [])
+        expect(reloaded.layout).to.equal("lwa")
+        expect(reloaded.lionWebVersion).to.equal("2023.1")
+        expect(reloaded.partitions).to.deep.equal(byJava.partitions)
+        expect(reloaded.partitions[0].chunk).to.deep.equal(withoutEmptyFeatures(bobsLibrary))
+        expect(reloaded.languages).to.deep.equal(byJava.languages)
+        expect(reloaded.diagnostics).to.deep.equal([])
     })
 
     it("stores the entries of a LionWeb Archive without compression by default, as LionWeb Java does", async () => {
@@ -87,7 +94,7 @@ describe("saving of archives", () => {
         })
         // Only an uncompressed entry holds the encoded chunk verbatim:
         const encoded = encodeChunk(bobsLibrary, { omitEmptyFeatures: true })
-        assert.isTrue(Buffer.from(saved).includes(Buffer.from(encoded)))
+        expect(Buffer.from(saved).includes(Buffer.from(encoded))).to.be.true
     })
 
     it("converts a LionWeb Archive to the snapshot layout and back", async () => {
@@ -99,11 +106,8 @@ describe("saving of archives", () => {
                 type: "uint8array"
             })
         )
-        equal(asSnapshot.layout, "snapshot")
-        deepEqual(
-            asSnapshot.partitions.map(partition => partition.name),
-            ["languages/library.binpb", "partitions/bl.binpb"]
-        )
+        expect(asSnapshot.layout).to.equal("snapshot")
+        expect(asSnapshot.partitions.map(partition => partition.name)).to.deep.equal(["languages/library.binpb", "partitions/bl.binpb"])
         const backAsLwa = await loadArchive(
             await saveArchive({
                 layout: "lwa",
@@ -112,8 +116,8 @@ describe("saving of archives", () => {
                 type: "uint8array"
             })
         )
-        deepEqual(backAsLwa.partitions, byJava.partitions)
-        deepEqual(backAsLwa.languages, byJava.languages)
+        expect(backAsLwa.partitions).to.deep.equal(byJava.partitions)
+        expect(backAsLwa.languages).to.deep.equal(byJava.languages)
     })
 
     it("refuses a LionWeb Archive whose version cannot be determined", async () => {
@@ -131,10 +135,10 @@ describe("saving of archives", () => {
         } catch (error) {
             message = (error as Error).message
         }
-        equal(message, "Cannot store chunks of different serialization format versions (2023.1, 2024.1) in one LionWeb Archive")
+        expect(message).to.equal("Cannot store chunks of different serialization format versions (2023.1, 2024.1) in one LionWeb Archive")
 
         const empty = await loadArchive(await saveArchive({ layout: "lwa", partitions: [], lionWebVersion: "2024.1", type: "uint8array" }))
-        equal(empty.lionWebVersion, "2024.1")
+        expect(empty.lionWebVersion).to.equal("2024.1")
     })
 
     it("returns a Blob when asked, and reports progress", async () => {
@@ -144,8 +148,8 @@ describe("saving of archives", () => {
             type: "blob",
             onProgress: percent => percents.push(percent)
         })
-        assert.isTrue(blob instanceof Blob)
-        equal((await loadArchive(blob)).partitions.length, 1)
-        equal(percents[percents.length - 1], 100)
+        expect(blob).to.be.instanceof(Blob)
+        expect((await loadArchive(blob)).partitions.length).to.equal(1)
+        expect(percents[percents.length - 1]).to.equal(100)
     })
 })

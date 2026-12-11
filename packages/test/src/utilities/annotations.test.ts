@@ -2,7 +2,8 @@ import { LionWebVersions } from "@lionweb/core"
 import { LionWebJsonChunk } from "@lionweb/json"
 import { withoutAnnotations } from "@lionweb/utilities"
 
-import { deepEqual } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 describe("annotation remover", () => {
     it("removes annotation instances and references to it", () => {
@@ -92,7 +93,7 @@ describe("annotation remover", () => {
             ]
         }
 
-        deepEqual(withoutAnnotations(serializationChunk), {
+        expect(withoutAnnotations(serializationChunk)).to.deep.equal({
             serializationFormatVersion: LionWebVersions.v2023_1.serializationFormatVersion,
             languages: [
                 {

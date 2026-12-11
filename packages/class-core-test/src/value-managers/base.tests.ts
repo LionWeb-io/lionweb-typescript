@@ -17,13 +17,14 @@
 
 import { checkIndex } from "@lionweb/class-core"
 
-import { throws } from "../assertions.js"
+import { expect } from "chai"
+
 
 describe("checkIndex", () => {
     const throwsOn = (message: string, index: number, nElements: number, insert: boolean) => {
-        throws(() => {
+        expect(() => {
             checkIndex(index, nElements, insert)
-        }, message)
+        }).to.throw(message)
     }
 
     it("throws on non-integers", () => {

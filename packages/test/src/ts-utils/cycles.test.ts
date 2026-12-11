@@ -1,6 +1,6 @@
 import { cycleWith } from "@lionweb/ts-utils"
+import { expect } from "chai"
 
-import { deepEqual, isTrue } from "../test-utils/assertions.js"
 
 describe("cycleWith", () => {
     type Obj = {
@@ -18,38 +18,26 @@ describe("cycleWith", () => {
     const cycleWithObject = (obj: Obj) => cycleWith(obj, refsIn)
 
     it("should (only) detect attributes in cycles", () => {
-        [1, 2, 3].forEach(n => deepEqual(cycleWithObject(objects[n - 1]).length > 0, true, "in cycle"))
-        deepEqual(cycleWithObject(objects[4 - 1]).length, 0, "not in cycle")
+        [1, 2, 3].forEach(n => expect(cycleWithObject(objects[n - 1]).length > 0, "in cycle").to.deep.equal(true))
+        expect(cycleWithObject(objects[4 - 1]).length, "not in cycle").to.deep.equal(0)
     })
 
     it("should not detect no-cycles", () => {
-        deepEqual(
-            cycleWith(0, x => (x < 4 ? [x + 1] : [])),
-            []
-        )
+        expect(cycleWith(0, x => (x < 4 ? [x + 1] : []))).to.deep.equal([])
     })
 
     it("should detect a trivial cycle", () => {
-        deepEqual(
-            cycleWith(0, _ => [0]),
-            [0, 0]
-        )
+        expect(cycleWith(0, _ => [0])).to.deep.equal([0, 0])
     })
 
     it("should detect a simple cycle", () => {
-        deepEqual(
-            cycleWith(0, x => [(x + 1) % 4]),
-            [0, 1, 2, 3, 0]
-        )
+        expect(cycleWith(0, x => [(x + 1) % 4])).to.deep.equal([0, 1, 2, 3, 0])
     })
 
     it("should detect a more complex cycle", () => {
         //          0      1         2      3      4      5
         const t = [[1], [2, 3], [4], [5], [0], []]
-        deepEqual(
-            cycleWith(0, x => t[x]),
-            [0, 1, 2, 4, 0]
-        )
+        expect(cycleWith(0, x => t[x])).to.deep.equal([0, 1, 2, 4, 0])
     })
 
     /*
@@ -62,13 +50,13 @@ describe("cycleWith", () => {
     it("inverse Collatz function works", () => {
         for (let n = 1; n < 1000; n++) {
             const inv = inverseCollatz(n)
-            isTrue(inv.length > 0)
-            inv.forEach(m => deepEqual(n, collatz(m)))
+            expect(inv.length > 0).to.be.true
+            inv.forEach(m => expect(n).to.deep.equal(collatz(m)))
         }
     })
 
     it("should detect a cycle in the Collatz graph", () => {
         const collatzAncestors = (n: number) => (n < 100 ? inverseCollatz(n) : [])
-        deepEqual(cycleWith(1, collatzAncestors), [1, 2, 1])
+        expect(cycleWith(1, collatzAncestors)).to.deep.equal([1, 2, 1])
     })
 })

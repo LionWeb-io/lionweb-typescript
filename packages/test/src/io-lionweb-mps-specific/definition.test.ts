@@ -27,7 +27,8 @@ import { writeJsonAsFileSync } from "@lionweb/node-utils"
 import { genericAsTreeText } from "@lionweb/utilities"
 import { join } from "path"
 import { writeFileSync } from "fs"
-import { deepEqual, isTrue } from "../test-utils/assertions.js"
+
+import { expect } from "chai"
 
 describe(`io.lionweb.mps.specific language`, () => {
 
@@ -41,27 +42,24 @@ describe(`io.lionweb.mps.specific language`, () => {
     it(`its classifiers dictionary matches its definition`, () => {
         ioLionWebMpsSpecificLanguage.entities
             .forEach(({ name }) => {
-                isTrue(name in classes, `entity "${name}" not mapped to a class`)
+                expect(name in classes, `entity "${name}" not mapped to a class`).to.be.true
             })
         Object.values(classes)
             .forEach(({ name }) => {
                 if (name !== IoLionWebMpsSpecificAnnotation.name) {
                     const entity = (ioLionWebMpsSpecificClassifiers as Record<string, unknown>)[name]
-                    isTrue(entity !== undefined, `class "${name}" doesn’t correspond to anything`)
-                    isTrue(entity instanceof M3Node, `class "${name}" doesn’t correspond to anything`)
-                    isTrue(entity instanceof Classifier, `class "${name}" doesn’t correspond to a classifier, but to a ${(entity! as M3Node).metaType()}`)
+                    expect(entity !== undefined, `class "${name}" doesn’t correspond to anything`).to.be.true
+                    expect(entity, `class "${name}" doesn’t correspond to anything`).to.be.instanceof(M3Node)
+                    expect(entity, `class "${name}" doesn’t correspond to a classifier, but to a ${(entity! as M3Node).metaType()}`).to.be.instanceof(Classifier)
                 }
             })
-        deepEqual(
-            ioLionWebMpsSpecificClassifiers,
-            Object.fromEntries(
+        expect(ioLionWebMpsSpecificClassifiers).to.deep.equal(Object.fromEntries(
                 ioLionWebMpsSpecificLanguage.entities
                     .map((entity) => [
                         entity.name,
                         entity
                     ])
-            )
-        )
+            ))
     })
 
 })

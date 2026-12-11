@@ -28,7 +28,7 @@ import {
 import { LionWebJsonMetaPointer } from "@lionweb/json"
 
 import { attachedLinkTestConcept, LinkTestConcept, TestLanguageBase } from "@lionweb/class-core-test-language"
-import { deepEqual, equal, isTrue, isUndefined, throws } from "../assertions.js"
+import { expect } from "chai"
 import { deserializeNodesAssertingNoProblems } from "./tests-helpers.js"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
@@ -41,15 +41,12 @@ describe("read access to a [1] containment", () => {
         const node = LinkTestConcept.create("node", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 0)
+        expect(deltas.length).to.equal(0)
 
         // action+check:
-        throws(
-            () => {
-                equal(node.containment_1, undefined)
-            },
-            `can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=node`
-        )
+        expect(() => {
+                expect(node.containment_1).to.be.undefined
+            }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=node`)
     })
 
 })
@@ -63,17 +60,14 @@ describe("write access to a [1] containment through .set", () => {
         const child = LinkTestConcept.create("child", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 1)
+        expect(deltas.length).to.equal(1)
 
         // action+check:
         parent.containment_1 = child
-        equal(parent.containment_1, child)
-        equal(child.parent, parent)
-        equal(deltas.length, 2)
-        deepEqual(
-            deltas[1],
-            new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_1, 0, child)
-        )
+        expect(parent.containment_1).to.equal(child)
+        expect(child.parent).to.equal(parent)
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
     })
 
     it("deleting a child throws (no ChildDeletedDelta)", () => {
@@ -82,13 +76,10 @@ describe("write access to a [1] containment through .set", () => {
 
         // action+check:
         parent.containment_1 = child
-        throws(
-            () => {
+        expect(() => {
                 // @ts-expect-error Doesn't compile, but we want to test the behavior anyway.
                 parent.containment_1 = undefined
-            },
-            `can't unset required containment "containment_1" on instance of TestLanguage.LinkTestConcept with id=parent`
-        )
+            }).to.throw(`can't unset required containment "containment_1" on instance of TestLanguage.LinkTestConcept with id=parent`)
     })
 
     it(`replacing a child with an unattached node (ChildReplacedDelta)`, () => {
@@ -99,19 +90,19 @@ describe("write access to a [1] containment through .set", () => {
         const childToAssign = LinkTestConcept.create("childToAssign", receiveDelta)
 
         // pre-check:
-        equal(deltas.length, 2)
-        equal(childToAssign.parent, undefined)
+        expect(deltas.length).to.equal(2)
+        expect(childToAssign.parent).to.be.undefined
 
         // action:
         parent.containment_1 = childToAssign
 
         // check:
-        equal(parent.containment_1, childToAssign)
-        equal(childToAssign.parent, parent)
-        equal(childToAssign.containment, testLanguageBase.LinkTestConcept_containment_1)
-        equal(childAlreadyAssigned.parent, undefined)
-        equal(deltas.length, 3)
-        deepEqual(deltas[2], new ChildReplacedDelta(parent, testLanguageBase.LinkTestConcept_containment_1, 0, childAlreadyAssigned, childToAssign))
+        expect(parent.containment_1).to.equal(childToAssign)
+        expect(childToAssign.parent).to.equal(parent)
+        expect(childToAssign.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
+        expect(childAlreadyAssigned.parent).to.be.undefined
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ChildReplacedDelta(parent, testLanguageBase.LinkTestConcept_containment_1, 0, childAlreadyAssigned, childToAssign))
     })
 
     it("moving a child between different parents (ChildMovedFromContainmentInOtherParentDelta)", () => {
@@ -122,30 +113,24 @@ describe("write access to a [1] containment through .set", () => {
 
         // action+check:
         srcParent.containment_1 = child
-        equal(srcParent.containment_1, child)
-        equal(child.parent, srcParent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_1)
-        throws(
-            () => {
-                equal(dstParent.containment_1, undefined)
-            },
-            `can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=dstParent`
-        )
-        equal(deltas.length, 3)
-        deepEqual(deltas[2], new ChildAddedDelta(srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
+        expect(srcParent.containment_1).to.equal(child)
+        expect(child.parent).to.equal(srcParent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
+        expect(() => {
+                expect(dstParent.containment_1).to.be.undefined
+            }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=dstParent`)
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ChildAddedDelta(srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
 
         // action+check:
         dstParent.containment_1 = child
-        equal(child.parent, dstParent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_1)
-        throws(
-            () => {
-                equal(srcParent.containment_1, undefined)
-            },
-            `can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=srcParent`
-        )
-        equal(deltas.length, 4)
-        deepEqual(deltas[3], new ChildMovedFromContainmentInOtherParentDelta(srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, dstParent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
+        expect(child.parent).to.equal(dstParent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
+        expect(() => {
+                expect(srcParent.containment_1).to.be.undefined
+            }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=srcParent`)
+        expect(deltas.length).to.equal(4)
+        expect(deltas[3]).to.deep.equal(new ChildMovedFromContainmentInOtherParentDelta(srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, dstParent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
     })
 
     it("moving a child between different containments in same parent (ChildMovedFromOtherContainmentInSameParentDelta)", () => {
@@ -155,25 +140,22 @@ describe("write access to a [1] containment through .set", () => {
 
         // setup+pre-check:
         parent.containment_0_1 = child
-        equal(parent.containment_0_1, child)
-        equal(child.parent, parent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_0_1)
-        throws(
-            () => {
-                equal(parent.containment_1, undefined)
-            },
-            `can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=parent`
-        )
-        equal(deltas.length, 2)
-        deepEqual(deltas[1], new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, child))
+        expect(parent.containment_0_1).to.equal(child)
+        expect(child.parent).to.equal(parent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_0_1)
+        expect(() => {
+                expect(parent.containment_1).to.be.undefined
+            }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=parent`)
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, child))
 
         // action+check:
         parent.containment_1 = child
-        equal(child.parent, parent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_1)
-        equal(parent.containment_0_1, undefined)
-        equal(deltas.length, 3)
-        deepEqual(deltas[2], new ChildMovedFromOtherContainmentInSameParentDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, child, testLanguageBase.LinkTestConcept_containment_1, 0))
+        expect(child.parent).to.equal(parent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
+        expect(parent.containment_0_1).to.be.undefined
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ChildMovedFromOtherContainmentInSameParentDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, child, testLanguageBase.LinkTestConcept_containment_1, 0))
     })
 
     it("assigning a child idempotently", () => {
@@ -183,18 +165,18 @@ describe("write access to a [1] containment through .set", () => {
 
         // setup+pre-check:
         parent.containment_1 = child
-        equal(parent.containment_1, child)
-        equal(child.parent, parent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_1)
-        equal(deltas.length, 2)
-        deepEqual(deltas[1], new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
+        expect(parent.containment_1).to.equal(child)
+        expect(child.parent).to.equal(parent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ChildAddedDelta(parent, testLanguageBase.LinkTestConcept_containment_1, 0, child))
 
         // action+check:
         parent.containment_1 = child
-        equal(child.parent, parent)
-        equal(child.containment, testLanguageBase.LinkTestConcept_containment_1)
-        equal(parent.containment_1, child)
-        equal(deltas.length, 2)
+        expect(child.parent).to.equal(parent)
+        expect(child.containment).to.equal(testLanguageBase.LinkTestConcept_containment_1)
+        expect(parent.containment_1).to.equal(child)
+        expect(deltas.length).to.equal(2)
     })
 
     it("moving a child between different parents, replacing an already-present child (ChildMovedAndReplacedFromContainmentInOtherParentDelta)", () => {
@@ -207,22 +189,19 @@ describe("write access to a [1] containment through .set", () => {
         srcParent.containment_1 = childToMove
 
         // pre-check:
-        equal(deltas.length, 4)
+        expect(deltas.length).to.equal(4)
 
         // action+check:
         dstParent.containment_1 = childToMove
-        throws(
-            () => {
-                equal(srcParent.containment_1, undefined)
-            },
-            `can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=srcParent`
-        )
+        expect(() => {
+                expect(srcParent.containment_1).to.be.undefined
+            }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=srcParent`)
 
-        equal(dstParent.containment_1, childToMove)
-        equal(childToMove.parent, dstParent)
-        equal(childAlreadyAssigned.parent, undefined)
-        equal(deltas.length, 5)
-        deepEqual(deltas[4], new ChildMovedAndReplacedFromContainmentInOtherParentDelta(dstParent, testLanguageBase.LinkTestConcept_containment_1, 0, childToMove, srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, childAlreadyAssigned))
+        expect(dstParent.containment_1).to.equal(childToMove)
+        expect(childToMove.parent).to.equal(dstParent)
+        expect(childAlreadyAssigned.parent).to.be.undefined
+        expect(deltas.length).to.equal(5)
+        expect(deltas[4]).to.deep.equal(new ChildMovedAndReplacedFromContainmentInOtherParentDelta(dstParent, testLanguageBase.LinkTestConcept_containment_1, 0, childToMove, srcParent, testLanguageBase.LinkTestConcept_containment_1, 0, childAlreadyAssigned))
     })
 
     it("moving a child between different containments in same parent, replacing an already-present child (ChildMovedAndReplacedFromOtherContainmentInSameParentDelta)", () => {
@@ -234,15 +213,15 @@ describe("write access to a [1] containment through .set", () => {
         parent.containment_0_1 = childToMove
 
         // pre-check:
-        equal(deltas.length, 3)
+        expect(deltas.length).to.equal(3)
 
         // action+check:
         parent.containment_1 = childToMove
-        equal(parent.containment_1, childToMove)
-        equal(childToMove.parent, parent)
-        equal(childAlreadyAssigned.parent, undefined)
-        equal(deltas.length, 4)
-        deepEqual(deltas[3], new ChildMovedAndReplacedFromOtherContainmentInSameParentDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, testLanguageBase.LinkTestConcept_containment_1, 0, childToMove, childAlreadyAssigned))
+        expect(parent.containment_1).to.equal(childToMove)
+        expect(childToMove.parent).to.equal(parent)
+        expect(childAlreadyAssigned.parent).to.be.undefined
+        expect(deltas.length).to.equal(4)
+        expect(deltas[3]).to.deep.equal(new ChildMovedAndReplacedFromOtherContainmentInSameParentDelta(parent, testLanguageBase.LinkTestConcept_containment_0_1, 0, testLanguageBase.LinkTestConcept_containment_1, 0, childToMove, childAlreadyAssigned))
     })
 
 })
@@ -260,24 +239,21 @@ describe("serialization and deserialization w.r.t. a [1] containment", () => {
         const node = LinkTestConcept.create("node")    // leave .containment_1 unset
         const serializationChunk = serializeNodeBases([node])
         const {nodes} = serializationChunk
-        equal(nodes.length, 1)
+        expect(nodes.length).to.equal(1)
         const serContainment = nodes[0].containments.find(({ containment }) => containment.key === metaPointer.key)
-        isUndefined(serContainment)
+        expect(serContainment).to.be.undefined
 
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
-        equal(deserializedNodes.length, 1)
+        expect(deserializedNodes.length).to.equal(1)
         const root = deserializedNodes[0]
-        isTrue(root instanceof LinkTestConcept)
+        expect(root).to.be.instanceof(LinkTestConcept)
         const deserializedNode = root as LinkTestConcept
-        equal(deserializedNode.id, "node")
-        equal(deserializedNode.classifier, testLanguageBase.LinkTestConcept)
-        equal(deserializedNode.parent, undefined)
-        throws(
-            () => {
-                equal(deserializedNode.containment_1, undefined)
-            },
-            `can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=node`
-        )
+        expect(deserializedNode.id).to.equal("node")
+        expect(deserializedNode.classifier).to.equal(testLanguageBase.LinkTestConcept)
+        expect(deserializedNode.parent).to.be.undefined
+        expect(() => {
+                expect(deserializedNode.containment_1).to.be.undefined
+            }).to.throw(`can't read required containment "containment_1" that's unset on instance of TestLanguage.LinkTestConcept with id=node`)
     })
 
     it("serializes a set containment correctly", () => {
@@ -286,26 +262,26 @@ describe("serialization and deserialization w.r.t. a [1] containment", () => {
         parent.containment_1 = child
         const serializationChunk = serializeNodeBases([parent])
         const {nodes} = serializationChunk
-        equal(nodes.length, 2)
+        expect(nodes.length).to.equal(2)
         const serContainment = nodes[0].containments.find(({ containment }) => containment.key === metaPointer.key)
-        deepEqual(serContainment, {
+        expect(serContainment).to.deep.equal({
             containment: metaPointer,
             children: ["child"]
         })
 
         const deserializedNodes = deserializeNodesAssertingNoProblems(serializationChunk)
-        equal(deserializedNodes.length, 1) // (because there's only one “root”)
+        expect(deserializedNodes.length).to.equal(1) // (because there's only one “root”)
         const root = deserializedNodes[0]
-        isTrue(root instanceof LinkTestConcept)
+        expect(root).to.be.instanceof(LinkTestConcept)
         const deserializedParent = root as LinkTestConcept
-        equal(deserializedParent.id, "parent")
-        equal(deserializedParent.classifier, testLanguageBase.LinkTestConcept)
-        equal(deserializedParent.parent, undefined)
-        isTrue(deserializedParent.containment_1 instanceof LinkTestConcept)
+        expect(deserializedParent.id).to.equal("parent")
+        expect(deserializedParent.classifier).to.equal(testLanguageBase.LinkTestConcept)
+        expect(deserializedParent.parent).to.be.undefined
+        expect(deserializedParent.containment_1).to.be.instanceof(LinkTestConcept)
         const deserializedChild = deserializedParent.containment_1
-        equal(deserializedChild.id, "child")
-        equal(deserializedChild.classifier, testLanguageBase.LinkTestConcept)
-        equal(deserializedChild.parent, deserializedParent)
+        expect(deserializedChild.id).to.equal("child")
+        expect(deserializedChild.classifier).to.equal(testLanguageBase.LinkTestConcept)
+        expect(deserializedChild.parent).to.equal(deserializedParent)
     })
 
 })

@@ -17,7 +17,8 @@
 
 import { CompositeDelta, DeltaCompositor, IDelta, NoOpDelta } from "@lionweb/class-core"
 
-import { deepEqual,throws } from "../assertions.js"
+import { expect } from "chai"
+
 
 describe("delta compositor", () => {
 
@@ -31,14 +32,8 @@ describe("delta compositor", () => {
 
     it("throws on invalid maximum nesting depth", () => {
         const dummyDeltaReceiver = (_delta: IDelta) => {}
-        throws(
-            () => new DeltaCompositor(dummyDeltaReceiver, -1),
-            `maximum nesting depth must be a non-negative integer`
-        )
-        throws(
-            () => new DeltaCompositor(dummyDeltaReceiver, Math.PI),
-            `maximum nesting depth must be a non-negative integer`
-        )
+        expect(() => new DeltaCompositor(dummyDeltaReceiver, -1)).to.throw(`maximum nesting depth must be a non-negative integer`)
+        expect(() => new DeltaCompositor(dummyDeltaReceiver, Math.PI)).to.throw(`maximum nesting depth must be a non-negative integer`)
         new DeltaCompositor(dummyDeltaReceiver, Infinity)    // no problem
     })
 
@@ -46,50 +41,38 @@ describe("delta compositor", () => {
         const [compositor, deltas] = testCompositor()
         const delta = new NoOpDelta()
 
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
         compositor.upstreamReceiveDelta(delta)
-        deepEqual(deltas, [delta])
+        expect(deltas).to.deep.equal([delta])
         compositor.upstreamReceiveDelta(delta)
-        deepEqual(deltas, [delta, delta])
+        expect(deltas).to.deep.equal([delta, delta])
     })
 
     it("throws when opening too deeply-nested composites", () => {
         const [compositor0] = testCompositor(0)
-        throws(
-            () => {
+        expect(() => {
                 compositor0.openComposite()
-            },
-            `attempt occurred to start a nested composition exceeding the maximum nesting depth`
-        )
+            }).to.throw(`attempt occurred to start a nested composition exceeding the maximum nesting depth`)
 
         const [compositor1] = testCompositor(1)
         compositor1.openComposite()
-        throws(
-            () => {
+        expect(() => {
                 compositor1.openComposite()
-            },
-            `attempt occurred to start a nested composition exceeding the maximum nesting depth`
-        )
+            }).to.throw(`attempt occurred to start a nested composition exceeding the maximum nesting depth`)
 
         const [compositor2] = testCompositor(2)
         compositor2.openComposite()
         compositor2.openComposite()
-        throws(
-            () => {
+        expect(() => {
                 compositor2.openComposite()
-            },
-            `attempt occurred to start a nested composition exceeding the maximum nesting depth`
-        )
+            }).to.throw(`attempt occurred to start a nested composition exceeding the maximum nesting depth`)
     })
 
     it("throws when closing an unopened composite", () => {
         const [compositor] = testCompositor()
-        throws(
-            () => {
+        expect(() => {
                 compositor.closeComposite()
-            },
-            `attempt occurred to finish a composite without one being started`
-        )
+            }).to.throw(`attempt occurred to finish a composite without one being started`)
     })
 
     it("works for depth 1", () => {
@@ -98,11 +81,11 @@ describe("delta compositor", () => {
 
         compositor.openComposite()
         compositor.upstreamReceiveDelta(delta)
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
         compositor.upstreamReceiveDelta(delta)
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
         compositor.closeComposite()
-        deepEqual(deltas, [new CompositeDelta([delta, delta])])
+        expect(deltas).to.deep.equal([new CompositeDelta([delta, delta])])
     })
 
     it("works for depth 2", () => {
@@ -111,15 +94,15 @@ describe("delta compositor", () => {
 
         compositor.openComposite()
         compositor.upstreamReceiveDelta(delta)
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
         compositor.openComposite()
         compositor.upstreamReceiveDelta(delta)
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
         compositor.closeComposite()
-        deepEqual(deltas, [])
+        expect(deltas).to.deep.equal([])
         compositor.upstreamReceiveDelta(delta)
         compositor.closeComposite()
-        deepEqual(deltas, [new CompositeDelta([delta, new CompositeDelta([delta]), delta])])
+        expect(deltas).to.deep.equal([new CompositeDelta([delta, new CompositeDelta([delta]), delta])])
     })
 
 })
