@@ -28,7 +28,7 @@
         "setup": "npm run setup -w packages --if-present",
         "initialize": "npm run clean && npm install && npm run setup",
         "rebuild": "sh rebuild.sh",
-        "update-version": "node update-package-versions.js",
+        "update-version": "node scripts/update-package-versions.js",
         "build": "npm run build -w packages --if-present",
         "test": "npm run test -w packages --if-present",
         "lint": "npm run lint -w packages --if-present",

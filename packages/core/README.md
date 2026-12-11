@@ -27,7 +27,7 @@ The following is a list of links to potential starting points:
 * Metamodel-generic/-aspecific code regarding:
   * [TypeScript type definitions](src/types.ts).
   * Representation of [references](src/references.ts).
-  * [Serialization](src/serialization.ts).
+  * [Serialization](src/serializer.ts).
 
 
 ## Development

@@ -26,7 +26,7 @@ The API consists of the following things exported from this package:
     Also see [this PlantUml diagram](meta/io.lionweb.mps.specific.puml) for some more information.
 * The language is _defined_ through the constant `ioLionWebMpsSpecificLanguage` (of type `Language`).
     Its classifiers are exported separately through the `ioLionWebMpsSpecificClassifiers` dictionary.
-* The `deserializeLanguagesWithIoLionWebMpsSpecific` function deserializes a LionWeb serialization chunk as an array of `Language`s, potentially being annotated with instances of annotations from the `io.lionweb.mps.specific` language.
+* The `deserializeLanguagesWithIoLionWebMpsSpecificFrom` function deserializes a LionWeb serialization chunk as an array of `Language`s, potentially being annotated with instances of annotations from the `io.lionweb.mps.specific` language.
 * The `ioLionWebMpsSpecificAnnotationsFrom` function returns the (instances of the) `io.lionweb.mps.specific` language's annotations that annotate the given language element (of type `M3Concept`).
 * The `textualizationOfAnnotationsIn` function renders a textualization of all instances of `io.lionweb.mps.specific` annotations, in the given languages' tree structure.
     **Note**: only language elements having annotations (at any nesting depth) are rendered.
