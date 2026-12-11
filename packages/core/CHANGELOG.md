@@ -108,6 +108,9 @@
 * The `LinkSettingCoordinates` type now has an additional generic type parameter, whose value is either `Containment` or `Reference`, and is the *first* parameter.
   (This change is propagated to the entire codebase.)
 
+* Make `Reader.resolveInfoFor` required.
+  (This change has been propagated throughout the entire codebase.)
+
 
 ## Restructure how property values get (de-)serialized
 

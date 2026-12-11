@@ -7,7 +7,6 @@ import {
     Containment,
     Feature,
     inheritsDirectlyFrom,
-    isINamed,
     Language,
     LionWebVersions,
     Property,
@@ -113,10 +112,7 @@ export const serializerWith = <NT extends Node, RT extends Node = NT>(configurat
             }
         }
         return {
-            resolveInfo: (reader.resolveInfoFor === undefined
-                ? (isINamed(target) ? target.name : undefined)
-                : reader.resolveInfoFor(target, coordinates)
-            ) ?? null,
+            resolveInfo: reader.resolveInfoFor(target, coordinates) ?? null,
             reference: target.id
             // reference will be a non-null string (~(1))
         }

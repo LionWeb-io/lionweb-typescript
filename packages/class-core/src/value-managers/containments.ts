@@ -39,7 +39,7 @@ import { checkIndex, FeatureValueManager } from "./base.js"
  */
 export abstract class ContainmentValueManager<T extends INodeBase> extends FeatureValueManager<Containment> {
 
-    get containment(): Containment {
+    protected get containment(): Containment {
         return this.feature
     }
 

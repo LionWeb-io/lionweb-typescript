@@ -37,11 +37,6 @@ export const resolveInfoFrom = <RT extends Node>(target: SingleRef<RT>, coordina
         if (isUnresolvedReference(target)) {
             return target.resolveInfo
         }
-        return nodeBaseReader.resolveInfoFor!(target, coordinates)
-        /*
-         * (nodeBaseReader *has* a `resolveInfoFor` property,
-         * but declaring nodeBaseReader to be of type Reader
-         * obscures that.)
-         */
+        return nodeBaseReader.resolveInfoFor(target, coordinates)
     })() ?? null
 

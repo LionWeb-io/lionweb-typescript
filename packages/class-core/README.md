@@ -33,7 +33,7 @@ The following top-level members of this package are suitable and intended to be 
 
 * `deepClonerFor` — Given `ILanguageBase`s and an optional `DeltaReceiver`, it returns a function that clones the given nodes, *without* altering the IDs.
 
-* `deepCopierFor` — Given `ILanguageBase`s and an optional `DeltaReceiver`, it returns a function that clones the given nodes, generating new IDs for all the duplicated nodes.
+* `deepDuplicatorFor` — Given `ILanguageBase`s, an ID-generating function (of `NewIdFunction` type), and an optional `DeltaReceiver`, it returns a function that clones the given nodes, generating new IDs for all the duplicated nodes.
 
 * `incomingReferences` — Finds all references coming into the given target node or any of the given target nodes, within the given search scope.
 
@@ -50,7 +50,7 @@ The following top-level members of this package are suitable and intended to be 
   * and the `String`, `Boolean`, `Integer`, and `JSON` (*) primitive types.
     *) To be deprecated in version 2024.1 of LionWeb.
 
-The `IdMapping` class should not be used directly but is exposed (as a type) because an instance of it is returned by the `nodeBaseDeserializerWithIdMapping` function.
+The `IdMapping` class should not be used directly but is exposed (as a type) because an instance of it is returned by the `nodeBaseDetailedDeserializerWith` function.
 
 ### Specifically for deltas and changes
 
@@ -62,7 +62,7 @@ The list above does not contain the top-level members of this package specifical
   Such a function has to be passed to invocations `<concrete classifier>.create(<id>, <receiveDelta>)` and various other places, in order to “hook up” to the delta protocol.
   Such a place is recognizable from the presence of an argument `receiveDelta?: DeltaReceiver`.
 
-* Deltas can be applied to a model state using the `applyDelta[s]` and `applyDelta[s]applyDeltaWithLookup` functions.
+* Deltas can be applied to a model state using the `applyDelta[s]` and `applyDelta[s]WithLookup` functions.
     The functions with plural `Deltas` in their names apply the given array of `IDelta`s in that order.
     The functions with the `WithLookup` postfix in their names take an additional `IdMapping` instance, and apply the given delta(s) to the nodes managed by that ID mapping.
 
@@ -70,7 +70,7 @@ The list above does not contain the top-level members of this package specifical
 
 * The `deltaDeserializer` function deserializes previously-serialized deltas (of type `SerializedDelta`)
 
-* The `serializeDelta` function serializes a given `IDelta` as a `SerializedDelta`.
+* The `deltaSerializer` function returns a function that serializes a given `IDelta` as a `SerializedDelta`.
 
 
 ## Architecture
@@ -95,6 +95,8 @@ An implementation of the `ILanguageBase` interface captures three base aspects o
 ### Value managers
 
 A value manager is an object that manages either the value on a node object of a specific feature of a classifier (a feature value manager), or the annotations on a node object (an annotations value manager).
+**Note** that value managers are **not** intended to be manipulated **directly**, but by an API generated through the `class-core-generator` package.
+
 Every feature value manager is a subclass of `FeatureValueManager`.
 A concrete implementation exists for every (combination of) feature meta kind (property, containment, reference) and cardinality, as determined by the `optional` flag of a feature, and the `multiple` flag of a *link* – i.e.: containment or reference – feature.
 (A flag is a boolean field.)
@@ -112,7 +114,7 @@ The following table explains the notation we use from here on for cardinalities:
 
 All value managers provide the following members:
 
-* A `property`, `containment`, or `reference` getter that returns the `Feature` (of the corresponding subtype) this instance manages the values for.
+* Protected `property`, `containment`, or `reference` getters that returns the `Feature` (of the corresponding subtype) this instance manages the values for.
 * An `isSet` method that returns whether the feature managed has a value set.
 
 Beyond this, all value managers expose various (and varying) methods to access the managed values, and to manipulate them.
@@ -146,13 +148,19 @@ All multi-valued link value managers also expose the following methods:
   If the given node is present more than once, only the first one gets removed.
 * `removeAtIndexDirectly` — Removes the child at the given index.
   (It throws if the specified index is invalid.)
-* `move[Directly]` — Moves the node at the given old index to the new index, shifting any remaining nodes accordingly.
-* `replaceAtIndex[Directly]` — Replaces the child at the specified index with the given child.
-  (It throws if the specified index is invalid.)
 * `move[Directly]` — Moves the child at the given “old” index over the given relative index offset.
   (It throws if the specified index or index offset is invalid.)
 * `moveAndReplace[Directly]` — Moves the child at the given “old” index to replace the child at the relative index offset.
   (It throws if the specified index or index offset is invalid.)
+
+Multi-valued containment managers also expose the following methods:
+
+* `replaceAtIndex` — Replaces the child at the specified index with the given child.
+  (It throws if the specified index is invalid.)
+
+Multi-valued reference managers also expose the following methods:
+
+* `setAtIndexDirectly` — Sets the reference at the specified index with the given reference and `resolveInfo`.
 
 There's only one class for annotation: `AnnotationsValueManager`.
 It exposes the following API:
@@ -162,12 +170,8 @@ It exposes the following API:
 * `add[Directly]` — Appends the given annotation to the end of the array of annotations.
 * `insertAtIndex[Directly]` — Inserts the given annotation at the specified index, shifting all already-present annotations “to the right” – i.e.: incrementing their indices.
   (It throws if the specified index is invalid.)
-* `move[Directly]` — Moves the annotation at the given “old” index to the “new” index.
-  (It throws if either of the specified indices are invalid.)
 * `replaceAtIndex[Directly]` — Replaces the annotation at the specified index with the given annotation.
   (It throws if the specified index is invalid.)
-* `moveAndReplaceAtIndex[Directly]` — Moves the annotation at the given “old” index to replace the annotation at the given “new” index.
-  (It throws if either of the specified indices are invalid.)
 * `remove[Directly]` — Removes the given annotation from the managed annotations.
   If the given annotation is not present, nothing happens.
   If the given annotation is present more than once, only the first one gets removed.

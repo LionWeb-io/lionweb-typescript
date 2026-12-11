@@ -33,7 +33,7 @@ export abstract class ValueManager {
      * Emits a delta if a {@link DeltaReceiver} is registered with the container.
      * @param deltaThunk a thunk that generates the delta, and is only called when a delta receiver is registered with the container.
      */
-    emitDelta(deltaThunk: () => IDelta) {
+    protected emitDelta(deltaThunk: () => IDelta) {
         if (this.container.receiveDelta && isContainedByAPartition(this.container)) {
             this.container.receiveDelta(deltaThunk())
         }
@@ -58,7 +58,7 @@ export abstract class FeatureValueManager<FT extends Feature> extends ValueManag
     /**
      * Checks whether the feature's requiredness matches the expected one.
      */
-    checkRequired(expectRequired: boolean) {
+    protected checkRequired(expectRequired: boolean) {
         if (this.feature.optional === expectRequired) { // (double negation)
             throw new Error(`${featureMetaType(this.feature).toLowerCase()} "${this.feature.name}" (with key="${this.feature.key}") should be ${expectRequired ? "required" : "optional"}`)
         }
@@ -67,7 +67,7 @@ export abstract class FeatureValueManager<FT extends Feature> extends ValueManag
     /**
      * Checks whether the feature's multiplicity matches the expected one.
      */
-    checkMultiple(expectMultiple: boolean) {
+    protected checkMultiple(expectMultiple: boolean) {
         if ((this.feature as unknown as Link).multiple !== expectMultiple) {
             throw new Error(`${featureMetaType(this.feature).toLowerCase()} "${this.feature.name}" (with key="${this.feature.key}") should be ${expectMultiple ? "multi" : "single"}-valued`)
         }
@@ -82,14 +82,14 @@ export abstract class FeatureValueManager<FT extends Feature> extends ValueManag
     /**
      * @throws when the feature's value is unset, but has been attempted to read.
      */
-    throwOnReadOfUnset(): never {
+    protected throwOnReadOfUnset(): never {
         throw new Error(`can't read required ${featureMetaType(this.feature).toLowerCase()} "${this.feature.name}" that's unset on instance of ${this.container.classifier.language.name}.${this.container.classifier.name} with id=${this.container.id}`)
     }
 
     /**
      * @throws when the feature's value has been attempted to unset, but the feature is required.
      */
-    throwOnUnset(): never {
+    protected throwOnUnset(): never {
         throw new Error(`can't unset required ${featureMetaType(this.feature).toLowerCase()} "${this.feature.name}" on instance of ${this.container.classifier.language.name}.${this.container.classifier.name} with id=${this.container.id}`)
     }
 

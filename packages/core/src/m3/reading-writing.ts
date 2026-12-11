@@ -11,6 +11,7 @@ import {
     EnumerationLiteral,
     Field,
     Interface,
+    isINamed,
     Language,
     M3Concept,
     PrimitiveType,
@@ -30,7 +31,8 @@ export const lioncoreReaderFor = (version: LionWebVersion): Reader<M3Concept> =>
     getFeatureValue: (node, feature) =>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (node as any)[feature.name], // (mirrors name-based update of settings)
-    enumerationLiteralFrom: (value, _) => value as (EnumerationLiteral | undefined)
+    enumerationLiteralFrom: (value, _) => value as (EnumerationLiteral | undefined),
+    resolveInfoFor: (target) => isINamed(target) ? target.name : undefined
 })
 
 

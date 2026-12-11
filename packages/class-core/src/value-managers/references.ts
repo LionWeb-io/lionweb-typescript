@@ -26,7 +26,7 @@ import { checkIndex, FeatureValueManager } from "./base.js"
 /**
  * *Internal* representation of a reference.
  */
-type WrappedReference<RT extends Node> = {
+type ReferenceData<RT extends Node> = {
     target: SingleRef<RT>
     /**
      * The `resolveInfo` value in case `ref` is either a proper reference or a {@link referenceToSet}.
@@ -34,13 +34,13 @@ type WrappedReference<RT extends Node> = {
     resolveInfo?: string
 }
 
-const resolveInfoFrom = <RT extends Node>(wrappedRef?: WrappedReference<RT>): string | undefined =>
-    wrappedRef === undefined
+const resolveInfoFrom = <RT extends Node>(referenceData?: ReferenceData<RT>): string | undefined =>
+    referenceData === undefined
         ? undefined
         : (
-            isUnresolvedReference(wrappedRef.target)
-                ? wrappedRef.target.resolveInfo
-                : wrappedRef.resolveInfo
+            isUnresolvedReference(referenceData.target)
+                ? referenceData.target.resolveInfo
+                : referenceData.resolveInfo
         )
 
 
@@ -49,7 +49,7 @@ const resolveInfoFrom = <RT extends Node>(wrappedRef?: WrappedReference<RT>): st
  */
 export abstract class ReferenceValueManager<RT extends Node> extends FeatureValueManager<Reference> {
 
-    get reference(): Reference {
+    protected get reference(): Reference {
         return this.feature
     }
 
@@ -72,22 +72,22 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         this.checkMultiple(false)
     }
 
-    private readonly wrappedReference = observable.box<WrappedReference<RT>>(undefined, {deep: false})
+    private readonly referenceData = observable.box<ReferenceData<RT>>(undefined, { deep: false })
 
     getDirectly(): SingleRef<RT> | undefined {
-        return this.wrappedReference.get()?.target
+        return this.referenceData.get()?.target
     }
 
     getResolveInfo(): string | undefined {
-        return resolveInfoFrom(this.wrappedReference.get())
+        return resolveInfoFrom(this.referenceData.get())
     }
 
     isSet(): boolean {
-        return this.wrappedReference.get() !== undefined
+        return this.referenceData.get() !== undefined
     }
 
     @action setDirectly(newTarget: undefined | SingleRef<RT>, resolveInfo?: string) {
-        this.wrappedReference.set(newTarget === undefined ? undefined : { target: newTarget, resolveInfo })
+        this.referenceData.set(newTarget === undefined ? undefined : { target: newTarget, resolveInfo })
     }
 
     @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
@@ -177,10 +177,10 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.checkMultiple(true)
     }
 
-    protected readonly wrappedReferences = observable.array<WrappedReference<RT>>([], { deep: false })
+    protected readonly referencesData = observable.array<ReferenceData<RT>>([], { deep: false })
 
     getDirectly(): MultiRef<RT> {
-        return this.wrappedReferences
+        return this.referencesData
             .map((wrappedRef) => wrappedRef.target) as MultiRef<RT>
     }
 
@@ -189,25 +189,30 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     }
 
     getResolveInfos(): (string | undefined)[] {
-        return this.wrappedReferences
+        return this.referencesData
             .map((wrappedReference) => resolveInfoFrom(wrappedReference))
     }
 
     isSet(): boolean {
-        return this.wrappedReferences.length > 0
+        return this.referencesData.length > 0
     }
 
     @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
-        this.wrappedReferences.push({ target: newTarget, resolveInfo })
+        this.referencesData.push({ target: newTarget, resolveInfo })
     }
 
     @action add(newTarget: SingleRef<RT>, resolveInfo?: string) {
         this.insertAtIndex(newTarget, this.getDirectly().length, resolveInfo)
     }
 
+    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+        checkIndex(index, this.referencesData.length, false)
+        this.referencesData.splice(index, 1, { target: newTarget, resolveInfo })
+    }
+
     @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
-        checkIndex(index, this.wrappedReferences.length, true)
-        this.wrappedReferences.splice(index, 0, { target: newTarget, resolveInfo })
+        checkIndex(index, this.referencesData.length, true)
+        this.referencesData.splice(index, 0, { target: newTarget, resolveInfo })
     }
 
     @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
@@ -215,15 +220,10 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
     }
 
-    @action replaceAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
-        checkIndex(index, this.wrappedReferences.length, false)
-        this.wrappedReferences.splice(index, 1, { target: newTarget, resolveInfo })
-    }
-
     @action removeDirectly(targetToRemove: SingleRef<RT>): number {
-        const index = this.wrappedReferences.findIndex(({ target }) => target === targetToRemove)
+        const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
-            this.wrappedReferences.splice(index, 1)
+            this.referencesData.splice(index, 1)
         }
         return index
     }
@@ -231,17 +231,17 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     abstract remove(targetToRemove: SingleRef<RT>): void
 
     @action removeAtIndexDirectly(index: number): SingleRef<RT> {
-        checkIndex(index, this.wrappedReferences.length, false)
-        const [removed] = this.wrappedReferences.splice(index, 1)
+        checkIndex(index, this.referencesData.length, false)
+        const [removed] = this.referencesData.splice(index, 1)
         return removed.target
     }
 
     @action moveDirectly(oldIndex: number, newIndex: number): SingleRef<RT> | undefined {
-        checkIndex(oldIndex, this.wrappedReferences.length, false)
-        checkIndex(newIndex, this.wrappedReferences.length, false)
+        checkIndex(oldIndex, this.referencesData.length, false)
+        checkIndex(newIndex, this.referencesData.length, false)
         if (oldIndex !== newIndex) {
-            const [moved] = this.wrappedReferences.splice(oldIndex, 1)
-            this.wrappedReferences.splice(newIndex, 0, moved)
+            const [moved] = this.referencesData.splice(oldIndex, 1)
+            this.referencesData.splice(newIndex, 0, moved)
             return moved.target
         }
         return undefined
@@ -258,11 +258,11 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     }
 
     @action moveAndReplaceDirectly(oldIndex: number, newIndex: number) {
-        checkIndex(oldIndex, this.wrappedReferences.length, false)
-        checkIndex(newIndex, this.wrappedReferences.length, false)
+        checkIndex(oldIndex, this.referencesData.length, false)
+        checkIndex(newIndex, this.referencesData.length, false)
         if (oldIndex !== newIndex) {
-            this.wrappedReferences.splice(newIndex, 1, this.wrappedReferences[oldIndex])
-            this.wrappedReferences.splice(oldIndex, 1)
+            this.referencesData.splice(newIndex, 1, this.referencesData[oldIndex])
+            this.referencesData.splice(oldIndex, 1)
         }
     }
 
@@ -302,12 +302,12 @@ export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiRe
     }
 
     @action remove(targetToRemove: SingleRef<RT>) {
-        const index = this.wrappedReferences.findIndex(({ target }) => target === targetToRemove)
+        const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
-            if (this.wrappedReferences.length === 1) {
+            if (this.referencesData.length === 1) {
                 this.throwOnUnset()
             }
-            this.wrappedReferences.splice(index, 1)
+            this.referencesData.splice(index, 1)
             this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
         }
     }

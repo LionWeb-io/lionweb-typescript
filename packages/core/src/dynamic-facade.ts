@@ -1,6 +1,6 @@
 import { LionWebKey } from "@lionweb/json"
 import { Classifier, LionWebVersion } from "./m3/index.js"
-import { Reader, ResolveInfoDeducer } from "./reading.js"
+import { Reader } from "./reading.js"
 import { Node } from "./types.js"
 import { updateSettingsKeyBased, Writer } from "./writing.js"
 
@@ -15,7 +15,7 @@ export type DynamicNode = Node & {
 }
 
 
-const propertyGetterFor = (key: LionWebKey): ResolveInfoDeducer<DynamicNode> =>
+const propertyGetterFor = (key: LionWebKey): (node: DynamicNode) => (string | undefined) =>
     (node) =>
         (key in node.settings && typeof node.settings[key] === "string")
             ? node.settings[key] as string

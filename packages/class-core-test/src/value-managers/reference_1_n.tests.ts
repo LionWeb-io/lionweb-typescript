@@ -186,12 +186,12 @@ describe("[1..n] reference", () => {
         expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", undefined])
 
         // action:
-        valueManager.replaceAtIndexDirectly(node4, 1, "ri4")
+        valueManager.setAtIndexDirectly(node4, 1, "ri4")
         expect(valueManager.getDirectly()[0]).to.equal(node2)
         expect(valueManager.getDirectly()[1]).to.equal(node4)
         expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", "ri4"])
 
-        expect(() => valueManager.replaceAtIndexDirectly(node4, 5)).to.throw(`the largest valid index for an array with 2 elements is 1, but got: 5`)
+        expect(() => valueManager.setAtIndexDirectly(node4, 5)).to.throw(`the largest valid index for an array with 2 elements is 1, but got: 5`)
     })
 
 })
