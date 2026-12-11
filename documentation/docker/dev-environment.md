@@ -34,7 +34,7 @@ sudo systemctl status docker # You may need to run this command as root.
 The output should look like this:
 <br />
 <br />
-<img src="./images/docker-status.png" alt="docker status" width="50%"/>
+<img src="./docker-status.png" alt="docker status" width="50%"/>
 
 Test that docker is running by running the following command:
 
@@ -43,7 +43,7 @@ Test that docker is running by running the following command:
 docker run hello-world
 ```
 
-<img src="./images/docker-test.png" alt="docker test" width="50%"/>
+<img src="./docker-test.png" alt="docker test" width="50%"/>
 
 Setup the containerized development environment by running the following command:
 

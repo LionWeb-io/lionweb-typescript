@@ -20,19 +20,20 @@ import { join } from "node:path"
 
 const uniquesAmong = <T>(ts: T[]) => [...new Set(ts)]
 
-/**
- * Check the package at the given `packagePath`.
- * @return {boolean} Whether an issue was reported for this package.
- * Any issue is reported directly on the console (as a side effect).
- */
-const checkPackage = (packagePath: string) => {
-    let hasIssue = false
+const verbose = process.argv.includes("--verbose")
+
+type PackageCheckResult = {
+    packageName: string
+    importedDependencies: string[]
+    issues: string[]
+}
+
+const checkPackage = (packagePath: string): PackageCheckResult => {
+    const issues: string[] = []
     const reportIssue = (message: string) => {
-        console.error(message)
-        hasIssue = true
+        issues.push(message)
     }
     const packageJson = JSON.parse(readFileSync(join(packagePath, "package.json"), { encoding: "utf8" }))
-    console.log(`checking imports vs. listed dependencies of package: ${packageJson.name}`)
     const sourcePath = join(packagePath, "src")
     const harvestImportsFrom = (sourceFile: string) =>
         readFileSync(sourceFile, { encoding: "utf8" })
@@ -61,7 +62,6 @@ const checkPackage = (packagePath: string) => {
                 .flatMap((sourceFile) => harvestImportsFrom(join(sourcePath, sourceFile.toString())))
                 .map(normalized)
         ).sort()
-    console.log(`\timported dependencies: ${importedDependencies.join(" ")}`)
 
     const isEnvironmental = (dep: string) => // Node.js, Mocha, Chai
         ["@types/node", "assert", "chai", "crypto", "fs", "http", "https", "mocha", "path", "process", "timers"].indexOf(dep) > -1
@@ -80,19 +80,29 @@ const checkPackage = (packagePath: string) => {
         reportIssue(`\t\x1b[43m\x1b[37mthe following dependencies listed under the dependencies in package.json are unused: ${unusedDependenciesInPackageJson.join(" ")}\x1b[0m`)
     }
 
-    console.log()
-    return hasIssue
+    return { packageName: packageJson.name, importedDependencies, issues }
 }
 
 const topLevelPackageJson = JSON.parse(readFileSync("package.json", { encoding: "utf8" }))
 
-const packagesWithIssues = (topLevelPackageJson.workspaces as string[])
+const packageCheckResults = (topLevelPackageJson.workspaces as string[])
     .sort()
-    .filter((packagePath) => checkPackage(packagePath))
+    .map((packagePath) => checkPackage(packagePath))
 
-if (packagesWithIssues.length === 0) {
-    console.log(`\n\x1b[43m\x1b[37mno issues reported (on any package)\x1b[0m`)
+if (verbose) {
+    for (const { packageName, importedDependencies, issues } of packageCheckResults) {
+        console.log(`checked imports vs. listed dependencies of package: ${packageName}`)
+        console.log(`\timported dependencies: ${importedDependencies.join(" ")}`)
+        for (const issue of issues) {
+            console.error(issue)
+        }
+        console.log()
+    }
+}
+
+if (packageCheckResults.some(({ issues }) => issues.length > 0)) {
+    console.error(`\n\x1b[41m\x1b[37mthe following packages have issues w.r.t. imports reported on them: ${packageCheckResults.map(({ packageName }) => packageName).join(", ")}\x1b[0m`)
 } else {
-    console.error(`\n\x1b[41m\x1b[37mthe following packages have issues reported on them: ${packagesWithIssues.map((packagePath) => packagePath.substring("./packages/".length)).join(", ")}\x1b[0m`)
+    console.log(`\n\x1b[43m\x1b[37mno issues w.r.t. imports reported (on any package)\x1b[0m`)
 }
 

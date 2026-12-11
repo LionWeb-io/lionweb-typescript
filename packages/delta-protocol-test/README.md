@@ -1,21 +1,15 @@
 # The `delta-protocol-test` package
 
-[![license](https://img.shields.io/badge/License-Apache%202.0-green.svg?style=flat)
-](./LICENSE)
-
-An (unpublished) NPM package that can be added to a Node.js/NPM codebase as follows:
-
-```shell
-$ npm add @lionweb/delta-protocol-test
-```
-It contains all tests pertaining to the `delta-protocol-impl` package.
+An NPM package that contains the (unit) tests for the `delta-protocol-*` NPM packages.
 
 
 ## Development
 
-Build it from source as follows:
+Run all tests as follows:
 
 ```shell
-npm run build
+npm run test
 ```
+
+This also compiles the TypeScript code in this package, by depending on the `run` script.
 
