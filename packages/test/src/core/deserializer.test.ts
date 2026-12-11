@@ -249,7 +249,7 @@ describe("deserialization", () => {
         ])
         expect(model.length).to.equal(1)
         const ref = model[0].settings[aReference.key]
-        expect(ref instanceof UnresolvedReference).to.be.true
+        expect(ref).to.be.instanceof(UnresolvedReference)
         const {targetId, resolveInfo} = ref as UnresolvedReference
         expect(targetId).to.equal("bar")
         expect(resolveInfo).to.equal("unresolvable bar")

@@ -65,7 +65,7 @@ describe("retrieval with forcing local copy", () => {
                 expect.fail("expected a rejection")
             })
             .catch((reason) => {
-                expect(reason instanceof Error).to.be.true
+                expect(reason).to.be.instanceof(Error)
                 expect(reason.message).to.equal(message)
             })
     }

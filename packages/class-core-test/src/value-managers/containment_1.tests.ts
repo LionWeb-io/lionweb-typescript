@@ -277,7 +277,7 @@ describe("serialization and deserialization w.r.t. a [1] containment", () => {
         expect(deserializedParent.id).to.equal("parent")
         expect(deserializedParent.classifier).to.equal(testLanguageBase.LinkTestConcept)
         expect(deserializedParent.parent).to.be.undefined
-        expect(deserializedParent.containment_1 instanceof LinkTestConcept).to.be.true
+        expect(deserializedParent.containment_1).to.be.instanceof(LinkTestConcept)
         const deserializedChild = deserializedParent.containment_1
         expect(deserializedChild.id).to.equal("child")
         expect(deserializedChild.classifier).to.equal(testLanguageBase.LinkTestConcept)

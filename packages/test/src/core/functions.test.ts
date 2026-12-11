@@ -138,7 +138,7 @@ describe("directlyContaineds function", () => {
     it("should return fields for StructuredDataType objects", () => {
         const Decimal = languageWithSDTs.entities
             .find((entity) => entity.name === "Decimal")
-        expect(Decimal instanceof StructuredDataType).to.be.true
+        expect(Decimal).to.be.instanceof(StructuredDataType)
         expect(isStructuredDataType(Decimal!)).to.be.true
         expect(directlyContaineds(Decimal!).length).to.equal(2)
     })

@@ -49,8 +49,8 @@ describe(`io.lionweb.mps.specific language`, () => {
                 if (name !== IoLionWebMpsSpecificAnnotation.name) {
                     const entity = (ioLionWebMpsSpecificClassifiers as Record<string, unknown>)[name]
                     expect(entity !== undefined, `class "${name}" doesn’t correspond to anything`).to.be.true
-                    expect(entity instanceof M3Node, `class "${name}" doesn’t correspond to anything`).to.be.true
-                    expect(entity instanceof Classifier, `class "${name}" doesn’t correspond to a classifier, but to a ${(entity! as M3Node).metaType()}`).to.be.true
+                    expect(entity, `class "${name}" doesn’t correspond to anything`).to.be.instanceof(M3Node)
+                    expect(entity, `class "${name}" doesn’t correspond to a classifier, but to a ${(entity! as M3Node).metaType()}`).to.be.instanceof(Classifier)
                 }
             })
         expect(ioLionWebMpsSpecificClassifiers).to.deep.equal(Object.fromEntries(

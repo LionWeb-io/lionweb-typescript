@@ -13,7 +13,7 @@ describe("Language-with-SDTs", () => {
         expect(deserialization[0]).to.deep.equal(languageWithSDTs)
         const language = deserialization[0]
         const entity1 = language.entities[1]
-        expect(entity1 instanceof StructuredDataType).to.be.true
+        expect(entity1).to.be.instanceof(StructuredDataType)
         const sdt1 = entity1 as StructuredDataType
         expect(sdt1.name).to.deep.equal("Amount")
         expect(sdt1.fields.length).to.deep.equal(3)

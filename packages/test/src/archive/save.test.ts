@@ -148,7 +148,7 @@ describe("saving of archives", () => {
             type: "blob",
             onProgress: percent => percents.push(percent)
         })
-        expect(blob instanceof Blob).to.be.true
+        expect(blob).to.be.instanceof(Blob)
         expect((await loadArchive(blob)).partitions.length).to.equal(1)
         expect(percents[percents.length - 1]).to.equal(100)
     })

@@ -33,7 +33,7 @@ describe("deep-duplication", () => {
 
         expect(parentDuplicate.id).to.equal("parent-copied")
         expect(parentDuplicate).to.not.equal(parent)
-        expect(parentDuplicate instanceof LinkTestConcept).to.be.true
+        expect(parentDuplicate).to.be.instanceof(LinkTestConcept)
         // deep-duplicated reference to node not contained by the node that’s deep-duplicated, keeps pointing to the original node:
         expect((parentDuplicate as LinkTestConcept).reference_0_1).to.equal(child1)
         // child of deep-duplicated node is deep-duplicated as well:

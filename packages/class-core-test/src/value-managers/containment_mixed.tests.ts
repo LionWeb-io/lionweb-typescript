@@ -99,7 +99,7 @@ describe("containment (mixed)", () => {
         const childB = newLTC("childB")
 
         const valueManager = parentLTC.getContainmentValueManager(testLanguageBase.LinkTestConcept_containment_1)
-        expect(valueManager instanceof SingleContainmentValueManager).to.be.true
+        expect(valueManager).to.be.instanceof(SingleContainmentValueManager)
         valueManager.addDirectly(childA)
         expect(parentLTC.containment_1).to.equal(childA)
         valueManager.addDirectly(childA)   // (no problem)

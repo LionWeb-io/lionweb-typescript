@@ -29,7 +29,7 @@ describe(`"curl"`, () => {
                 expect.fail("expected a rejection")
             })
             .catch((reason) => {
-                expect(reason instanceof Error).to.be.true
+                expect(reason).to.be.instanceof(Error)
                 expect(reason.code).to.equal("ENOTFOUND")
             })
     })
@@ -40,7 +40,7 @@ describe(`"curl"`, () => {
                 expect.fail("expected a rejection")
             })
             .catch((reason) => {
-                expect(reason instanceof Error).to.be.true
+                expect(reason).to.be.instanceof(Error)
                 expect(reason.message).to.equal("not OK: status code = 404")
             })
     })

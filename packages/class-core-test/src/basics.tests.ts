@@ -154,7 +154,7 @@ describe(`(de-)serialization (also "vs." ∂s)`, () => {
         expect(node1.classifier).to.equal(testLanguageBase.DataTypeTestConcept)
         expect(node1.parent).to.be.undefined
         expect(node1.containment).to.be.undefined
-        expect(node1 instanceof DataTypeTestConcept).to.be.true
+        expect(node1).to.be.instanceof(DataTypeTestConcept)
         const instance = node1 as DataTypeTestConcept
         const partition = TestPartition.create("partition", receiveDelta)
         partition.data = instance
