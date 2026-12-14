@@ -21,7 +21,27 @@ import { getFromHttps } from "@lionweb/node-utils"
 import { expect } from "chai"
 
 
+/**
+ * Error codes that indicate the network is unavailable (as opposed to HTTP-level errors, which prove connectivity).
+ */
+const networkUnavailableErrorCodes = ["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EHOSTUNREACH", "ENETUNREACH"]
+
 describe(`"curl"`, () => {
+
+    // skip these unit tests if there’s no network, e.g. when network drops out in CI:
+    before(async function() {
+        this.timeout(15000)
+        try {
+            await getFromHttps("https://www.dslconsultancy.com")
+        } catch (error) {
+            const code = (error as NodeJS.ErrnoException).code
+            if (code !== undefined && networkUnavailableErrorCodes.includes(code)) {
+                console.log(`no network available (probe failed with ${code}) — skipping curl tests`)
+                this.skip()
+            }
+            // (an HTTP-level error, e.g. a non-200 status code, means the network IS available)
+        }
+    })
 
     it("detects host not existing", async () => {
         await getFromHttps("https://foo.bar")
