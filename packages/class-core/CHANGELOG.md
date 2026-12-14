@@ -84,6 +84,8 @@ Same goes for `PropertyValueManager.property`, `ContainmentValueManager.containm
 * Fix a bug in the `remove` method of the `OptionalMultiReferenceValueManager` class.
 Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueManager` class.
 
+* Add a `nameOn` function that returns the value of a suitable “name” property on a given node.
+
 
 ## 0.10.0
 

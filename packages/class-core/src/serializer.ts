@@ -76,6 +76,42 @@ export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinat
 }
 
 /**
+ * @return the value of a suitable “name” property on the given {@link Node `node`},
+ * or `undefined` if no such property could be found.
+ */
+export const nameOn = (node: Node): string | undefined => {
+    if ("name" in node) {
+        // evaluating `node.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
+        try {
+            const name = node.name
+            if (typeof name === "string") {
+                return name
+            }
+            // (fall through to next if-statement)
+        } catch (_) {
+            // (fall through to next if-statement)
+        }
+    }
+    if (node instanceof NodeBase) {
+        const propertyValueAsStringOrUndefined = (property: Property): (string | undefined) =>
+            (node.getPropertyValueManager(property).getDirectly() as (string | undefined))
+        const allSupertypes = allSuperTypesOf(node.classifier)
+        if (allSupertypes.indexOf(LionCore_builtinsBase.INSTANCE.INamed) > -1) {
+            return propertyValueAsStringOrUndefined(LionCore_builtinsBase.INSTANCE.INamed_name)
+        }
+        for (const lionWebVersion of allLionWebVersions) {
+            if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
+                const name = propertyValueAsStringOrUndefined(lionWebVersion.builtinsFacade.features.inamed_name)
+                if (name !== undefined) {
+                    return name
+                }
+            }
+        }
+    }
+    return undefined
+}
+
+/**
  * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
  * *Note*: the {@link Reference} passed is not taken into account (yet).
  * This function is **export**ed for testing purposes *only*,
@@ -86,35 +122,7 @@ export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (
     if (maybeResolvedInfo !== undefined && maybeResolvedInfo !== null) {
         return maybeResolvedInfo
     }
-    if ("name" in target) {
-        // evaluating `target.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
-        try {
-            const name = target.name
-            if (typeof name === "string") {
-                return name
-            }
-            // (fall through to next if-statement)
-        } catch (_) {
-            // (fall through to next if-statement)
-        }
-    }
-    if (target instanceof NodeBase) {
-        const propertyValueAsStringOrNull = (property: Property): (string | null) =>
-            (target.getPropertyValueManager(property).getDirectly() as (string | undefined)) ?? null
-        const allSupertypes = allSuperTypesOf(target.classifier)
-        if (allSupertypes.indexOf(LionCore_builtinsBase.INSTANCE.INamed) > -1) {
-            return propertyValueAsStringOrNull(LionCore_builtinsBase.INSTANCE.INamed_name)
-        }
-        for (const lionWebVersion of allLionWebVersions) {
-            if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
-                const name = propertyValueAsStringOrNull(lionWebVersion.builtinsFacade.features.inamed_name)
-                if (name !== undefined) {
-                    return name
-                }
-            }
-        }
-    }
-    return null
+    return nameOn(target) ?? null
 }
 
 /**
