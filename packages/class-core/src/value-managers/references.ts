@@ -236,6 +236,11 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         return removed.target
     }
 
+    /**
+     * Moves the reference target at index `oldIndex` to index `newIndex`,
+     * without emitting {@link IDelta deltas}.
+     * @return the *moved* reference target.
+     */
     @action moveDirectly(oldIndex: number, newIndex: number): SingleRef<RT> | undefined {
         checkIndex(oldIndex, this.referencesData.length, false)
         checkIndex(newIndex, this.referencesData.length, false)
@@ -247,6 +252,12 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         return undefined
     }
 
+    /**
+     * Moves the reference target at index `oldIndex` to index `newIndex`,
+     * emitting {@link IDelta deltas}.
+     * *Note* that this move is **not** offset-based,
+     * like the `move` method for multi-valued containments.
+     */
     @action move(oldIndex: number, newIndex: number) {
         const moved = this.moveDirectly(oldIndex, newIndex)
         if (moved !== undefined) {
@@ -254,15 +265,6 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
                 new ReferenceDeletedDelta(this.container, this.reference, oldIndex, moved),
                 new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, moved)
             ]))
-        }
-    }
-
-    @action moveAndReplaceDirectly(oldIndex: number, newIndex: number) {
-        checkIndex(oldIndex, this.referencesData.length, false)
-        checkIndex(newIndex, this.referencesData.length, false)
-        if (oldIndex !== newIndex) {
-            this.referencesData.splice(newIndex, 1, this.referencesData[oldIndex])
-            this.referencesData.splice(oldIndex, 1)
         }
     }
 

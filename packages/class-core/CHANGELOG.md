@@ -79,6 +79,8 @@ Same goes for `PropertyValueManager.property`, `ContainmentValueManager.containm
 
 * Rename the `replaceAtIndexDirectly` method of the `MultiReferenceValueManager` class to `setAtIndexDirectly`.
 
+* Remove the unused `moveAndReplaceDirectly` method of the `MultiReferenceValueManager` class.
+
 
 ## 0.10.0
 
