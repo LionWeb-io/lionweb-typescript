@@ -20,66 +20,56 @@ import { expect } from "chai"
 import {
     CompositeDelta,
     DeltaCompositor,
-    deltaReceiverForwardingTo,
-    IDelta,
     PartitionAddedDelta
 } from "@lionweb/class-core"
-import { LionWebClient } from "@lionweb/delta-protocol-client"
-import { Message, semanticConsoleLogger, SignOnResponse } from "@lionweb/delta-protocol-common"
+import { NoOpEvent, semanticConsoleLogger, SignOnResponse } from "@lionweb/delta-protocol-common"
 import { TestLanguageBase } from "@lionweb/class-core-test-language"
-import { defaultTestClientParameters } from "../test-utils/client-parameters.js"
+import { lionWebClientTestFixture } from "../test-utils/test-client.js"
 
 
 describe("combining delta protocol and an “adjacent” delta receiver", () => {
 
     it("using a compositor works", async function() {
-        const deltas: IDelta[] = []
         let compositorToCreate: DeltaCompositor
 
         const testLanguageBase = TestLanguageBase.INSTANCE
 
-        const messagesSent: Message[] = []
-        const lionWebClient = await LionWebClient.create({
-            ...defaultTestClientParameters,
-            instantiateDeltaReceiverForwardingTo: (commandSender) => {
-                compositorToCreate = new DeltaCompositor(deltaReceiverForwardingTo(
-                    (delta) => {
-                        deltas.push(delta)
-                    },
-                    commandSender
-                ))
+        const { lionWebClient, deltasEmitted, messagesSent } = await lionWebClientTestFixture({
+            semanticLogger: semanticConsoleLogger,
+            wrapDeltaReceiver: (downstreamReceiveDelta) => {
+                compositorToCreate = new DeltaCompositor(downstreamReceiveDelta)
                 return compositorToCreate.upstreamReceiveDelta
             },
-            lowLevelClientInstantiator: ({ handleMessageReceivedByClient }) =>
-                Promise.resolve({
-                    sendMessage: (message) => {
-                        if (message.messageKind === "SignOnRequest") {
-                            handleMessageReceivedByClient({
-                                messageKind: "SignOnResponse",
-                                queryId: "q1",
-                                participationId: "participation-1"
-                            } as SignOnResponse)
-                        } else {
-                            messagesSent.push(message)
-                        }
-                        return Promise.resolve()
-                    },
-                    disconnect: () => Promise.resolve()
-                }),
-            semanticLogger: semanticConsoleLogger
+            queryResponsesById: {
+                q1: {
+                    messageKind: "SignOnResponse",
+                    queryId: "q1",
+                    participationId: "participation-1",
+                    additionalInfos: []
+                } as SignOnResponse
+            },
+            commandResponsesById: {
+                "cmd-1": {
+                    messageKind: "NoOpEvent",
+                    sequenceNumber: 1,
+                    originCommands: [{ participationId: "participation-1", commandId: "cmd-1" }],
+                    additionalInfos: []
+                } as NoOpEvent
+            }
         })
         await lionWebClient.signOn("q1", "myRepo")
+        const numberOfMessagesUntilNow = messagesSent.length
 
         const compositor = compositorToCreate!
 
         const partitionA = lionWebClient.forest.createNode(testLanguageBase.TestPartition, "partition-A")
         compositor.openComposite()
         lionWebClient.addPartition(partitionA)
-        expect(deltas).to.deep.equal([])
-        expect(messagesSent).to.deep.equal([])
+        expect(deltasEmitted).to.deep.equal([])
+        expect(messagesSent.slice(numberOfMessagesUntilNow)).to.deep.equal([])
         compositor.closeComposite()
-        expect(deltas).deep.equal([new CompositeDelta([new PartitionAddedDelta(partitionA)])])
-        expect(messagesSent).to.deep.equal(
+        expect(deltasEmitted).deep.equal([new CompositeDelta([new PartitionAddedDelta(partitionA)])])
+        expect(messagesSent.slice(numberOfMessagesUntilNow)).to.deep.equal(
             [
                 {
                     messageKind: "CompositeCommand",

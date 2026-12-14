@@ -15,7 +15,7 @@
 // SPDX-FileCopyrightText: 2026 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { IDelta } from "@lionweb/class-core"
+import { DeltaReceiver, IDelta } from "@lionweb/class-core"
 import {
     LionWebClient,
     LionWebDeltaProtocolLowLevelClientInstantiator,
@@ -52,6 +52,10 @@ export type LionWebClientTestFixture = {
      * The {@link IDelta deltas} generated from the client’s {@link Forest forest}.
      */
     deltasEmitted: IDelta[]
+    /**
+     * The {@link ClientToRepositoryMessage messages} sent by the client to the repository.
+     */
+    messagesSent: ClientToRepositoryMessage[]
 }
 
 /**
@@ -76,6 +80,12 @@ export type LionWebClientTestFixtureConfiguration = Partial<{
      * Default: {@link noOpLowLevelClientLogger}.
      */
     lowLevelClientLogger: LowLevelClientLogger<RepositoryToClientMessage, ClientToRepositoryMessage>
+    /**
+     * Wraps the {@link DeltaReceiver} that the client forwards emitted deltas to,
+     * e.g. to interpose a delta compositor between the client and the downstream receiver.
+     * (Default: identity function.)
+     */
+    wrapDeltaReceiver: (downstreamReceiveDelta: DeltaReceiver) => DeltaReceiver
 }>
 
 /**
@@ -128,14 +138,15 @@ export const lionWebClientTestFixture = async (configuration?: LionWebClientTest
             })
         }
     const deltasEmitted: IDelta[] = []
+    const wrapDeltaReceiver = configuration?.wrapDeltaReceiver ?? ((receiveDelta) => receiveDelta)
     const lionWebClient = await LionWebClient.create({
         ...defaultTestClientParameters,
         lowLevelClientInstantiator,
         instantiateDeltaReceiverForwardingTo: (commandSender) =>
-            (delta) => {
+            wrapDeltaReceiver((delta) => {
                 deltasEmitted.push(delta)
                 commandSender(delta)
-            },
+            }),
         semanticLogger
     })
     // @ts-expect-error avoid “Variable interceptedMessageHandler is used before being assigned”: this will work because of async, and otherwise we throw anyway.
@@ -145,6 +156,7 @@ export const lionWebClientTestFixture = async (configuration?: LionWebClientTest
     return {
         lionWebClient,
         handleMessageReceivedByClient: interceptedMessageHandler!,
+        messagesSent,
         deltasEmitted
     }
 }

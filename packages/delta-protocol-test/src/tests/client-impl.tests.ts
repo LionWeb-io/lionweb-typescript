@@ -21,17 +21,14 @@ import { expectError } from "../test-utils/async.js"
 
 import {
     LionWebClient,
-    MessageRelatedClientState,
-    RepositoryToClientMessageHandler
+    MessageRelatedClientState
 } from "@lionweb/delta-protocol-client"
 import {
-    ClientToRepositoryMessage,
     CompositeEvent,
     Event,
     PartitionAddedEvent,
     PartitionDeletedEvent,
     PropertyAddedEvent,
-    QueryResponseMessage,
     ReconnectRequest,
     ReconnectResponse,
     semanticConsoleLogger,
@@ -368,29 +365,20 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("reconnect sends the last processed sequence number, and ignores the lastSentSequenceNumber of the response", async function() {
-        const sentMessages: ClientToRepositoryMessage[] = []
-        let handleMessageReceivedByClient: RepositoryToClientMessageHandler = () => {
-            throw new Error(`handleMessageReceivedByClient not initialized`)
-        }
-        const lionWebClient = await LionWebClient.create({
-            ...defaultTestClientParameters,
-            lowLevelClientInstantiator: ({ handleMessageReceivedByClient: intercepted }) => {
-                handleMessageReceivedByClient = intercepted
-                return Promise.resolve({
-                    sendMessage: (message: ClientToRepositoryMessage) => {
-                        sentMessages.push(message)
-                        if ("queryId" in message) {
-                            const { queryId } = message
-                            if (message.messageKind === "SignOnRequest") {
-                                handleMessageReceivedByClient({ messageKind: "SignOnResponse", queryId, participationId: "participation-a", additionalInfos: [] } satisfies SignOnResponse as QueryResponseMessage)
-                            } else if (message.messageKind === "ReconnectRequest") {
-                                handleMessageReceivedByClient({ messageKind: "ReconnectResponse", queryId, lastSentSequenceNumber: 999, additionalInfos: [] } satisfies ReconnectResponse as QueryResponseMessage)
-                            }
-                        }
-                        return Promise.resolve()
-                    },
-                    disconnect: () => Promise.resolve()
-                })
+        const { lionWebClient, handleMessageReceivedByClient, messagesSent } = await lionWebClientTestFixture({
+            queryResponsesById: {
+                "query-1": {
+                    messageKind: "SignOnResponse",
+                    queryId: "query-1",
+                    participationId: "participation-a",
+                    additionalInfos: []
+                } as SignOnResponse,
+                "query-reconnect": {
+                    messageKind: "ReconnectResponse",
+                    queryId: "query-reconnect",
+                    lastSentSequenceNumber: 999,
+                    additionalInfos: []
+                } as ReconnectResponse
             }
         })
         await lionWebClient.signOn("query-1", "myRepo")
@@ -399,7 +387,7 @@ describe("implementation of LionWeb client", async function() {
 
         await lionWebClient.reconnect("query-reconnect")
 
-        const reconnectRequest = sentMessages.find((message) => "queryId" in message && message.messageKind === "ReconnectRequest") as ReconnectRequest | undefined
+        const reconnectRequest = messagesSent.find((message) => "queryId" in message && message.messageKind === "ReconnectRequest") as ReconnectRequest | undefined
         expect(reconnectRequest).to.not.be.undefined
         expect(reconnectRequest!.lastReceivedSequenceNumber).to.equal(2)  // the last *processed* sequence number
         expect(reconnectRequest!.participationId).to.equal("participation-a")
