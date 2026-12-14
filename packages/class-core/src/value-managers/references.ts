@@ -34,14 +34,10 @@ type ReferenceData<RT extends Node> = {
     resolveInfo?: string
 }
 
-const resolveInfoFrom = <RT extends Node>(referenceData?: ReferenceData<RT>): string | undefined =>
-    referenceData === undefined
-        ? undefined
-        : (
-            isUnresolvedReference(referenceData.target)
-                ? referenceData.target.resolveInfo
-                : referenceData.resolveInfo
-        )
+const resolveInfoFrom = <RT extends Node>(referenceData: ReferenceData<RT>): string | undefined =>
+    isUnresolvedReference(referenceData.target)
+        ? referenceData.target.resolveInfo
+        : referenceData.resolveInfo
 
 
 /**
@@ -79,7 +75,8 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
     }
 
     getResolveInfo(): string | undefined {
-        return resolveInfoFrom(this.referenceData.get())
+        const maybeReferenceData = this.referenceData.get()
+        return maybeReferenceData === undefined ? undefined : resolveInfoFrom(maybeReferenceData)
     }
 
     isSet(): boolean {
@@ -87,7 +84,11 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
     }
 
     @action setDirectly(newTarget: undefined | SingleRef<RT>, resolveInfo?: string) {
-        this.referenceData.set(newTarget === undefined ? undefined : { target: newTarget, resolveInfo })
+        if (newTarget === undefined) {
+            this.referenceData.set(undefined)
+        } else {
+            this.referenceData.set({ target: newTarget, resolveInfo })
+        }
     }
 
     @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {

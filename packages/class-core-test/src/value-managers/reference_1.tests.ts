@@ -111,6 +111,62 @@ describe("[1] reference", () => {
 })
 
 
+describe("setDirectly and getResolveInfo on a [1] reference value manager", () => {
+
+    const valueManagerOf = (node: LinkTestConcept) => {
+        const valueManager = node.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
+        expect(valueManager).to.be.instanceof(RequiredSingleReferenceValueManager)
+        return valueManager as RequiredSingleReferenceValueManager<LinkTestConcept>
+    }
+
+    it("setDirectly(undefined) on an unset reference keeps it unset", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        valueManager.setDirectly(undefined)
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfo()).to.be.undefined
+    })
+
+    it("setDirectly(target) without resolveInfo sets the target but no resolveInfo", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        valueManager.setDirectly(dst)
+
+        expect(valueManager.isSet()).to.be.true
+        expect(valueManager.getDirectly()).to.equal(dst)
+        expect(valueManager.getResolveInfo()).to.be.undefined
+    })
+
+    it("setDirectly(undefined) clears both the target and the resolveInfo", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        valueManager.setDirectly(dst, "ri")
+        expect(valueManager.getResolveInfo()).to.equal("ri")
+
+        valueManager.setDirectly(undefined)
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfo()).to.be.undefined
+    })
+
+    it("addDirectly routes through setDirectly and keeps the resolveInfo", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        valueManager.addDirectly(dst, "ri")
+
+        expect(valueManager.isSet()).to.be.true
+        expect(valueManager.getDirectly()).to.equal(dst)
+        expect(valueManager.getResolveInfo()).to.equal("ri")
+    })
+
+})
+
+
 describe("serialization and deserialization w.r.t. a [1] reference", () => {
 
     const metaPointer: LionWebJsonMetaPointer = {
