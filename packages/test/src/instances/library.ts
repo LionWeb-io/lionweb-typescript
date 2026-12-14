@@ -52,7 +52,7 @@ export type SpecialistBookWriter = Writer &
     }
 
 export const libraryReader: Reader<BaseNode> = {
-    classifierOf: node => nameBasedClassifierDeducerFor(libraryLanguage)(node.classifier),
+    classifierOf: (node) => nameBasedClassifierDeducerFor(libraryLanguage)(node.classifier),
     getFeatureValue: (node, feature) =>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (node as any)[feature.name], // (mirrors name-based updating of settings)
