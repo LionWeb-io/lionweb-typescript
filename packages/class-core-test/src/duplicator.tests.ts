@@ -81,7 +81,7 @@ const testModel = () => {
         .setDirectly(link2, "customResolveInfo")
     // reference_0_n: in-forest target without explicit resolveInfo, plus an unresolved reference:
     const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-    reference_0_n.addDirectly(link2)  // resolveInfo will be deduced from link2.name
+    reference_0_n.addDirectly(link2, "second")
     reference_0_n.addDirectly(new UnresolvedReference("unresolved-target", "unresolved-resolveInfo"))
     // reference_1: referenceToSet:
     ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1) as SingleReferenceValueManager<LinkTestConcept>)
@@ -154,7 +154,6 @@ describe("deepDuplicateWith", () => {
         expect(reference_0_1.getResolveInfo()).to.equal("customResolveInfo")
         expect(duplicatedLink2.name).to.equal("second")  // i.e., resolveInfo !== name
 
-        // multi reference: first element had no explicit resolveInfo, so it's deduced from the (duplicate's) name:
         const reference_0_n = duplicatedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
         expect(reference_0_n.getDirectly()[0]).to.equal(duplicatedLink2)
         expect(reference_0_n.getResolveInfos()[0]).to.equal("second")

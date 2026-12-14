@@ -69,8 +69,8 @@ describe("deserializer", () => {
         const reference_0_1 = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>
         reference_0_1.setDirectly(link2, "bar")  // resolveInfo !== "second" === name of link2
         const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        reference_0_n.addDirectly(link2)  // resolveInfo will be deduced as "second" === name of link2
-        reference_0_n.addDirectly(link3)  // resolveInfo will be deduced as "third" === name of link3
+        reference_0_n.addDirectly(link2, "second")
+        reference_0_n.addDirectly(link3, "third")
 
         const chunk = serializeNodeBases([link1, link2, link3])
         chunk.nodes = chunk.nodes.filter(({ id }) => id !== "link3")  // => the reference target "link3" becomes unresolvable
@@ -109,7 +109,7 @@ describe("deserializer", () => {
         // two references to the same (missing) target link3: one multi-valued at index 1, one single-valued:
         const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
         reference_0_n.addDirectly(link2)
-        reference_0_n.addDirectly(link3)  // resolveInfo will be deduced as "third" === name of link3
+        reference_0_n.addDirectly(link3, "third")
         ;(link2.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link3, "fromLink2")
 
         const chunk = serializeNodeBases([link1, link2, link3])

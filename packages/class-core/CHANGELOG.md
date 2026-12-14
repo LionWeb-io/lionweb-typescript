@@ -86,6 +86,8 @@ Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueMa
 
 * Add a `nameOn` function that returns the value of a suitable “name” property on a given node.
 
+* The `nodeBaseResolveInfoDeducer` function returns `null` when `resolveInfo` is set to `null` on a reference, instead of trying to derive `resolveInfo` from the name.
+
 
 ## 0.10.0
 

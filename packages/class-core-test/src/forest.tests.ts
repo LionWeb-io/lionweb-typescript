@@ -270,7 +270,7 @@ describe("Forest", () => {
             ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link3, "custom resolveInfo")
             const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
             reference_0_n.addDirectly(link2)
-            reference_0_n.addDirectly(link3)
+            reference_0_n.addDirectly(link3, "third")
             const chunk = serializeNodeBases([link1, link2, link3])
             chunk.nodes = chunk.nodes.filter(({ id }) => id !== missingId)  // => references to `missingId` become unresolvable
             return chunk
@@ -507,6 +507,7 @@ describe("Forest", () => {
 
             // replace the installed unresolved reference by an actual node:
             const link2 = forest.idMapping.fromId("link2")
+            expect(link2).to.be.instanceof(LinkTestConcept)
             ref_0_1.setDirectly(link2 as LinkTestConcept)
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")

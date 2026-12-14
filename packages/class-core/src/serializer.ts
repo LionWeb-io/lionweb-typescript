@@ -113,16 +113,14 @@ export const nameOn = (node: Node): string | undefined => {
 
 /**
  * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
- * *Note*: the {@link Reference} passed is not taken into account (yet).
  * This function is **export**ed for testing purposes *only*,
  * so don’t export from `index.ts`.
  */
 export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (target, coordinates) => {
     const maybeResolvedInfo = resolveInfoFrom(coordinates)
-    if (maybeResolvedInfo !== undefined && maybeResolvedInfo !== null) {
-        return maybeResolvedInfo
-    }
-    return nameOn(target) ?? null
+    return maybeResolvedInfo === undefined
+        ? (nameOn(target) ?? null)
+        : maybeResolvedInfo // (can be null!)
 }
 
 /**

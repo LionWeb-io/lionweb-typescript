@@ -36,7 +36,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 10) {
                             kind = property
-                            container -> 9 (node)
+                            container -> 9 (null)
                         }
                 }
                 Field (id: 13) {
@@ -58,7 +58,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 17) {
                             kind = property
-                            container -> 16 (node)
+                            container -> 16 (null)
                         }
                 }
                 Field (id: 20) {
@@ -80,7 +80,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 24) {
                             kind = property
-                            container -> 23 (node)
+                            container -> 23 (null)
                         }
                 }
                 Field (id: 27) {
@@ -107,7 +107,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 33) {
                             kind = containment
-                            container -> 32 (parent)
+                            container -> 32 (null)
                         }
                 }
                 Field (id: 36) {
@@ -139,7 +139,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 43) {
                             kind = containment
-                            container -> 42 (parent)
+                            container -> 42 (null)
                         }
                 }
                 Field (id: 46) {
@@ -171,7 +171,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 53) {
                             kind = containment
-                            container -> 52 (parent)
+                            container -> 52 (null)
                         }
                 }
                 Field (id: 56) {
@@ -213,7 +213,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 66) {
                             kind = containment
-                            container -> 65 (oldParent)
+                            container -> 65 (null)
                         }
                 }
                 Field (id: 69) {
@@ -231,7 +231,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 72) {
                             kind = containment
-                            container -> 71 (newParent)
+                            container -> 71 (null)
                         }
                 }
                 Field (id: 75) {
@@ -258,7 +258,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 81) {
                             kind = containment
-                            container -> 80 (parent)
+                            container -> 80 (null)
                         }
                 }
                 Field (id: 84) {
@@ -276,7 +276,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 87) {
                             kind = containment
-                            container -> 80 (parent)
+                            container -> 80 (null)
                         }
                 }
                 Field (id: 90) {
@@ -298,7 +298,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 94) {
                             kind = containment
-                            container -> 93 (parent)
+                            container -> 93 (null)
                         }
                 }
                 Field (id: 97) {
@@ -330,7 +330,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 105) {
                             kind = containment
-                            container -> 104 (newParent)
+                            container -> 104 (null)
                         }
                 }
                 Field (id: 108) {
@@ -353,7 +353,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 113) {
                             kind = containment
-                            container -> 112 (oldParent)
+                            container -> 112 (null)
                         }
                 }
                 Field (id: 116) {
@@ -385,7 +385,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 123) {
                             kind = containment
-                            container -> 122 (parent)
+                            container -> 122 (null)
                         }
                 }
                 Field (id: 126) {
@@ -398,7 +398,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 127) {
                             kind = containment
-                            container -> 122 (parent)
+                            container -> 122 (null)
                         }
                 }
                 Field (id: 130) {
@@ -435,7 +435,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 139) {
                             kind = containment
-                            container -> 138 (parent)
+                            container -> 138 (null)
                         }
                 }
                 Field (id: 142) {
@@ -685,7 +685,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 226) {
                             kind = reference
-                            container -> 225 (parent)
+                            container -> 225 (null)
                         }
                 }
                 Field (id: 229) {
@@ -715,7 +715,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 236) {
                             kind = reference
-                            container -> 235 (parent)
+                            container -> 235 (null)
                         }
                 }
                 Field (id: 239) {
@@ -745,7 +745,7 @@ Deltas (id: Deltas) {
                     type:
                         FeatureType (id: 246) {
                             kind = reference
-                            container -> 245 (parent)
+                            container -> 245 (null)
                         }
                 }
                 Field (id: 249) {
