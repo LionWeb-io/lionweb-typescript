@@ -43,13 +43,12 @@ import { DataTypeTestConcept, TestLanguageBase, TestPartition } from "@lionweb/c
 import { LionCore_builtinsBase, PropertyChangedDelta } from "@lionweb/class-core"
 import { metaPointerForFeature } from "@lionweb/core"
 import { defaultTestClientParameters } from "../test-utils/client-parameters.js"
-import { asLowLevelClientLogger } from "../test-utils/logging.js"
-import { mockLowLevelClientInstantiator } from "../test-utils/mock-low-level-client.js"
-import { lionWebClientTestFixture } from "../test-utils/test-client.js"
 import { noOpEvent } from "../test-utils/events.js"
-
+import { asLowLevelClientLogger } from "../test-utils/logging.js"
+import { lionWebClientTestFixture } from "../test-utils/test-client.js"
 
 const testLanguageBase = TestLanguageBase.INSTANCE
+
 
 describe("implementation of LionWeb client", async function() {
 
@@ -66,10 +65,7 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("can disconnect", async function() {
-        const lionWebClient = await LionWebClient.create({
-            ...defaultTestClientParameters,
-            lowLevelClientInstantiator: mockLowLevelClientInstantiator({}, {})
-        })
+        const { lionWebClient } = await lionWebClientTestFixture()
 
         await lionWebClient.disconnect()
 
@@ -77,24 +73,20 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("can sign on and off (and add a partition)", async function() {
-        const lionWebClient = await LionWebClient.create({
-            ...defaultTestClientParameters,
-            lowLevelClientInstantiator: mockLowLevelClientInstantiator(
-                {},
-                {
-                    "query-1": {
-                        messageKind: "SignOnResponse",
-                        queryId: "query-1",
-                        participationId: "participation-a",
-                        additionalInfos: []
-                    } as SignOnResponse,
-                    "query-2": {
-                        messageKind: "SignOffResponse",
-                        queryId: "query-2",
-                        additionalInfos: []
-                    } as SignOffResponse
-                }
-            )
+        const { lionWebClient } = await lionWebClientTestFixture({
+            queryResponsesById: {
+                "query-1": {
+                    messageKind: "SignOnResponse",
+                    queryId: "query-1",
+                    participationId: "participation-a",
+                    additionalInfos: []
+                } as SignOnResponse,
+                "query-2": {
+                    messageKind: "SignOffResponse",
+                    queryId: "query-2",
+                    additionalInfos: []
+                } as SignOffResponse
+            }
         })
 
         const partitionA = lionWebClient.forest.createNode(testLanguageBase.TestPartition, "partition-A")
@@ -130,68 +122,65 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("can delete a partition", async function() {
-        const lionWebClient = await LionWebClient.create({
-            ...defaultTestClientParameters,
-            lowLevelClientInstantiator: mockLowLevelClientInstantiator(
-                {
-                    "cmd-1": {
-                        messageKind: "PartitionAdded",
-                        newPartition: {
-                            serializationFormatVersion: "2023.1",
-                            languages: [
-                                { key: "TestLanguage", version: "0" },
-                                { key: "LionCore-builtins", version: "2023.1" }
-                            ],
-                            nodes: [
-                                {
-                                    id: "partition-A",
-                                    classifier: testLanguageBase.TestPartition.metaPointer(),
-                                    properties: [],
-                                    containments: [],
-                                    references: [],
-                                    annotations: [],
-                                    parent: null
-                                }
-                            ]
-                        },
-                        sequenceNumber: 1,
-                        originCommands: [
-                            {
-                                participationId: "participation-a",
-                                commandId: "cmd-1"
-                            }
+        const { lionWebClient } = await lionWebClientTestFixture({
+            commandResponsesById: {
+                "cmd-1": {
+                    messageKind: "PartitionAdded",
+                    newPartition: {
+                        serializationFormatVersion: "2023.1",
+                        languages: [
+                            { key: "TestLanguage", version: "0" },
+                            { key: "LionCore-builtins", version: "2023.1" }
                         ],
-                        additionalInfos: []
-                    } as PartitionAddedEvent,
-                    "cmd-2": {
-                        messageKind: "PartitionDeleted",
-                        deletedPartition: "partition-A",
-                        deletedDescendants: [], // (partition consists of only its root)
-                        sequenceNumber: 2,
-                        originCommands: [
+                        nodes: [
                             {
-                                participationId: "participation-a",
-                                commandId: "cmd-2"
+                                id: "partition-A",
+                                classifier: testLanguageBase.TestPartition.metaPointer(),
+                                properties: [],
+                                containments: [],
+                                references: [],
+                                annotations: [],
+                                parent: null
                             }
-                        ],
-                        additionalInfos: []
-                    } as PartitionDeletedEvent
-                },
-                {
-                    "query-1": {
-                        messageKind: "SignOnResponse",
-                        queryId: "query-1",
-                        participationId: "participation-a",
-                        additionalInfos: []
-                    } as SignOnResponse,
-                    "query-2": {
-                        messageKind: "SignOffResponse",
-                        queryId: "query-2",
-                        additionalInfos: []
-                    } as SignOffResponse
-                },
-                asLowLevelClientLogger(simpleConsoleLogger)
-            ),
+                        ]
+                    },
+                    sequenceNumber: 1,
+                    originCommands: [
+                        {
+                            participationId: "participation-a",
+                            commandId: "cmd-1"
+                        }
+                    ],
+                    additionalInfos: []
+                } as PartitionAddedEvent,
+                "cmd-2": {
+                    messageKind: "PartitionDeleted",
+                    deletedPartition: "partition-A",
+                    deletedDescendants: [], // (partition consists of only its root)
+                    sequenceNumber: 2,
+                    originCommands: [
+                        {
+                            participationId: "participation-a",
+                            commandId: "cmd-2"
+                        }
+                    ],
+                    additionalInfos: []
+                } as PartitionDeletedEvent
+            },
+            queryResponsesById: {
+                "query-1": {
+                    messageKind: "SignOnResponse",
+                    queryId: "query-1",
+                    participationId: "participation-a",
+                    additionalInfos: []
+                } as SignOnResponse,
+                "query-2": {
+                    messageKind: "SignOffResponse",
+                    queryId: "query-2",
+                    additionalInfos: []
+                } as SignOffResponse
+            },
+            lowLevelClientLogger: asLowLevelClientLogger(simpleConsoleLogger),
             semanticLogger: semanticConsoleLogger
         })
         await lionWebClient.signOn("query-1", "myRepo")
@@ -364,19 +353,15 @@ describe("implementation of LionWeb client", async function() {
     })
 
     it("reconnect throws when no events have been processed yet", async function() {
-        const lionWebClient = await LionWebClient.create({
-            ...defaultTestClientParameters,
-            lowLevelClientInstantiator: mockLowLevelClientInstantiator(
-                {},
-                {
-                    "query-1": {
-                        messageKind: "SignOnResponse",
-                        queryId: "query-1",
-                        participationId: "participation-a",
-                        additionalInfos: []
-                    } as SignOnResponse
-                }
-            )
+        const { lionWebClient } = await lionWebClientTestFixture({
+            queryResponsesById: {
+                "query-1": {
+                    messageKind: "SignOnResponse",
+                    queryId: "query-1",
+                    participationId: "participation-a",
+                    additionalInfos: []
+                } as SignOnResponse
+            }
         })
         await lionWebClient.signOn("query-1", "myRepo")
         return expectError(() => lionWebClient.reconnect("query-reconnect"), `reconnection doesn’t make sense before any events have been received`)

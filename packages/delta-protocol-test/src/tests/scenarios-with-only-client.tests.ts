@@ -17,16 +17,12 @@
 
 import { expect } from "chai"
 
-import { LionWebClient } from "@lionweb/delta-protocol-client"
 import { PartitionAddedEvent, SignOnResponse } from "@lionweb/delta-protocol-common"
-import { wsLocalhostUrl } from "@lionweb/delta-protocol-repository-ws"
 import { TestLanguageBase } from "@lionweb/class-core-test-language"
-import { defaultTestClientParameters } from "../test-utils/client-parameters.js"
-import { mockLowLevelClientInstantiator } from "../test-utils/mock-low-level-client.js"
-import { nextPort } from "../test-utils/port.js"
+import { lionWebClientTestFixture } from "../test-utils/test-client.js"
 
 
-describe(`scenarios where TypeScript client is the only system under test (using a mock low-level client)`, async function() {
+describe(`scenarios where TypeScript client is the only system under test (using a test client)`, async function() {
 
     /**
      * 1. Client signs on to repository with protocol version 2025.1 and client id `myClient`.
@@ -48,15 +44,10 @@ describe(`scenarios where TypeScript client is the only system under test (using
         const testLanguageBase = TestLanguageBase.INSTANCE
 
         // create client:
-        const clientId = "myClient" // but participation ID is handed out by the repository!
         const queryId = "query-1"
         const commandId = "command-1"
-        const lionWebClient = await LionWebClient.create({
-            ...defaultTestClientParameters,
-            // override part of defaultTestClientParameters:
-            clientId,
-            url: wsLocalhostUrl(nextPort()),
-            lowLevelClientInstantiator: mockLowLevelClientInstantiator({
+        const { lionWebClient } = await lionWebClientTestFixture({
+            commandResponsesById: {
                 [commandId]: {
                     messageKind: "PartitionAdded",
                     sequenceNumber: 1,
@@ -86,14 +77,15 @@ describe(`scenarios where TypeScript client is the only system under test (using
                     ],
                     additionalInfos: []
                 } as PartitionAddedEvent
-            }, {
+            },
+            queryResponsesById: {
                 [queryId]: {
                     messageKind: "SignOnResponse",
                     queryId,
                     participationId: "participation-a",
                     additionalInfos: []
                 } as SignOnResponse
-            })
+            }
         })
 
         // Action
