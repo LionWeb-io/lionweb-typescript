@@ -13,7 +13,7 @@ import {
 } from "@lionweb/ts-utils"
 import { containmentChain } from "../functions.js"
 import { ClassifierDeducer } from "../reading.js"
-import { isResolvedReference, UnresolvedReference } from "../references.js"
+import { isResolvedReference, SingleRef } from "../references.js"
 import { Node } from "../types.js"
 import {
     Annotation,
@@ -39,9 +39,9 @@ import {
 
 
 /**
- * @return The type of the given {@link Feature}
+ * @return The type of the given {@link Feature}.
  */
-const type = (feature: Feature): Classifier | DataType | UnresolvedReference =>
+const type = (feature: Feature): SingleRef<Classifier | DataType> =>
     (feature as (Link | Property)).type
 
 

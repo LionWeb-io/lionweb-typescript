@@ -111,6 +111,8 @@
 * Make `Reader.resolveInfoFor` required.
   (This change has been propagated throughout the entire codebase.)
 
+* Fix the return type of the `type` function on `Feature` by widening it to `SingleRef<Classifier | DataType>` which is the effective sum type `SingleRef<Classifier> | SingleRef<DataType>`.
+
 
 ## Restructure how property values get (de-)serialized
 
