@@ -19,9 +19,19 @@ import { IDelta } from "@lionweb/class-core"
 import {
     LionWebClient,
     LionWebDeltaProtocolLowLevelClientInstantiator,
+    LowLevelClientLogger,
+    noOpLowLevelClientLogger,
     RepositoryToClientMessageHandler
 } from "@lionweb/delta-protocol-client"
-import { ClientToRepositoryMessage, SemanticLogger } from "@lionweb/delta-protocol-common"
+import {
+    ClientToRepositoryMessage,
+    Event,
+    QueryResponseMessage,
+    RepositoryToClientMessage,
+    SemanticLogger,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    semanticNoOpLogger
+} from "@lionweb/delta-protocol-common"
 import { defaultTestClientParameters } from "./client-parameters.js"
 
 
@@ -30,7 +40,7 @@ import { defaultTestClientParameters } from "./client-parameters.js"
  */
 export type LionWebClientTestFixture = {
     /**
-     * A {@link LionWebClient LionWeb client} which has a mock low-level client.
+     * A {@link LionWebClient LionWeb client} which has a test client.
      */
     lionWebClient: LionWebClient
     /**
@@ -48,7 +58,24 @@ export type LionWebClientTestFixture = {
  * A type def. for the configuration of a {@link LionWebClientTestFixture}.
  */
 export type LionWebClientTestFixtureConfiguration = Partial<{
+    /**
+     * A map of commands (identified by ID) &rarr; the {@link Event event} that the repository responds with.
+     * Default: `{}`.
+     */
+    commandResponsesById: { [commandId: string]: Event }
+    /**
+     * A map of queries (identified by ID) &rarr; the {@link QueryResponseMessage} that the repository responds with.
+     * Default: `{}`.
+     */
+    queryResponsesById: { [queryId: string]: QueryResponseMessage }
+    /**
+     * Default: {@link semanticNoOpLogger}.
+     */
     semanticLogger: SemanticLogger
+    /**
+     * Default: {@link noOpLowLevelClientLogger}.
+     */
+    lowLevelClientLogger: LowLevelClientLogger<RepositoryToClientMessage, ClientToRepositoryMessage>
 }>
 
 /**
@@ -57,16 +84,47 @@ export type LionWebClientTestFixtureConfiguration = Partial<{
 export const lionWebClientTestFixture = async (configuration?: LionWebClientTestFixtureConfiguration): Promise<LionWebClientTestFixture> => {
     const { semanticLogger } = configuration ?? {}
     const messagesSent: ClientToRepositoryMessage[] = []
+    const lowLevelLog = configuration?.lowLevelClientLogger ?? noOpLowLevelClientLogger
+    const queryResponsesById = configuration?.queryResponsesById ?? {}
+    const commandResponsesById = configuration?.commandResponsesById ?? {}
     let interceptedMessageHandler: RepositoryToClientMessageHandler
     const lowLevelClientInstantiator: LionWebDeltaProtocolLowLevelClientInstantiator =
         ({ handleMessageReceivedByClient }) => {
             interceptedMessageHandler = handleMessageReceivedByClient
+            let connected = true
             return Promise.resolve({
                 sendMessage: (message: ClientToRepositoryMessage) => {
+                    if (!connected) {
+                        return Promise.reject(new Error(`low-level client not connected to repository`))
+                    }
+                    lowLevelLog({ sentToServer: message })
                     messagesSent.push(message)
-                    return Promise.resolve()
+                    if ("queryId" in message) {
+                        const { queryId } = message
+                        if (queryId in queryResponsesById) {
+                            handleMessageReceivedByClient(queryResponsesById[queryId])
+                            return Promise.resolve()
+                        }
+                        const textMessageToLog = `test client doesn't have a response configured for query with ID="${queryId}"`
+                        lowLevelLog({ message: textMessageToLog, error: true })
+                        return Promise.reject(new Error(textMessageToLog))
+                    }
+                    const { commandId } = message
+                    if (commandId in commandResponsesById) {
+                        const responseMessage = commandResponsesById[commandId]
+                        handleMessageReceivedByClient(responseMessage)
+                        lowLevelLog({ receivedOnClient: responseMessage })
+                        return Promise.resolve()
+                    }
+                    const textMessageToLog = `test client doesn't have a response configured for command with ID="${commandId}"`
+                    lowLevelLog({ message: textMessageToLog, error: true })
+                    return Promise.reject(new Error(textMessageToLog))
                 },
-                disconnect: () => Promise.resolve()
+                disconnect: () => {
+                    connected = false
+                    lowLevelLog({ message: `client disconnected from repository` })
+                    return Promise.resolve()
+                }
             })
         }
     const deltasEmitted: IDelta[] = []
