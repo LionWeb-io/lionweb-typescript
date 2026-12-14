@@ -60,9 +60,9 @@ describe("resolveInfoFrom", () => {
         expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
         const multiValueManager = valueManager as MultiReferenceValueManager<LinkTestConcept>
         multiValueManager.addDirectly(node2, "bar")
-        multiValueManager.addDirectly(node3)  // no resolveInfo stored
+        multiValueManager.addDirectly(node3)  // no resolveInfo stored => null
         expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
-        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 1 })).to.be.undefined
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 1 })).to.be.null
     })
 
     it("returns the stored resolveInfo at the given index of a 1..n reference", () => {

@@ -234,7 +234,7 @@ describe("[1..n] reference", () => {
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
         valueManager.addDirectly(node2, "ri2")  // index = 0
         valueManager.addDirectly(node3)                    // index = 1
-        expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", undefined])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", null])
 
         // action:
         valueManager.setAtIndexDirectly(node4, 1, "ri4")

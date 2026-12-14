@@ -137,7 +137,7 @@ describe("setDirectly and getResolveInfo on a [1] reference value manager", () =
 
         expect(valueManager.isSet()).to.be.true
         expect(valueManager.getDirectly()).to.equal(dst)
-        expect(valueManager.getResolveInfo()).to.be.undefined
+        expect(valueManager.getResolveInfo()).to.be.null
     })
 
     it("setDirectly(undefined) clears both the target and the resolveInfo", () => {

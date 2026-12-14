@@ -118,6 +118,8 @@
 
 * Make the 2nd `resolveInfo` argument of the `UnresolvedReference` constructor required.
 
+* Make the `resolveInfo` property of the `ReferenceData` type required, and make all `resolveInfo` arguments of `add` and `set` API functions on the `ReferenceValueManager` classes required — for now with default value `null`.
+
 
 ## Restructure how property values get (de-)serialized
 
