@@ -17,6 +17,7 @@ import {
     PrimitiveType,
     relationsOf,
     StructuredDataType,
+    tryToRenderAsText,
     type
 } from "@lionweb/core"
 import { asString, indentWith, when } from "littoral-templates"
@@ -108,7 +109,7 @@ const generateForNonRelationalFeature = (feature: Feature) => {
     const { name, optional } = feature
     const multiple = feature instanceof Link && feature.multiple
     const type_ = type(feature)
-    return `${name}: ${multiple ? `List<` : ``}${isUnresolvedReference(type_) ? `???` : type_.name}${optional && !multiple ? `?` : ``}${multiple ? `>` : ``}`
+    return `${name}: ${multiple ? `List<` : ``}${tryToRenderAsText(type_)}${optional && !multiple ? `?` : ``}${multiple ? `>` : ``}`
 }
 
 const generateForPrimitiveType = ({ name }: PrimitiveType) => `class "${name}" <<primitive type>>`
