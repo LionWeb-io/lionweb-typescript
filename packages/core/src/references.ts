@@ -15,14 +15,14 @@ export type ResolveInfo = string | null
 
 /**
  * Representation of an unresolved reference.
- * At most one of `targetId` or `resolveInfo` can be `undefined`.
+ * `targetId` can be `undefined` only if `resolveInfo` is given (and not `null`).
  *
  * *Note* that this instance will **not** exhibit object equality,
  * i.e.: the resolved target of an unresolved reference will be a different object!
  */
 export class UnresolvedReference {
-    constructor(public readonly targetId?: LionWebId, public resolveInfo?: ResolveInfo) {
-        if (targetId === undefined && (resolveInfo === undefined || resolveInfo === null)) {
+    constructor(public readonly targetId: LionWebId | undefined, public resolveInfo: ResolveInfo) {
+        if (targetId === undefined && resolveInfo === null) {
             throw new Error(`either targetId or resolveInfo have to be given for an unresolved reference`)
         }
     }

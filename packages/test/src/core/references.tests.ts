@@ -38,7 +38,7 @@ describe("reference", () => {
 
     it("can’t create an unresolved reference without data", () => {
         expect(() => {
-                new UnresolvedReference(undefined, undefined)
+                new UnresolvedReference(undefined, null)
         }).to.throw(`either targetId or resolveInfo have to be given for an unresolved reference`)
 
         expect(() => {

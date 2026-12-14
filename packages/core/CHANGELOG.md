@@ -113,6 +113,11 @@
 
 * Fix the return type of the `type` function on `Feature` by widening it to `SingleRef<Classifier | DataType>` which is the effective sum type `SingleRef<Classifier> | SingleRef<DataType>`.
 
+* Add a `ResolveInfo` type to capture `resolveInfo` values, with `null` meaning “no `resolveInfo` set _on purpose_”.
+  (This change is propagated to the entire codebase.)
+
+* Make the 2nd `resolveInfo` argument of the `UnresolvedReference` constructor required.
+
 
 ## Restructure how property values get (de-)serialized
 

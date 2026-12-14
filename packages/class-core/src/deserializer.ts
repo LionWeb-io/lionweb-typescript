@@ -224,7 +224,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                         unresolvedReferencesByRefId[refId].push([ resolveInfo, { container: node, link: reference, index } ])
                     }
                 }
-                valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined), resolveInfo ?? undefined)
+                valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? null), resolveInfo ?? undefined)
             }
         }
 

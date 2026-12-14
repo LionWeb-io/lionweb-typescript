@@ -272,10 +272,10 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(reference_0_1ValueManager1.getDirectly()).to.be.undefined
         expect(reference_0_1ValueManager1.getResolveInfo()).to.be.undefined
 
-        const unresolvedReference1 = new UnresolvedReference(targetId, resolveInfo)
+        const unresolvedReference1 = new UnresolvedReference(targetId, resolveInfo ?? null)
         reference_0_1ValueManager1.addDirectly(unresolvedReference1)
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(unresolvedReference1)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal(resolveInfo)
+        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal(resolveInfo ?? null)
 
         const chunk = serializeNodeBases([node1])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -301,7 +301,7 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(reference_0_1ValueManager2.getDirectly()).to.be.instanceof(UnresolvedReference)
         const unresolvedReference2 = reference_0_1ValueManager1.getDirectly()
         expect(unresolvedReference2).to.deep.equal(unresolvedReference1)
-        expect(reference_0_1ValueManager2.getResolveInfo()).to.equal(resolveInfo)
+        expect(reference_0_1ValueManager2.getResolveInfo()).to.equal(resolveInfo ?? null)
 
     }
 

@@ -27,6 +27,8 @@ import {
     AggregatingProblemReporter,
     idOf,
     isUnresolvedReference,
+    Node,
+    SingleRef,
     metaPointerForFeature,
     UnresolvedReference
 } from "@lionweb/core"
@@ -168,7 +170,7 @@ describe("deserializer", () => {
         expect(unresolvedReferencesByRefId).to.deep.equal({})  // (there’s no ID to link post-deserialization)
         expect(Object.keys(problemReporter.allProblems()).length).to.equal(1)  // (but a problem was reported)
         const target = (idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getDirectly()
-        expect(isUnresolvedReference(target)).to.be.true
+        expect(isUnresolvedReference(target as SingleRef<Node> | undefined)).to.be.true
         expect((target as UnresolvedReference).targetId).to.be.undefined
         expect((target as UnresolvedReference).resolveInfo).to.equal("no-such-builtin")
     })

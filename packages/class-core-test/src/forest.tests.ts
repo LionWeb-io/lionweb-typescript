@@ -507,7 +507,7 @@ describe("Forest", () => {
 
             // replace the installed unresolved reference by an actual node:
             const link2 = forest.idMapping.fromId("link2")
-            ref_0_1.setDirectly(link2)
+            ref_0_1.setDirectly(link2 as LinkTestConcept)
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
