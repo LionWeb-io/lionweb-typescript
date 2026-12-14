@@ -111,7 +111,7 @@ describe("nodeBaseResolveInfoDeducer", () => {
             annotations: [],
             name: 42
         }
-        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.undefined
+        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.null
     })
 
     it("falls through for a target with a throwing name getter", () => {
@@ -122,7 +122,7 @@ describe("nodeBaseResolveInfoDeducer", () => {
                 throw new Error(`nameless`)
             }
         }
-        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.undefined
+        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.null
     })
 
     it(`works for a "synthetic" – i.e., only accessible through reflection – name property`, () => {
@@ -146,13 +146,13 @@ describe("nodeBaseResolveInfoDeducer", () => {
         expect(nodeBaseResolveInfoDeducer(target, fakeCoordinates)).to.equal("synthetic-name")
     })
 
-    it(`returns undefined for a NodeBase whose classifier does not implement INamed`, () => {
+    it(`returns null for a NodeBase whose classifier does not implement INamed`, () => {
         class PlainNode extends NodeBase {
             constructor() {
                 super(TestLanguageBase.INSTANCE.DataTypeTestConcept, "plain-node")  // DataTypeTestConcept does not implement INamed
             }
         }
-        expect(nodeBaseResolveInfoDeducer(new PlainNode(), fakeCoordinates)).to.be.undefined
+        expect(nodeBaseResolveInfoDeducer(new PlainNode(), fakeCoordinates)).to.be.null
     })
 
 })

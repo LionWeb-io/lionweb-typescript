@@ -31,7 +31,8 @@ export const dynamicReaderFor = (lionWebVersion: LionWebVersion): Reader<Dynamic
         (node.settings as any)[feature.key],
     enumerationLiteralFrom: (value, enumeration) =>
         enumeration.literals.find(({ key }) => key === value),
-    resolveInfoFor: propertyGetterFor(lionWebVersion.builtinsFacade.features.inamed_name.key)
+    resolveInfoFor: (target) =>
+        propertyGetterFor(lionWebVersion.builtinsFacade.features.inamed_name.key)(target) ?? null
 })
 
 /**

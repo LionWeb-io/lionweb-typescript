@@ -99,20 +99,22 @@ export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (
         }
     }
     if (target instanceof NodeBase) {
+        const propertyValueAsStringOrNull = (property: Property): (string | null) =>
+            (target.getPropertyValueManager(property).getDirectly() as (string | undefined)) ?? null
         const allSupertypes = allSuperTypesOf(target.classifier)
         if (allSupertypes.indexOf(LionCore_builtinsBase.INSTANCE.INamed) > -1) {
-            return target.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).getDirectly() as (string | undefined)
+            return propertyValueAsStringOrNull(LionCore_builtinsBase.INSTANCE.INamed_name)
         }
         for (const lionWebVersion of allLionWebVersions) {
             if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
-                const name = target.getPropertyValueManager(lionWebVersion.builtinsFacade.features.inamed_name).getDirectly() as (string | undefined)
+                const name = propertyValueAsStringOrNull(lionWebVersion.builtinsFacade.features.inamed_name)
                 if (name !== undefined) {
                     return name
                 }
             }
         }
     }
-    return undefined
+    return null
 }
 
 /**

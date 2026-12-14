@@ -32,7 +32,7 @@ export const lioncoreReaderFor = (version: LionWebVersion): Reader<M3Concept> =>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (node as any)[feature.name], // (mirrors name-based update of settings)
     enumerationLiteralFrom: (value, _) => value as (EnumerationLiteral | undefined),
-    resolveInfoFor: (target) => isINamed(target) ? target.name : undefined
+    resolveInfoFor: (target) => isINamed(target) ? target.name : null
 })
 
 

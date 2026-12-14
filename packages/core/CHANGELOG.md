@@ -141,6 +141,7 @@ This change consists of the following sub-changes (with the breaking ones indica
 * Add (new) `PropertyValue{Des|S}erializer[Configuration]` types, and corresponding `propertyValue{Des|S}erializerWith` functions that, given such a configuration, return (de-)serializers of those types.
 * Add a `CompleteSerializationConfiguration` type that captures all variability of (de-)serialization, with defaults enforced through the new `completeSerializationConfigurationWithDefaults` function.
 * **Breaking change!** Restructure the `{Des|S}erializerConfiguration` types to make use of the new `PropertyValue{Des|S}erializerConfiguration` types, the new `CompleteSerializationConfiguration` type and its derivations.
+* Remove “| undefined” from return type of the `ResolveInfoDeducer` type.
 
 
 ## 0.10.0
