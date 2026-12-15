@@ -43,7 +43,7 @@ const checkIndices = (oldIndex: number, indexOffset: number, length: number) => 
 
 /**
  * Moves the item in `ts` at index `oldIndex` over `indexOffset` places.
- * @returns A tuple consisting of the new index of the moved item, and the moved item.
+ * @return A tuple consisting of the new index of the moved item, and the moved item.
  * @throws if the indices given are invalid.
  */
 export const moveWithOffset = <T>(ts: T[], oldIndex: number, indexOffset: number): [newIndex: number, movedItem: T] => {
@@ -78,7 +78,7 @@ export const invertedMoveWithOffset = (oldIndex: number, indexOffset: number): [
 
 /**
  * Moves the item in `ts` at index `oldIndex` over `indexOffset` places, replacing the item already present there.
- * @returns A tuple of the new index of the moved item, the moved item, and the replaced item.
+ * @return A tuple of the new index of the moved item, the moved item, and the replaced item.
  * @throws if the indices given are invalid.
  */
 export const moveAndReplaceWithOffset = <T>(ts: T[], oldIndex: number, indexOffset: number): [newIndex: number, movedItem: T, replacedItem: T] => {

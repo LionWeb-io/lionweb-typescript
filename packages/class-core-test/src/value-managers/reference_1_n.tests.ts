@@ -197,6 +197,125 @@ describe("[1..n] reference", () => {
 })
 
 
+describe("move and moveDirectly on a [1..n] reference", () => {
+
+    const setup = (nTargets = 4) => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const parent = attachedLinkTestConcept("parent", receiveDelta)
+        const targets = integerRange(nTargets).map((i) => LinkTestConcept.create(`target${i}`, receiveDelta))
+        const referenceValueManager = parent.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)
+        expect(referenceValueManager).to.be.instanceof(RequiredMultiReferenceValueManager)
+        const valueManager = referenceValueManager as RequiredMultiReferenceValueManager<LinkTestConcept>
+        targets.forEach((target, i) => valueManager.addDirectly(target, `ri${i}`))
+        return { receiveDelta, deltas, parent, targets, valueManager }
+    }
+
+    describe("moveDirectly", () => {
+
+        it("moves a target forward, returns it, preserves its resolveInfo, and emits no delta", () => {
+            const { deltas, targets, valueManager } = setup()
+            const preDeltaCount = deltas.length
+
+            const moved = valueManager.moveDirectly(1, 3)
+
+            expect(moved).to.equal(targets[1])
+            expect(valueManager.getDirectly()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
+            expect(valueManager.getResolveInfos()).to.deep.equal(["ri0", "ri2", "ri3", "ri1"])
+            expect(deltas.length).to.equal(preDeltaCount)
+        })
+
+        it("moves a target backward, returns it, and emits no delta", () => {
+            const { deltas, targets, valueManager } = setup()
+            const preDeltaCount = deltas.length
+
+            const moved = valueManager.moveDirectly(3, 0)
+
+            expect(moved).to.equal(targets[3])
+            expect(valueManager.getDirectly()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
+            expect(deltas.length).to.equal(preDeltaCount)
+        })
+
+        it("moving with oldIndex === newIndex returns undefined and changes nothing", () => {
+            const { deltas, targets, valueManager } = setup()
+            const preDeltaCount = deltas.length
+
+            const moved = valueManager.moveDirectly(2, 2)
+
+            expect(moved).to.be.undefined
+            expect(valueManager.getDirectly()).to.deep.equal(targets)
+            expect(deltas.length).to.equal(preDeltaCount)
+        })
+
+        it("throws on invalid indices", () => {
+            const { valueManager } = setup()
+            expect(() => valueManager.moveDirectly(4, 0)).to.throw(`the largest valid index for an array with 4 elements is 3, but got: 4`)
+            expect(() => valueManager.moveDirectly(0, 4)).to.throw(`the largest valid index for an array with 4 elements is 3, but got: 4`)
+            expect(() => valueManager.moveDirectly(-1, 0)).to.throw(`an array index must be a non-negative integer, but got: -1`)
+            expect(() => valueManager.moveDirectly(0, 1.5)).to.throw(`an array index must be an integer, but got: 1.5`)
+        })
+
+        it("throws on an empty reference", () => {
+            const [receiveDelta] = collectingDeltaReceiver()
+            const parent = attachedLinkTestConcept("parent", receiveDelta)
+            const valueManager = parent.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
+            expect(() => valueManager.moveDirectly(0, 0)).to.throw(`an empty array has no valid indices (got: 0)`)
+        })
+
+    })
+
+    describe("move", () => {
+
+        it("emits a CompositeDelta with deleted-then-added when moving forward", () => {
+            const { deltas, parent, targets, valueManager } = setup()
+            const preDeltaCount = deltas.length
+
+            valueManager.move(1, 3)
+
+            expect(valueManager.getDirectly()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
+            expect(deltas.length).to.equal(preDeltaCount + 1)
+            expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 1, targets[1]),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 2, targets[1])
+            ]))
+        })
+
+        it("emits a CompositeDelta with deleted-then-added at the new index when moving backward", () => {
+            const { deltas, parent, targets, valueManager } = setup()
+            const preDeltaCount = deltas.length
+
+            valueManager.move(3, 0)
+
+            expect(valueManager.getDirectly()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
+            expect(deltas.length).to.equal(preDeltaCount + 1)
+            expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 3, targets[3]),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 0, targets[3])
+            ]))
+        })
+
+        it("moving with oldIndex === newIndex emits no delta and changes nothing", () => {
+            const { deltas, targets, valueManager } = setup()
+            const preDeltaCount = deltas.length
+
+            valueManager.move(2, 2)
+
+            expect(valueManager.getDirectly()).to.deep.equal(targets)
+            expect(deltas.length).to.equal(preDeltaCount)
+        })
+
+        it("throws on invalid indices and emits no delta", () => {
+            const { deltas, valueManager } = setup()
+            const preDeltaCount = deltas.length
+
+            expect(() => valueManager.move(0, 4)).to.throw(`the largest valid index for an array with 4 elements is 3, but got: 4`)
+            expect(deltas.length).to.equal(preDeltaCount)
+        })
+
+    })
+
+})
+
+
 describe("storing of resolveInfo on a [1..n] reference", () => {
 
     it("works, including serialization and subsequent deserialization", () => {
