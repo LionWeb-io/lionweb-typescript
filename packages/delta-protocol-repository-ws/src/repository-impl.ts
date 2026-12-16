@@ -87,7 +87,7 @@ export class LionWebRepository {
                 /*
                  * **DEV note**: run
                  *
-                 *  $ node scripts/command-message-kinds.js
+                 *  $ node scripts/command-message-kinds.ts
                  *
                  * at this repo’s root to generate the following cases.
                  */

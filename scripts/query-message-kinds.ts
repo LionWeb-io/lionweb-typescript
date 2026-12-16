@@ -19,7 +19,7 @@
  * Extracts the various message kinds from the type definitions of the **query** payloads.
  */
 
-import { messageKindsExtractedFrom } from "./message-kinds-common.js"
+import { messageKindsExtractedFrom } from "./message-kinds-common.ts"
 
 const postfix = "Response"
 messageKindsExtractedFrom("packages/delta-protocol-common/src/payload/query-types.ts")

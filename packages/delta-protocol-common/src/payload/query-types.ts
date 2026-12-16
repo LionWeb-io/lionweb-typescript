@@ -217,7 +217,7 @@ export interface ListAndSubscribePartitionsResponse extends QueryResponseMessage
 /*
  * **DEV note**: run
  *
- *  $ node scripts/query-message-kinds.js
+ *  $ node scripts/query-message-kinds.ts
  *
  * at this repo’s root to generate the contents of the following array.
  */

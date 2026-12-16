@@ -1,7 +1,7 @@
-const { readFileSync } = require("fs")
-const { parseDependencyTree, parseCircular, prettyCircular } = require("dpdm")
+import { readFileSync } from "node:fs"
+import { parseDependencyTree, parseCircular, prettyCircular } from "dpdm"
 
-const checkPackage = async (pkg) =>
+const checkPackage = async (pkg: string): Promise<boolean> =>
     parseDependencyTree(`packages/${pkg}/src/**/*.ts`, {})
         .then((tree) => {
             const circulars = parseCircular(tree)
@@ -15,8 +15,7 @@ const checkPackage = async (pkg) =>
         })
 
 Promise.all(
-    JSON.parse(readFileSync("package.json", { encoding: "utf8" }))
-        .workspaces
+    ((JSON.parse(readFileSync("package.json", { encoding: "utf8" })).workspaces ?? []) as string[])
         .map((path) => path.substring("./packages/".length))
         .map(checkPackage)
 ).then((results) => {

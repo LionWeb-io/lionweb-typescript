@@ -19,11 +19,11 @@
  * Extracts all the (technical names of) deltas that can be emitted by any of the value managers.
  */
 
-import { readFileSync } from "fs"
+import { readFileSync } from "node:fs"
 
-const uniquesAmong = (ts) => [...new Set(ts)]
+const uniquesAmong = <T>(ts: T[]): T[] => [...new Set(ts)]
 
-const extractFromValueManager = (kind) =>
+const extractFromValueManager = (kind: string): string[] =>
     uniquesAmong(
         readFileSync(`packages/class-core/src/value-managers/${kind}.ts`, { encoding: "utf8" })
             .split(/\r*\n/)

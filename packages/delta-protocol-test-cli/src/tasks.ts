@@ -34,7 +34,7 @@ const { clientInfo, genericWarning } = ansi
 /**
  * **DEV note**: run
  *
- *  $ node scripts/tasks-from-csharp.js
+ *  $ node scripts/tasks-from-csharp.ts
  *
   * at this repo’s root to generate the contents of the following object.
  */
