@@ -47,6 +47,8 @@ language Deltas
 
         concept RefOnly implements NodeSerialization
 
+        concept ResolveInfoType implements Type
+
         concept SerializeSubTree implements NodeSerialization
             features (↓name):
                 fieldName: String

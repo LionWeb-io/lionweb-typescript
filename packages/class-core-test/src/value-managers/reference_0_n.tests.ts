@@ -23,6 +23,7 @@ import {
     OptionalMultiReferenceValueManager,
     ReferenceAddedDelta,
     ReferenceDeletedDelta,
+    resolveInfoToSet,
     serializeNodeBases
 } from "@lionweb/class-core"
 
@@ -65,7 +66,7 @@ describe("[0..n] reference", () => {
         expect(src.reference_0_n).to.deep.equal([dst1])
         expect(dst1.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
-        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst1))
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst1, resolveInfoToSet))
 
         // action+check:
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)
@@ -73,7 +74,7 @@ describe("[0..n] reference", () => {
         expect(src.reference_0_n).to.deep.equal([dst1, dst2])
         expect(dst2.parent).to.be.undefined
         expect(deltas.length).to.equal(3)
-        expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2))
+        expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2, resolveInfoToSet))
     })
 
     it("unsetting a [0..n] reference", () => {
@@ -82,14 +83,14 @@ describe("[0..n] reference", () => {
         const src = attachedLinkTestConcept("src", receiveDelta)
 
         // pre-check:
-        src.addReference_0_n(dst)
+        src.addReference_0_n(dst, "dst2-resolveInfo")
         expect(dst.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
 
         // action+check:
         src.removeReference_0_n(dst)
         expect(deltas.length).to.equal(3)
-        expect(deltas[2]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst))
+        expect(deltas[2]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst, "dst2-resolveInfo"))
     })
 
     it("remove a target", () => {
@@ -102,7 +103,7 @@ describe("[0..n] reference", () => {
         // pre-check:
         src.addReference_0_n(dst1)
         expect(dst1.parent).to.be.undefined
-        src.addReference_0_n(dst2)
+        src.addReference_0_n(dst2, "dst2-resolveInfo")
         expect(dst2.parent).to.be.undefined
         src.addReference_0_n(dst3)
         expect(dst3.parent).to.be.undefined
@@ -112,7 +113,7 @@ describe("[0..n] reference", () => {
         src.removeReference_0_n(dst2)
         expect(src.reference_0_n).to.deep.equal([dst1, dst3])
         expect(deltas.length).to.equal(5)
-        expect(deltas[4]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2))
+        expect(deltas[4]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2, "dst2-resolveInfo"))
     })
 
     it("removing the first target of a [0..n] reference leaves the remaining targets in place", () => {
@@ -200,8 +201,8 @@ describe("[0..n] reference", () => {
         expect(parent.reference_0_n).to.deep.equal([0, 2, 3, 1, 4].map(child))
         expect(deltas.length).to.equal(nChildren + 2)
         expect(deltas[nChildren + 1]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1)),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, child(1))
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1), resolveInfoToSet),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, child(1), resolveInfoToSet)
             ]))
 
         // action2+check:
@@ -209,8 +210,8 @@ describe("[0..n] reference", () => {
         expect(parent.reference_0_n).to.deep.equal([0, 1, 2, 3, 4].map(child))
         expect(deltas.length).to.equal(nChildren + 3)
         expect(deltas[nChildren + 2]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, child(1)),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1))
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, child(1), resolveInfoToSet),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1), resolveInfoToSet)
             ]))
 
         // action3+check:
@@ -319,8 +320,8 @@ describe("move and moveDirectly on a [0..n] reference", () => {
             expect(valueManager.getDirectly()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
             expect(deltas.length).to.equal(preDeltaCount + 1)
             expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, targets[1]),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, targets[1])
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, targets[1], resolveInfoToSet),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, targets[1], resolveInfoToSet)
             ]))
         })
 
@@ -333,8 +334,8 @@ describe("move and moveDirectly on a [0..n] reference", () => {
             expect(valueManager.getDirectly()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
             expect(deltas.length).to.equal(preDeltaCount + 1)
             expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, targets[3]),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 0, targets[3])
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, targets[3], resolveInfoToSet),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 0, targets[3], resolveInfoToSet)
             ]))
         })
 

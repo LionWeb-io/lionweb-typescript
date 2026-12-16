@@ -18,7 +18,7 @@
 // Warning: this file is generated!
 // Modifying it by hand is useless at best, and sabotage at worst.
 
-import { metaPointerForFeature, PropertyValueSerializer } from "@lionweb/core"
+import { metaPointerForFeature, PropertyValueSerializer, ResolveInfo } from "@lionweb/core"
 import { IDelta } from "../base.js"
 import {
     AnnotationAddedDelta,
@@ -47,6 +47,7 @@ import {
     ReferenceAddedDelta,
     ReferenceChangedDelta,
     ReferenceDeletedDelta
+    ,resolveInfoToSet
 } from "../types.g.js"
 import {
     AnnotationAddedSerializedDelta,
@@ -82,6 +83,9 @@ import { serializeAsDeltaChunk } from "./base.js"
 
 
 export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer) => {
+
+    const fixedResolveInfo = (resolveInfo: ResolveInfo | typeof resolveInfoToSet): ResolveInfo =>
+        resolveInfo === resolveInfoToSet ? "<reference-info-to-set>" : resolveInfo
 
     const serializeDelta = (delta: IDelta): SerializedDelta => {
         if (delta instanceof PartitionAddedDelta) {
@@ -324,7 +328,8 @@ export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer
                 parent: delta.parent.id,
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
-                newReference: idFrom(delta.newReference)
+                newReference: idFrom(delta.newReference),
+                newResolveInfo: fixedResolveInfo(delta.newResolveInfo)
             } as ReferenceAddedSerializedDelta
         }
 
@@ -334,7 +339,8 @@ export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer
                 parent: delta.parent.id,
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
-                deletedReference: idFrom(delta.deletedReference)
+                deletedReference: idFrom(delta.deletedReference),
+                deletedResolveInfo: fixedResolveInfo(delta.deletedResolveInfo)
             } as ReferenceDeletedSerializedDelta
         }
 
@@ -345,7 +351,9 @@ export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
                 newReference: idFrom(delta.newReference),
-                oldReference: idFrom(delta.oldReference)
+                newResolveInfo: fixedResolveInfo(delta.newResolveInfo),
+                oldReference: idFrom(delta.oldReference),
+                oldResolveInfo: fixedResolveInfo(delta.oldResolveInfo)
             } as ReferenceChangedSerializedDelta
         }
 

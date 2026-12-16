@@ -88,6 +88,8 @@ Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueMa
 
 * The `nodeBaseResolveInfoDeducer` function returns `null` when `resolveInfo` is set to `null` on a reference, instead of trying to derive `resolveInfo` from the name.
 
+* Add `resolveInfo` fields to the `Reference{Added|Changed|Deleted}Delta` classes, and propagate throughout the codebase.
+
 
 ## 0.10.0
 

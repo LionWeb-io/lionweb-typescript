@@ -28,6 +28,7 @@ import {
     NodeType,
     PrimitiveValueType,
     RefOnly,
+    ResolveInfoType,
     SerializeSubTree,
     Type
 } from "../definition/Deltas.g.js"
@@ -48,6 +49,9 @@ const tsTypeForTypeOfSerializationField = (type: Type) => {
     }
     if (type instanceof CustomType) {
         return type.serializationType
+    }
+    if (type instanceof ResolveInfoType) {
+        return "ResolveInfo"
     }
     throw new Error(`type ${type.classifier.name} not handled by tsTypeForTypeOfSerializationField`)
 }
@@ -74,7 +78,8 @@ const typeForDelta = ({name, fields}: Delta) =>
 export const serializationTypesForDeltas = (deltas: Delta[], header?: string) =>
     asString([
         header ?? [],
-        `import { LionWebId, LionWebJsonMetaPointer, LionWebJsonDeltaChunk } from "@lionweb/json"`,
+        `import { ResolveInfo } from "@lionweb/core"`,
+        `import { LionWebId, LionWebJsonDeltaChunk, LionWebJsonMetaPointer } from "@lionweb/json"`,
         `import { IdOrNull } from "../../references.js"`,
         ``,
         ``,

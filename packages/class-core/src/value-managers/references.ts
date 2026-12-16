@@ -19,7 +19,13 @@ import { isUnresolvedReference, MultiRef, Node, Reference, ResolveInfo, SingleRe
 import { action, observable } from "mobx"
 
 import { INodeBase } from "../base-types.js"
-import { CompositeDelta, ReferenceAddedDelta, ReferenceChangedDelta, ReferenceDeletedDelta } from "../deltas/index.js"
+import {
+    CompositeDelta,
+    ReferenceAddedDelta,
+    ReferenceChangedDelta,
+    ReferenceDeletedDelta,
+    resolveInfoToSet
+} from "../deltas/index.js"
 import { checkIndex, FeatureValueManager } from "./base.js"
 
 
@@ -120,14 +126,14 @@ export class OptionalSingleReferenceValueManager<RT extends Node> extends Single
             if (oldTarget === undefined) {
                 // (nothing)
             } else {
-                this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, oldTarget))
+                this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, oldTarget, resolveInfoToSet))
             }
         } else {
             this.setDirectly(newTarget, resolveInfo)
             if (oldTarget === undefined) {
-                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget))
+                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, resolveInfoToSet))
             } else {
-                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, oldTarget))
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, resolveInfoToSet, oldTarget, resolveInfoToSet))
             }
         }
     }
@@ -161,9 +167,9 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         } else {
             this.setDirectly(newTarget, resolveInfo)
             if (oldTarget === undefined) {
-                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget))
+                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, resolveInfoToSet))
             } else {
-                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, oldTarget))
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, resolveInfoToSet, oldTarget, resolveInfoToSet))
             }
         }
     }
@@ -218,7 +224,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
 
     @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo = null) {
         this.insertAtIndexDirectly(newTarget, index, resolveInfo)
-        this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
+        this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget, resolveInfoToSet))
     }
 
     abstract remove(targetToRemove: SingleRef<RT>): void
@@ -255,8 +261,8 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         const moved = this.moveDirectly(oldIndex, newIndex)
         if (moved !== undefined) {
             this.emitDelta(() => new CompositeDelta([
-                new ReferenceDeletedDelta(this.container, this.reference, oldIndex, moved),
-                new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, moved)
+                new ReferenceDeletedDelta(this.container, this.reference, oldIndex, moved, resolveInfoToSet),
+                new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, moved, resolveInfoToSet)
             ]))
         }
     }
@@ -274,8 +280,8 @@ export class OptionalMultiReferenceValueManager<RT extends Node> extends MultiRe
     @action remove(targetToRemove: SingleRef<RT>) {
         const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
-            this.referencesData.splice(index, 1)
-            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
+            const [deletedReferenceData] = this.referencesData.splice(index, 1)
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, resolveInfoFrom(deletedReferenceData)))
         }
     }
 
@@ -303,8 +309,8 @@ export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiRe
             if (this.referencesData.length === 1) {
                 this.throwOnUnset()
             }
-            this.referencesData.splice(index, 1)
-            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
+            const [deletedReferenceData] = this.referencesData.splice(index, 1)
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, resolveInfoFrom(deletedReferenceData)))
         }
     }
 

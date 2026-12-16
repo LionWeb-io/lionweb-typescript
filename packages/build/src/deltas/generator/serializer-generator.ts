@@ -29,6 +29,7 @@ import {
     NodeType,
     PrimitiveValueType,
     RefOnly,
+    ResolveInfoType,
     SerializeSubTree,
     Type
 } from "../definition/Deltas.g.js"
@@ -49,6 +50,9 @@ const serializationExpressionFor = (name: string, type: Type) => {
     }
     if (type instanceof CustomType) {
         return type.serializationExpr
+    }
+    if (type instanceof ResolveInfoType) {
+        return `fixedResolveInfo(delta.${name})`
     }
     throw new Error(`type ${type.classifier.name} not handled by serializationExpressionFor`)
 }
@@ -82,16 +86,17 @@ const serializationOf = ({name, fields}: Delta) =>
 export const serializerForDeltas = (deltas: Delta[], header?: string) =>
     asString([
         header ?? [],
-        `import { metaPointerForFeature, PropertyValueSerializer } from "@lionweb/core"`,
+        `import { metaPointerForFeature, PropertyValueSerializer, ResolveInfo } from "@lionweb/core"`,
         `import { IDelta } from "../base.js"`,
         `import {`,
         indent(
-            commaSeparated(sortedStrings(deltas.map(({ name }) => `${name}Delta`)))
+            commaSeparated(sortedStrings(deltas.map(({ name }) => `${name}Delta`))),
+            ",resolveInfoToSet"
         ),
         `} from "../types.g.js"`,
         `import {`,
         indent(
-            commaSeparated(sortedStrings([...(deltas.map(({ name }) => `${name}SerializedDelta`)), `SerializedDelta`]))
+            commaSeparated(sortedStrings([...(deltas.map(({ name }) => `${name}SerializedDelta`)), `SerializedDelta`])),
         ),
         `} from "./types.g.js"`,
         `import { idFrom } from "../../references.js"`,
@@ -100,6 +105,9 @@ export const serializerForDeltas = (deltas: Delta[], header?: string) =>
         ``,
         `export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer) => {`,
         indent([
+            ``,
+            `const fixedResolveInfo = (resolveInfo: ResolveInfo | typeof resolveInfoToSet): ResolveInfo =>`,
+            `    resolveInfo === resolveInfoToSet ? "<reference-info-to-set>" : resolveInfo`,
             ``,
             `const serializeDelta = (delta: IDelta): SerializedDelta => {`,
             indent([

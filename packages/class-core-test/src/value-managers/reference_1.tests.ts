@@ -22,6 +22,7 @@ import {
     ReferenceAddedDelta,
     ReferenceChangedDelta,
     RequiredSingleReferenceValueManager,
+    resolveInfoToSet,
     serializeNodeBases
 } from "@lionweb/class-core"
 import { LionWebJsonMetaPointer, LionWebJsonReference, LionWebJsonReferenceTarget } from "@lionweb/json"
@@ -62,7 +63,7 @@ describe("[1] reference", () => {
         expect(src.reference_1).to.equal(dst)
         expect(dst.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
-        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1, 0, dst))
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1, 0, dst, resolveInfoToSet))
 
         // action+check:
         src.reference_1 = dst
@@ -105,7 +106,7 @@ describe("[1] reference", () => {
         expect(src.reference_1).to.equal(dst2)
         expect(dst2.parent).to.be.undefined
         expect(deltas.length).to.equal(3)
-        expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_1, 0, dst2, dst1))
+        expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_1, 0, dst2, resolveInfoToSet, dst1, resolveInfoToSet))
     })
 
 })

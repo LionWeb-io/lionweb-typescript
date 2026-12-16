@@ -60,6 +60,8 @@ class PrimitiveValueType implements Type
 
 class RefOnly implements NodeSerialization
 
+class ResolveInfoType implements Type
+
 class SerializeSubTree implements NodeSerialization {
   fieldName: String
 }
@@ -79,6 +81,7 @@ Field "1" o--> "1" Type: type
 
 
 NodeType "1" o--> "0..1" NodeSerialization: serialization
+
 
 
 

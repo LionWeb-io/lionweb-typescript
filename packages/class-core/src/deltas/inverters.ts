@@ -141,13 +141,13 @@ export const invertDelta = (delta: IDelta): IDelta => {
         ])
     }
     if (delta instanceof ReferenceAddedDelta) {
-        return new ReferenceDeletedDelta(delta.parent, delta.reference, delta.index, delta.newReference)
+        return new ReferenceDeletedDelta(delta.parent, delta.reference, delta.index, delta.newReference, delta.newResolveInfo)
     }
     if (delta instanceof ReferenceDeletedDelta) {
-        return new ReferenceAddedDelta(delta.parent, delta.reference, delta.index, delta.deletedReference)
+        return new ReferenceAddedDelta(delta.parent, delta.reference, delta.index, delta.deletedReference, delta.deletedResolveInfo)
     }
     if (delta instanceof ReferenceChangedDelta) {
-        return new ReferenceChangedDelta(delta.parent, delta.reference, delta.index, delta.oldReference, delta.newReference)
+        return new ReferenceChangedDelta(delta.parent, delta.reference, delta.index, delta.oldReference, delta.oldResolveInfo, delta.newReference, delta.newResolveInfo)
     }
     if (delta instanceof CompositeDelta) {
         return new CompositeDelta(delta.parts.map(invertDelta).reverse())

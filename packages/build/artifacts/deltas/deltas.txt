@@ -672,7 +672,7 @@ Deltas (id: Deltas) {
                         NodeType (id: 221)
                 }
         }
-        Delta (id: 233) {
+        Delta (id: 235) {
             name = 'ReferenceAdded'
             fields:
                 Field (id: 225) {
@@ -701,82 +701,102 @@ Deltas (id: Deltas) {
                                 RefOnly (id: 230)
                         }
                 }
+                Field (id: 234) {
+                    name = 'newResolveInfo'
+                    type:
+                        ResolveInfoType (id: 233)
+                }
         }
-        Delta (id: 243) {
+        Delta (id: 247) {
             name = 'ReferenceDeleted'
             fields:
-                Field (id: 235) {
+                Field (id: 237) {
                     name = 'parent'
                     type:
-                        NodeType (id: 234)
-                }
-                Field (id: 237) {
-                    name = 'reference'
-                    type:
-                        FeatureType (id: 236) {
-                            kind = reference
-                            container -> 235 (null)
-                        }
+                        NodeType (id: 236)
                 }
                 Field (id: 239) {
-                    name = 'index'
-                    type:
-                        IndexType (id: 238)
-                }
-                Field (id: 242) {
-                    name = 'deletedReference'
-                    type:
-                        NodeType (id: 241) {
-                            serialization:
-                                RefOnly (id: 240)
-                        }
-                }
-        }
-        Delta (id: 256) {
-            name = 'ReferenceChanged'
-            fields:
-                Field (id: 245) {
-                    name = 'parent'
-                    type:
-                        NodeType (id: 244)
-                }
-                Field (id: 247) {
                     name = 'reference'
                     type:
-                        FeatureType (id: 246) {
+                        FeatureType (id: 238) {
                             kind = reference
-                            container -> 245 (null)
+                            container -> 237 (null)
                         }
                 }
-                Field (id: 249) {
+                Field (id: 241) {
                     name = 'index'
                     type:
-                        IndexType (id: 248)
+                        IndexType (id: 240)
                 }
-                Field (id: 252) {
-                    name = 'newReference'
+                Field (id: 244) {
+                    name = 'deletedReference'
                     type:
-                        NodeType (id: 251) {
+                        NodeType (id: 243) {
                             serialization:
-                                RefOnly (id: 250)
+                                RefOnly (id: 242)
                         }
                 }
-                Field (id: 255) {
-                    name = 'oldReference'
+                Field (id: 246) {
+                    name = 'deletedResolveInfo'
                     type:
-                        NodeType (id: 254) {
-                            serialization:
-                                RefOnly (id: 253)
-                        }
+                        ResolveInfoType (id: 245)
                 }
         }
-        Delta (id: 259) {
+        Delta (id: 264) {
+            name = 'ReferenceChanged'
+            fields:
+                Field (id: 249) {
+                    name = 'parent'
+                    type:
+                        NodeType (id: 248)
+                }
+                Field (id: 251) {
+                    name = 'reference'
+                    type:
+                        FeatureType (id: 250) {
+                            kind = reference
+                            container -> 249 (null)
+                        }
+                }
+                Field (id: 253) {
+                    name = 'index'
+                    type:
+                        IndexType (id: 252)
+                }
+                Field (id: 256) {
+                    name = 'newReference'
+                    type:
+                        NodeType (id: 255) {
+                            serialization:
+                                RefOnly (id: 254)
+                        }
+                }
+                Field (id: 258) {
+                    name = 'newResolveInfo'
+                    type:
+                        ResolveInfoType (id: 257)
+                }
+                Field (id: 261) {
+                    name = 'oldReference'
+                    type:
+                        NodeType (id: 260) {
+                            serialization:
+                                RefOnly (id: 259)
+                        }
+                }
+                Field (id: 263) {
+                    name = 'oldResolveInfo'
+                    type:
+                        ResolveInfoType (id: 262)
+                }
+        }
+        Delta (id: 267) {
             name = 'Composite'
             fields:
-                Field (id: 258) {
+                Field (id: 266) {
                     name = 'parts'
                     type:
-                        CustomType (id: 257) {
+                        CustomType (id: 265) {
                             type = 'IDelta[]'
                             serializationType = 'SerializedDelta[]'
                             serializationExpr = 'delta.parts.map(serializeDelta)'
@@ -784,7 +804,7 @@ Deltas (id: Deltas) {
                         }
                 }
         }
-        Delta (id: 260) {
+        Delta (id: 268) {
             documentation = 'Delta that does nothing.'
             name = 'NoOp'
         }

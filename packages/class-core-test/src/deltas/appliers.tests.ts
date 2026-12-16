@@ -25,7 +25,8 @@ import {
     ChildReplacedDelta,
     CompositeDelta,
     NoOpDelta,
-    ReferenceDeletedDelta
+    ReferenceDeletedDelta,
+    resolveInfoToSet
 } from "@lionweb/class-core"
 
 import { LinkTestConcept, TestAnnotation, TestLanguageBase } from "@lionweb/class-core-test-language"
@@ -125,14 +126,14 @@ describe("delta application sets parentage correctly", () => {
         srcNode.addReference_0_n(targetNode2)
 
         expect(() => {
-            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode2))
+            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode2, resolveInfoToSet))
         }).to.throw("index 0 doesn’t match deleted reference")
 
         expect(() => {
-            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 3, targetNode2))
+            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 3, targetNode2, resolveInfoToSet))
         }).to.throw("index 3 doesn’t match deleted reference")
 
-        applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode1))
+        applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode1, resolveInfoToSet))
         expect(srcNode.reference_0_n).to.deep.equal([targetNode1, targetNode2])
     })
 

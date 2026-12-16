@@ -28,6 +28,7 @@ import {
     NodeType,
     PrimitiveValueType,
     RefOnly,
+    ResolveInfoType,
     SerializeSubTree,
     Type
 } from "./Deltas.g.js"
@@ -64,6 +65,9 @@ export const serializeSubTreeAs = (fieldName: string) => {
 
 export const refOnly = () =>
     RefOnly.create(newId())
+
+export const resolveInfo = (fieldName: string) =>
+    field(fieldName, ResolveInfoType.create(newId()))
 
 export const node = (fieldName: string, serialization?: NodeSerialization): Field => {
     const nodeNode = NodeType.create(newId())

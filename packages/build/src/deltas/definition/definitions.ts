@@ -26,6 +26,7 @@ import {
     parentage,
     primitiveValue,
     refOnly,
+    resolveInfo,
     serializeSubTreeAs
 } from "./definition-base.js"
 
@@ -279,7 +280,8 @@ export const defineDeltas = () => {
         [
             ...parentage("parent", "reference", FeatureKinds.reference),
             index("index"),
-            node("newReference", refOnly())
+            node("newReference", refOnly()),
+            resolveInfo("newResolveInfo")
         ]
     )
 
@@ -289,7 +291,8 @@ export const defineDeltas = () => {
         [
             ...parentage("parent", "reference", FeatureKinds.reference),
             index("index"),
-            node("deletedReference", refOnly())
+            node("deletedReference", refOnly()),
+            resolveInfo("deletedResolveInfo")
         ]
     )
 
@@ -300,15 +303,11 @@ export const defineDeltas = () => {
             ...parentage("parent", "reference", FeatureKinds.reference),
             index("index"),
             node("newReference", refOnly()),
-            node("oldReference", refOnly())
+            resolveInfo("newResolveInfo"),
+            node("oldReference", refOnly()),
+            resolveInfo("oldResolveInfo")
         ]
     )
-
-    /*
-     * The following events don't have a delta counterpart because no API exists to cause such deltas:
-     *
-     *      Reference{ResolveInfo|Target}{Added|Deleted|Changed}
-     */
 
     /* ~ § 5.8.8.1 */
     defineDelta(

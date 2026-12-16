@@ -127,6 +127,12 @@ export class DeltasBase implements $lwClassCore.ILanguageBase {
         return this._RefOnly
     }
 
+    public readonly _ResolveInfoType = new $lwCore.Concept(this._language, "ResolveInfoType", "Deltas-ResolveInfoType", "Deltas-ResolveInfoType", $lwCore.ConceptModifier.concrete)
+    get ResolveInfoType(): $lwCore.Concept {
+        this.ensureWiredUp()
+        return this._ResolveInfoType
+    }
+
     public readonly _NodeType = new $lwCore.Concept(this._language, "NodeType", "Deltas-NodeType", "Deltas-NodeType", $lwCore.ConceptModifier.concrete)
     get NodeType(): $lwCore.Concept {
         this.ensureWiredUp()
@@ -203,7 +209,7 @@ export class DeltasBase implements $lwClassCore.ILanguageBase {
         if (this._wiredUp) {
             return
         }
-        this._language.havingEntities(this._Deltas, this._Type, this._Field, this._FeatureKinds, this._FeatureType, this._NodeSerialization, this._SerializeSubTree, this._RefOnly, this._NodeType, this._IndexType, this._IndexOffsetType, this._PrimitiveValueType, this._CustomType, this._Delta)
+        this._language.havingEntities(this._Deltas, this._Type, this._Field, this._FeatureKinds, this._FeatureType, this._NodeSerialization, this._SerializeSubTree, this._RefOnly, this._ResolveInfoType, this._NodeType, this._IndexType, this._IndexOffsetType, this._PrimitiveValueType, this._CustomType, this._Delta)
         this._Deltas.havingFeatures(this._Deltas_deltas)
         this._Deltas_deltas.ofType(this._Delta)
         this._Field.implementing($lwClassCore.LionCore_builtinsBase.INSTANCE._INamed)
@@ -218,6 +224,7 @@ export class DeltasBase implements $lwClassCore.ILanguageBase {
         this._SerializeSubTree.havingFeatures(this._SerializeSubTree_fieldName)
         this._SerializeSubTree_fieldName.ofType($lwClassCore.LionCore_builtinsBase.INSTANCE._String)
         this._RefOnly.implementing(this._NodeSerialization)
+        this._ResolveInfoType.implementing(this._Type)
         this._NodeType.implementing(this._Type)
         this._NodeType.havingFeatures(this._NodeType_serialization)
         this._NodeType_serialization.ofType(this._NodeSerialization)
@@ -245,6 +252,7 @@ export class DeltasBase implements $lwClassCore.ILanguageBase {
                 case this._FeatureType.key: return FeatureType.create(id, receiveDelta)
                 case this._SerializeSubTree.key: return SerializeSubTree.create(id, receiveDelta)
                 case this._RefOnly.key: return RefOnly.create(id, receiveDelta)
+                case this._ResolveInfoType.key: return ResolveInfoType.create(id, receiveDelta)
                 case this._NodeType.key: return NodeType.create(id, receiveDelta)
                 case this._IndexType.key: return IndexType.create(id, receiveDelta)
                 case this._IndexOffsetType.key: return IndexOffsetType.create(id, receiveDelta)
@@ -441,6 +449,12 @@ export class SerializeSubTree extends $lwClassCore.NodeBase implements NodeSeria
 export class RefOnly extends $lwClassCore.NodeBase implements NodeSerialization {
     static create(id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage): RefOnly {
         return new RefOnly(DeltasBase.INSTANCE.RefOnly, id, receiveDelta, parentInfo)
+    }
+}
+
+export class ResolveInfoType extends $lwClassCore.NodeBase implements Type {
+    static create(id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage): ResolveInfoType {
+        return new ResolveInfoType(DeltasBase.INSTANCE.ResolveInfoType, id, receiveDelta, parentInfo)
     }
 }
 

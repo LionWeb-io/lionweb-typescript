@@ -18,7 +18,7 @@
 // Warning: this file is generated!
 // Modifying it by hand is useless at best, and sabotage at worst.
 
-import { featureResolversFor } from "@lionweb/core"
+import { featureResolversFor, ResolveInfo } from "@lionweb/core"
 import { ILanguageBase } from "../../base-types.js"
 import { IDelta } from "../base.js"
 import { IdMapping } from "../../id-mapping.js"
@@ -51,11 +51,14 @@ import {
     ReferenceAddedDelta,
     ReferenceChangedDelta,
     ReferenceDeletedDelta
+    ,resolveInfoToSet
 } from "../types.g.js"
 
 
 export const deltaDeserializer = (languageBases: ILanguageBase[], idMapping: IdMapping): DeltaDeserializer => {
     const { resolvedPropertyFrom, resolvedContainmentFrom, resolvedReferenceFrom } = featureResolversFor(languageBases.map(({ language }) => language))
+    const fixedResolveInfo = (resolveInfo: ResolveInfo | undefined): ResolveInfo | typeof resolveInfoToSet =>
+        resolveInfo === undefined ? resolveInfoToSet : resolveInfo
     const deserializedDelta = (delta: SerializedDelta): IDelta => {
         switch (delta.kind) {
             case "PartitionAdded": {
@@ -220,22 +223,26 @@ export const deltaDeserializer = (languageBases: ILanguageBase[], idMapping: IdM
                 const reference = resolvedReferenceFrom(delta.reference, parent.classifier)
                 const index = delta.index
                 const newReference = idMapping.fromRefId(delta.newReference)
-                return new ReferenceAddedDelta(parent, reference, index, newReference)
+                const newResolveInfo = fixedResolveInfo(delta.newResolveInfo)
+                return new ReferenceAddedDelta(parent, reference, index, newReference, newResolveInfo)
             }
             case "ReferenceDeleted": {
                 const parent = idMapping.nodeBaseFromId(delta.parent)
                 const reference = resolvedReferenceFrom(delta.reference, parent.classifier)
                 const index = delta.index
                 const deletedReference = idMapping.fromRefId(delta.deletedReference)
-                return new ReferenceDeletedDelta(parent, reference, index, deletedReference)
+                const deletedResolveInfo = fixedResolveInfo(delta.deletedResolveInfo)
+                return new ReferenceDeletedDelta(parent, reference, index, deletedReference, deletedResolveInfo)
             }
             case "ReferenceChanged": {
                 const parent = idMapping.nodeBaseFromId(delta.parent)
                 const reference = resolvedReferenceFrom(delta.reference, parent.classifier)
                 const index = delta.index
                 const newReference = idMapping.fromRefId(delta.newReference)
+                const newResolveInfo = fixedResolveInfo(delta.newResolveInfo)
                 const oldReference = idMapping.fromRefId(delta.oldReference)
-                return new ReferenceChangedDelta(parent, reference, index, newReference, oldReference)
+                const oldResolveInfo = fixedResolveInfo(delta.oldResolveInfo)
+                return new ReferenceChangedDelta(parent, reference, index, newReference, newResolveInfo, oldReference, oldResolveInfo)
             }
             case "Composite": {
                 const parts = delta.parts.map(deserializedDelta)
