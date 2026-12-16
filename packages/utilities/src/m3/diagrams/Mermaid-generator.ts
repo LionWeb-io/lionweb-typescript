@@ -90,7 +90,7 @@ const generateForNonRelationalFeature = (feature: Feature) => {
     const { name, optional } = feature
     const multiple = feature instanceof Link && feature.multiple
     const type_ = type(feature)
-    const typeText = `${multiple ? `List~` : ``}${tryToRenderAsText(type_)}${multiple ? `~` : ``}${optional ? `?` : ``}`
+    const typeText = `${multiple ? `List~` : ``}${tryToRenderAsText(type_) ?? `???`}${multiple ? `~` : ``}${optional ? `?` : ``}`
     return `+${typeText} ${name}`
 }
 

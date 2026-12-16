@@ -145,7 +145,7 @@ All these packages declare the *same (per release)* NPM semver identification, w
 
 This repo relies on the following tools being installed:
 
-- [Node.js](https://nodejs.org/): JavaScript runtime
+- [Node.js](https://nodejs.org/) version 22.18 or later (required to run the TypeScript scripts under [`scripts/`](scripts/) directly), with:
   - NPM (bundled with Node.js)
 - A shell (compatible with the Bourne shell), to run [`rebuild.sh`](rebuild.sh) and other `.sh` scripts.
   (This might take a little more effort on Windows machines than on Linux or even macOS.)

@@ -119,7 +119,7 @@ describe("[1..n] reference", () => {
         expect(deltas[4]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2))
     })
 
-    it("removing the first target of a [0..n] reference leaves the remaining targets in place", () => {
+    it("removing the first target of a [1..n] reference leaves the remaining targets in place", () => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()
         const dst1 = LinkTestConcept.create("dst1", receiveDelta)
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)
@@ -136,7 +136,7 @@ describe("[1..n] reference", () => {
         expect(deltas.length).to.equal(4)
     })
 
-    it("removing the last target of a [0..n] reference leaves the remaining targets in place", () => {
+    it("removing the last target of a [1..n] reference leaves the remaining targets in place", () => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()
         const dst1 = LinkTestConcept.create("dst1", receiveDelta)
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)
@@ -153,7 +153,7 @@ describe("[1..n] reference", () => {
         expect(deltas.length).to.equal(4)
     })
 
-    it("removing the only target of a [0..n] reference throws", () => {
+    it("removing the only target of a [1..n] reference throws", () => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()
         const dst = LinkTestConcept.create("dst", receiveDelta)
         const src = attachedLinkTestConcept("src", receiveDelta)

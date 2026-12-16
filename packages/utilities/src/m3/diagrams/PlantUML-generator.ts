@@ -109,7 +109,7 @@ const generateForNonRelationalFeature = (feature: Feature) => {
     const { name, optional } = feature
     const multiple = feature instanceof Link && feature.multiple
     const type_ = type(feature)
-    return `${name}: ${multiple ? `List<` : ``}${tryToRenderAsText(type_)}${optional && !multiple ? `?` : ``}${multiple ? `>` : ``}`
+    return `${name}: ${multiple ? `List<` : ``}${tryToRenderAsText(type_) ?? `???`}${optional && !multiple ? `?` : ``}${multiple ? `>` : ``}`
 }
 
 const generateForPrimitiveType = ({ name }: PrimitiveType) => `class "${name}" <<primitive type>>`
