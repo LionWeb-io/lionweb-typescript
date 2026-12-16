@@ -393,7 +393,7 @@ export class FeatureType extends $lwClassCore.NodeBase implements Type {
         return this._container.get()
     }
     set container(newValue: $lwCore.SingleRef<Field> | undefined) {
-        this._container.set(newValue)
+        this._container.set(newValue, null)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {

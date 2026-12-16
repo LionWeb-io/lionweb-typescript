@@ -110,12 +110,17 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
             indent(`return this._${name}.get()${sp}`),
             `}`,
             when(!multiple)([
-                `set ${name}(newValue: ${tsTypeForLink_}) {`,
-                indent(`this._${name}.set(newValue)${sp}`),
-                `}`,
                 when(link instanceof Containment)([
+                    `set ${name}(newValue: ${tsTypeForLink_}) {`,
+                    indent(`this._${name}.set(newValue)${sp}`),
+                    `}`,
                     `replace${nameWithFirstUpper}With(newValue: ${tsTypeForClassifier_}) {`,
                     indent(`this._${name}.replaceWith(newValue)${sp}`),
+                    `}`
+                ]),
+                when(link instanceof Reference)([
+                    `set ${name}(newValue: ${tsTypeForLink_}) {`,
+                    indent(`this._${name}.set(newValue, null)${sp}`),
                     `}`
                 ])
             ]),
@@ -138,10 +143,10 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
                     `}`,
                 ]),
                 when(link instanceof Reference)([
-                    `add${nameWithFirstUpper}(newValue: ${tsTypeForClassifier_}, resolveInfo?: string) {`,
+                    `add${nameWithFirstUpper}(newValue: ${tsTypeForClassifier_}, resolveInfo: ${imports.core("ResolveInfo")} = null) {`,
                     indent(`this._${name}.add(newValue, resolveInfo)${sp}`),
                     `}`,
-                    `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number, resolveInfo?: string) {`,
+                    `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number, resolveInfo: ${imports.core("ResolveInfo")} = null) {`,
                     indent(`this._${name}.insertAtIndex(newValue, index, resolveInfo)${sp}`),
                     `}`,
                     `move${nameWithFirstUpper}(oldIndex: number, newIndex: number) {`,
