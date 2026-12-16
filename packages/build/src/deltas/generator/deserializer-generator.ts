@@ -49,7 +49,7 @@ const deserializationExpressionForField = (name: string, type: Type) => {
         return type.deserializationExpr
     }
     if (type instanceof ResolveInfoType) {
-        return `fixedResolveInfo(delta.${name})`
+        return `delta.${name}`
     }
     throw new Error(`unhandled subtype ${type.constructor.name} of Type in deserializationExpressionForField`)
 }
@@ -64,7 +64,7 @@ const deserializationBlockForDelta = ({name, fields}: Delta) =>
 export const deserializerForDeltas = (deltas: Delta[], header?: string) =>
     asString([
         header ?? [],
-        `import { featureResolversFor, ResolveInfo } from "@lionweb/core"`,
+        `import { featureResolversFor } from "@lionweb/core"`,
         `import { ILanguageBase } from "../../base-types.js"`,
         `import { IDelta } from "../base.js"`,
         `import { IdMapping } from "../../id-mapping.js"`,
@@ -72,8 +72,7 @@ export const deserializerForDeltas = (deltas: Delta[], header?: string) =>
         `import { DeltaDeserializer } from "./base.js"`,
         `import {`,
         indent(
-            commaSeparated(sortedStrings(deltas.map(({ name }) => `${name}Delta`))),
-            ",resolveInfoToSet"
+            commaSeparated(sortedStrings(deltas.map(({ name }) => `${name}Delta`)))
         ),
         `} from "../types.g.js"`,
         ``,
@@ -81,8 +80,6 @@ export const deserializerForDeltas = (deltas: Delta[], header?: string) =>
         `export const deltaDeserializer = (languageBases: ILanguageBase[], idMapping: IdMapping): DeltaDeserializer => {`,
         indent([
             `const { resolvedPropertyFrom, resolvedContainmentFrom, resolvedReferenceFrom } = featureResolversFor(languageBases.map(({ language }) => language))`,
-            `const fixedResolveInfo = (resolveInfo: ResolveInfo | undefined): ResolveInfo | typeof resolveInfoToSet =>`,
-            `    resolveInfo === undefined ? resolveInfoToSet : resolveInfo`,
             `const deserializedDelta = (delta: SerializedDelta): IDelta => {`,
             indent([
                 `switch (delta.kind) {`,

@@ -24,9 +24,6 @@ import { INodeBase } from "../base-types.js"
 import { IDelta } from "./base.js"
 
 
-export const resolveInfoToSet = Symbol("resolveInfoToSet")
-
-
 export class PartitionAddedDelta implements IDelta {
     constructor(
         public readonly newPartition: INodeBase
@@ -253,7 +250,7 @@ export class ReferenceAddedDelta implements IDelta {
         public readonly reference: Reference,
         public readonly index: number,
         public readonly newReference: SingleRef<Node>,
-        public readonly newResolveInfo: ResolveInfo | typeof resolveInfoToSet
+        public readonly newResolveInfo: ResolveInfo
     ) {
     }
 }
@@ -264,7 +261,7 @@ export class ReferenceDeletedDelta implements IDelta {
         public readonly reference: Reference,
         public readonly index: number,
         public readonly deletedReference: SingleRef<Node>,
-        public readonly deletedResolveInfo: ResolveInfo | typeof resolveInfoToSet
+        public readonly deletedResolveInfo: ResolveInfo
     ) {
     }
 }
@@ -275,9 +272,9 @@ export class ReferenceChangedDelta implements IDelta {
         public readonly reference: Reference,
         public readonly index: number,
         public readonly newReference: SingleRef<Node>,
-        public readonly newResolveInfo: ResolveInfo | typeof resolveInfoToSet,
+        public readonly newResolveInfo: ResolveInfo,
         public readonly oldReference: SingleRef<Node>,
-        public readonly oldResolveInfo: ResolveInfo | typeof resolveInfoToSet
+        public readonly oldResolveInfo: ResolveInfo
     ) {
     }
 }

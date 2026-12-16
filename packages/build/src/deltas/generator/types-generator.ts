@@ -47,7 +47,7 @@ const tsTypeForClassField = (type: Type) => {
         return "T"
     }
     if (type instanceof ResolveInfoType) {
-        return "ResolveInfo | typeof resolveInfoToSet"
+        return "ResolveInfo"
     }
     if (type instanceof CustomType) {
         return type.type
@@ -87,9 +87,6 @@ export const typesForDeltas = (deltas: Delta[], header?: string) => {
 
 import { INodeBase } from "../base-types.js"
 import { IDelta } from "./base.js"`,
-        ``,
-        ``,
-        `export const resolveInfoToSet = Symbol("resolveInfoToSet")`,
         ``,
         ``,
         deltas.map(typeForDelta)

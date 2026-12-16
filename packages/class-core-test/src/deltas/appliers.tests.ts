@@ -25,8 +25,7 @@ import {
     ChildReplacedDelta,
     CompositeDelta,
     NoOpDelta,
-    ReferenceDeletedDelta,
-    resolveInfoToSet
+    ReferenceDeletedDelta
 } from "@lionweb/class-core"
 
 import { LinkTestConcept, TestAnnotation, TestLanguageBase } from "@lionweb/class-core-test-language"
@@ -121,19 +120,19 @@ describe("delta application sets parentage correctly", () => {
         const srcNode = LinkTestConcept.create("srcNode")
         const targetNode1 = LinkTestConcept.create("targetNode1")
         const targetNode2 = LinkTestConcept.create("targetNode2")
-        srcNode.addReference_0_n(targetNode1)
-        srcNode.addReference_0_n(targetNode1)
-        srcNode.addReference_0_n(targetNode2)
+        srcNode.addReference_0_n(targetNode1, "resolveInfo-targetNode1")
+        srcNode.addReference_0_n(targetNode1, "resolveInfo-targetNode2")
+        srcNode.addReference_0_n(targetNode2, "resolveInfo-targetNode3")
 
         expect(() => {
-            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode2, resolveInfoToSet))
+            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode2, "resolveInfo-targetNode2"))
         }).to.throw("index 0 doesn’t match deleted reference")
 
         expect(() => {
-            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 3, targetNode2, resolveInfoToSet))
+            applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 3, targetNode2, "resolveInfo-targetNode2"))
         }).to.throw("index 3 doesn’t match deleted reference")
 
-        applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode1, resolveInfoToSet))
+        applyDelta(new ReferenceDeletedDelta(srcNode, testLanguageBase.LinkTestConcept_reference_0_n, 0, targetNode1, "resolveInfo-targetNode1"))
         expect(srcNode.reference_0_n).to.deep.equal([targetNode1, targetNode2])
     })
 
