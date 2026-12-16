@@ -115,6 +115,54 @@ describe("[0..n] reference", () => {
         expect(deltas[4]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2))
     })
 
+    it("removing the first target of a [0..n] reference leaves the remaining targets in place", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+
+        // pre-check:
+        src.addReference_0_n(dst1)
+        src.addReference_0_n(dst2)
+        expect(deltas.length).to.equal(3)
+
+        // action+check:
+        src.removeReference_0_n(dst1)
+        expect(src.reference_0_n).to.deep.equal([dst2])
+        expect(deltas.length).to.equal(4)
+    })
+
+    it("removing the last target of a [0..n] reference leaves the remaining targets in place", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+
+        // pre-check:
+        src.addReference_0_n(dst1)
+        src.addReference_0_n(dst2)
+        expect(deltas.length).to.equal(3)
+
+        // action+check:
+        src.removeReference_0_n(dst2)
+        expect(src.reference_0_n).to.deep.equal([dst1])
+        expect(deltas.length).to.equal(4)
+    })
+
+    it("removing the only target of a [0..n] reference empties the reference", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst = LinkTestConcept.create("dst", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+
+        // pre-check:
+        src.addReference_0_n(dst)
+        expect(deltas.length).to.equal(2)
+
+        // action+check:
+        src.removeReference_0_n(dst)
+        expect(src.reference_0_n).to.deep.equal([])
+        expect(deltas.length).to.equal(3)
+    })
 
     it("trying to remove a target that wasn't in there", () => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()

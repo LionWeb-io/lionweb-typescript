@@ -81,6 +81,9 @@ Same goes for `PropertyValueManager.property`, `ContainmentValueManager.containm
 
 * Remove the unused `moveAndReplaceDirectly` method of the `MultiReferenceValueManager` class.
 
+* Fix a bug in the `remove` method of the `OptionalMultiReferenceValueManager` class.
+Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueManager` class.
+
 
 ## 0.10.0
 
