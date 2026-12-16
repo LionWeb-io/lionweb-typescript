@@ -22,6 +22,8 @@
   * In the `tsTypeDefsForLanguage` TypeScript types generator function.
 
 * Implement a `migratedToLionWebVersion` function that migrates a serialization chunk to a specific LionWeb version, including correct references (in meta-pointers, and in reference targets) to the LionCore M3 and built-ins languages.
+  This migration also takes care of updating serialized references to nodes in the LionCore M3 and built-ins languages, whenever the target LionWeb version is not 2023.1.
+  (The way such nodes have to be referenced changed after 2023.1.)
 
 
 ## 0.10.0

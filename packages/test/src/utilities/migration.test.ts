@@ -88,6 +88,14 @@ const checkLionCoreReferences = (chunk: LionWebJsonChunk, lionWebVersion: LionWe
 
 describe("migration", () => {
 
+    it("keeps ID-based LionCore reference targets when migrating to 2023.1", () => {
+        const originalChunk = readFileAsJsonSync(testLanguagePath) as LionWebJsonChunk
+        const migratedChunk = migratedToLionWebVersion(originalChunk, LionWebVersions.v2023_1)
+        checkLionCoreReferences(migratedChunk, LionWebVersions.v2023_1)
+        // (migrating a 2023.1 chunk to 2023.1 is the identity: in 2023.1, LionCore references are by ID, not by resolveInfo)
+        expect(migratedChunk).to.deep.equal(originalChunk)
+    })
+
     it("migrates testLanguage.json from 2023.1 to 2024.1", () => {
         const migratedChunk = migratedToLionWebVersion(readFileAsJsonSync(testLanguagePath) as LionWebJsonChunk, LionWebVersions.v2024_1)
         checkLionCoreReferences(migratedChunk, LionWebVersions.v2024_1)

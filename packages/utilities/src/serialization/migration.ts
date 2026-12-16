@@ -44,13 +44,13 @@ export const migratedToLionWebVersion = (chunk: LionWebJsonChunk, targetVersion:
         referenceTarget: (target) => {
             const { reference } = target
             if (reference !== null) {
-                if (reference.startsWith(v2023_1LionCoreBuiltinsIdPrefix)) {
+                if (reference.startsWith(v2023_1LionCoreBuiltinsIdPrefix) && targetVersion !== LionWebVersions.v2023_1) {
                     return {
                         reference: null,
                         resolveInfo: `LionWeb.LionCore_builtins.${reference.substring(v2023_1LionCoreBuiltinsIdPrefix.length)}`
                     }
                 }
-                if (reference.startsWith(v2023_1LionCoreM3IdPrefix)) {
+                if (reference.startsWith(v2023_1LionCoreM3IdPrefix) && targetVersion !== LionWebVersions.v2023_1) {
                     return {
                         reference: null,
                         resolveInfo: `LionWeb.LionCore_M3.${reference.substring(v2023_1LionCoreM3IdPrefix.length)}`
