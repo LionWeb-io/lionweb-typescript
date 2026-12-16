@@ -23,7 +23,6 @@ import {
     OptionalMultiReferenceValueManager,
     ReferenceAddedDelta,
     ReferenceDeletedDelta,
-    resolveInfoToSet,
     serializeNodeBases
 } from "@lionweb/class-core"
 
@@ -66,7 +65,7 @@ describe("[0..n] reference", () => {
         expect(src.reference_0_n).to.deep.equal([dst1])
         expect(dst1.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
-        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst1, resolveInfoToSet))
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst1, null))
 
         // action+check:
         const dst2 = LinkTestConcept.create("dst2", receiveDelta)
@@ -74,7 +73,7 @@ describe("[0..n] reference", () => {
         expect(src.reference_0_n).to.deep.equal([dst1, dst2])
         expect(dst2.parent).to.be.undefined
         expect(deltas.length).to.equal(3)
-        expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2, resolveInfoToSet))
+        expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2, null))
     })
 
     it("unsetting a [0..n] reference", () => {
@@ -201,8 +200,8 @@ describe("[0..n] reference", () => {
         expect(parent.reference_0_n).to.deep.equal([0, 2, 3, 1, 4].map(child))
         expect(deltas.length).to.equal(nChildren + 2)
         expect(deltas[nChildren + 1]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1), resolveInfoToSet),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, child(1), resolveInfoToSet)
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1), null),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, child(1), null)
             ]))
 
         // action2+check:
@@ -210,8 +209,8 @@ describe("[0..n] reference", () => {
         expect(parent.reference_0_n).to.deep.equal([0, 1, 2, 3, 4].map(child))
         expect(deltas.length).to.equal(nChildren + 3)
         expect(deltas[nChildren + 2]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, child(1), resolveInfoToSet),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1), resolveInfoToSet)
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, child(1), null),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, child(1), null)
             ]))
 
         // action3+check:
@@ -320,8 +319,8 @@ describe("move and moveDirectly on a [0..n] reference", () => {
             expect(valueManager.getDirectly()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
             expect(deltas.length).to.equal(preDeltaCount + 1)
             expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, targets[1], resolveInfoToSet),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, targets[1], resolveInfoToSet)
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 1, targets[1], "ri1"),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 2, targets[1], "ri1")
             ]))
         })
 
@@ -334,8 +333,8 @@ describe("move and moveDirectly on a [0..n] reference", () => {
             expect(valueManager.getDirectly()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
             expect(deltas.length).to.equal(preDeltaCount + 1)
             expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
-                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, targets[3], resolveInfoToSet),
-                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 0, targets[3], resolveInfoToSet)
+                new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 3, targets[3], "ri3"),
+                new ReferenceAddedDelta(parent, testLanguageBase.LinkTestConcept_reference_0_n, 0, targets[3], "ri3")
             ]))
         })
 

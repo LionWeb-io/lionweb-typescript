@@ -307,9 +307,9 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const valueManager = lookupNodeFrom(delta.parent).getReferenceValueManager(delta.reference)
                 const newTarget = lookupNodeRefFrom(delta.newReference)
                 if (delta.reference.multiple) {
-                    (valueManager as MultiReferenceValueManager<Node>).insertAtIndexDirectly(newTarget, delta.index)
+                    (valueManager as MultiReferenceValueManager<Node>).insertAtIndexDirectly(newTarget, delta.index, delta.newResolveInfo)
                 } else {
-                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(newTarget)
+                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(newTarget, delta.newResolveInfo)
                 }
                 return
             }
@@ -322,7 +322,7 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                     }
                     multiValueManager.removeAtIndexDirectly(delta.index)
                 } else {
-                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(undefined)
+                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(undefined, delta.deletedResolveInfo)
                 }
                 return
             }
@@ -332,9 +332,9 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 if (delta.reference.multiple) {
                     const multiValueManager = valueManager as MultiReferenceValueManager<Node>
                     multiValueManager.removeAtIndexDirectly(delta.index) // should be delta.oldTarget
-                    multiValueManager.insertAtIndexDirectly(newTarget, delta.index)
+                    multiValueManager.insertAtIndexDirectly(newTarget, delta.index, delta.newResolveInfo)
                 } else {
-                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(newTarget)
+                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(newTarget, delta.newResolveInfo)
                 }
                 return
             }
