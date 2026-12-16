@@ -220,14 +220,6 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
     }
 
-    @action removeDirectly(targetToRemove: SingleRef<RT>): number {
-        const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
-        if (index > -1) {
-            this.referencesData.splice(index, 1)
-        }
-        return index
-    }
-
     abstract remove(targetToRemove: SingleRef<RT>): void
 
     @action removeAtIndexDirectly(index: number): SingleRef<RT> {
@@ -279,8 +271,9 @@ export class OptionalMultiReferenceValueManager<RT extends Node> extends MultiRe
     }
 
     @action remove(targetToRemove: SingleRef<RT>) {
-        const index = this.removeDirectly(targetToRemove)
+        const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
+            this.referencesData.splice(index, 1)
             this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
         }
     }

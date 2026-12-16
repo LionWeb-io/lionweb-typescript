@@ -119,6 +119,57 @@ describe("[1..n] reference", () => {
         expect(deltas[4]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2))
     })
 
+    it("removing the first target of a [0..n] reference leaves the remaining targets in place", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+
+        // pre-check:
+        src.addReference_1_n(dst1)
+        src.addReference_1_n(dst2)
+        expect(deltas.length).to.equal(3)
+
+        // action+check:
+        src.removeReference_1_n(dst1)
+        expect(src.reference_1_n).to.deep.equal([dst2])
+        expect(deltas.length).to.equal(4)
+    })
+
+    it("removing the last target of a [0..n] reference leaves the remaining targets in place", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+
+        // pre-check:
+        src.addReference_1_n(dst1)
+        src.addReference_1_n(dst2)
+        expect(deltas.length).to.equal(3)
+
+        // action+check:
+        src.removeReference_1_n(dst2)
+        expect(src.reference_1_n).to.deep.equal([dst1])
+        expect(deltas.length).to.equal(4)
+    })
+
+    it("removing the only target of a [0..n] reference throws", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst = LinkTestConcept.create("dst", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+
+        // pre-check:
+        src.addReference_1_n(dst)
+        expect(deltas.length).to.equal(2)
+
+        // action+check:
+        expect(() => {
+            src.removeReference_1_n(dst)
+        }).to.throw(`can't unset required reference "reference_1_n" on instance of TestLanguage.LinkTestConcept with id=src`)
+        expect(src.reference_1_n).to.deep.equal([dst])
+        expect(deltas.length).to.equal(2)
+    })
+
     it("trying to remove a target that wasn't in there", () => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()
         const dst1 = LinkTestConcept.create("dst1", receiveDelta)
