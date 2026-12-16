@@ -321,7 +321,7 @@ export interface ErrorEvent extends Event {
 /*
  * **DEV note**: run
  *
- *  $ node scripts/event-message-kinds.js
+ *  $ node scripts/event-message-kinds.ts
  *
  * at this repo’s root to generate the contents of the following array.
  */

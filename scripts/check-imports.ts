@@ -18,7 +18,8 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-const uniquesAmong = <T>(ts: T[]) => [...new Set(ts)]
+const uniquesAmong = <T>(ts: T[]) =>
+    [...new Set(ts)]
 
 const verbose = process.argv.includes("--verbose")
 

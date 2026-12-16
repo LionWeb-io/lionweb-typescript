@@ -15,13 +15,13 @@
 // SPDX-FileCopyrightText: 2026 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { readFileSync } from "fs"
+import { readFileSync } from "node:fs"
 
 /**
  * @return the extracted message kinds – as value of the discriminator field `messageKind` –
  * from the type definitions in the given file (that’s assumed to contain TypeScript code).
  */
-export const messageKindsExtractedFrom = (path) =>
+export const messageKindsExtractedFrom = (path: string): string[] =>
     readFileSync(path, { encoding: "utf8" })
         .split(/\r*\n/)
         .map((line) => line.match(/^ {4}messageKind: "(\w+)"$/))

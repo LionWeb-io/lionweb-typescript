@@ -1,13 +1,13 @@
-#!/usr/bin/env node --no-warnings
+#!/usr/bin/env node
 
 
-const versions = require("../versions.json")
+import versions from "../versions.json" with { type: "json" }
+import globalPackageJson from "../package.json" with { type: "json" }
+
 const {
     "internal-packages": internalPackages
 } = versions.lionweb
-
-const globalPackageJson = require("../package.json")
-const { workspaces } = globalPackageJson
+const workspaces = (globalPackageJson.workspaces ?? []) as string[]
 
 const packagesPrefix = "./packages/"
 const publishedPackages = workspaces
