@@ -214,11 +214,11 @@ npm run lint
 
 ### Version numbers
 
-To keep the version numbers of the various packages under `packages/` aligned throughout this repository, you use the Node.js script [`update-package-versions.js`](./scripts/update-package-versions.js).
+To keep the version numbers of the various packages under `packages/` aligned throughout this repository, you use the Node.js script [`update-package-versions.ts`](./scripts/update-package-versions.ts).
 You execute this script as follows from the repo's root:
 
 ```shell
-./scripts/update-package-versions.js
+./scripts/update-package-versions.ts
 ```
 
 This reads the file [`packages/versions.json`](versions.json) and updates the `package.json` files of all *workspace packages* (as listed in the root-level `package.json`) under `packages/` according to it, as well as the main(/root-level) `package.json`.
@@ -239,7 +239,7 @@ Releasing all packages involves the following steps:
 
 1. Prepare the release as follows:
    1. Create a `release/<version>` branch off of the `develop` branch.
-   2. Update the value of `lionweb.publish-version` in `versions.json`, and run `./scripts/update-package-versions.js`.
+   2. Update the value of `lionweb.publish-version` in `versions.json`, and run `./scripts/update-package-versions.ts`.
    3. Ensure that the `CHANGELOG.md` files of all packages have been updated properly and fully.
    4. Run `npm run initialize` to update `package-lock.json` and catch any (potential) problems.
    5. (Run `./rebuild.sh` just to be sure.)
@@ -261,7 +261,7 @@ Releasing all packages involves the following steps:
 6. Rebranch `develop` off from the merge commit from 4 — if necessary by Git shenanigans.
    Then do the following:
    1. Update the value of the `lionweb.publish-version` in `versions.json` to its next expected _beta_ version, e.g. to `0.10.0-beta.0`.
-   2. Run `./scripts/update-package-versions.js`.
+   2. Run `./scripts/update-package-versions.ts`.
    3. Run `npm run initialize` to update `package-lock.json` again.
    4. Commit these changes to the `develop` branch.
 
@@ -280,15 +280,15 @@ Alpha releases should be limited to experimental features.
 Execute the following script from the repo’s root to see whether external dependencies can be updated to a newer version:
 
 ```shell
-./scripts/update-external-deps.js
+./scripts/update-external-deps.ts
 ```
 
 If any of the external dependencies has a newer(/other) version, then re-run this script with the `--update` flag as argument to update `versions.json` accordingly.
-Then, run `./scripts/update-package-versions.js` again to update all `package.json` files.
+Then, run `./scripts/update-package-versions.ts` again to update all `package.json` files.
 
 **Note** that external dependencies have to adhere to a mininum release age of 30 days, configured through the `min-release-age` property in `.npmrc`.
 This is to avoid supply chain attacks.
-The `update-external-deps.js` script doesn’t check whether a newer version of an external dependency adheres to that.
+The `update-external-deps.ts` script doesn’t check whether a newer version of an external dependency adheres to that.
 If it doesn’t, you’re going to see an error message of the following kind when running `npm i[nstall]`:
 
 ```
