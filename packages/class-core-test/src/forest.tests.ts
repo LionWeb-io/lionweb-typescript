@@ -256,7 +256,7 @@ describe("Forest", () => {
 
         /**
          * @return a {@link LionWebJsonChunk chunk} in which node "link1" has:
-         *  - a [0..1] reference (resolveInfo "customRI"), and
+         *  - a [0..1] reference (resolveInfo "custom resolveInfo"), and
          *  - a [0..n] reference (at index 1) to the missing node with ID `missingId`
          */
         const chunkWithReferencesToMissing = (missingId: string) => {
@@ -266,7 +266,7 @@ describe("Forest", () => {
             link2.name = "second"
             const link3 = LinkTestConcept.create(missingId)
             link3.name = "third"
-            ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link3, "customRI")
+            ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link3, "custom resolveInfo")
             const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
             reference_0_n.addDirectly(link2)
             reference_0_n.addDirectly(link3)
@@ -283,7 +283,7 @@ describe("Forest", () => {
             const chunk = chunkWithReferencesToMissing(missingId)
             const serializedLink1 = chunk.nodes.find(({ id }) => id === "link1")!
             const ref_0_1Entry = serializedLink1.references.find(({ reference }) => reference.key === testLanguageBase.LinkTestConcept_reference_0_1.key)!
-            ref_0_1Entry.targets.push({ reference: missingId, resolveInfo: "customRI" })
+            ref_0_1Entry.targets.push({ reference: missingId, resolveInfo: "custom resolveInfo" })
             return chunk
         }
 
@@ -339,7 +339,7 @@ describe("Forest", () => {
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
             expect(ref_0_n.getDirectly()[1]).to.equal(link3)
             expect(ref_0_n.getResolveInfos()[1]).to.equal("third")
             expect(ref_0_n.getDirectly()[0]).to.equal(forest.idMapping.fromId("link2"))  // (the resolvable entry is untouched)
@@ -360,7 +360,7 @@ describe("Forest", () => {
             forest.addPartition(partition)
 
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
         })
 
         it("deserializeInto resolves pending unresolved references against newly deserialized nodes", () => {
@@ -374,7 +374,7 @@ describe("Forest", () => {
             forest.deserializeInto(serializeNodeBases([link3]))
 
             expect(ref_0_1.getDirectly()).to.equal(forest.idMapping.fromId("link3"))
-            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
         })
 
         it("applyDelta resolves pending unresolved references when the delta adds the target node", () => {
@@ -395,7 +395,7 @@ describe("Forest", () => {
 
             expect(partition.links.map(idOf)).to.deep.equal(["link3"])  // (the delta was applied)
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
             expect(ref_0_n.getDirectly()[1]).to.equal(link3)
             expect(ref_0_n.getResolveInfos()[1]).to.equal("third")
         })
@@ -417,37 +417,37 @@ describe("Forest", () => {
 
             expect(partition.links.map(idOf)).to.deep.equal(["outer"])  // (the delta was applied)
             expect(ref_0_1.getDirectly()).to.equal(link3)  // (resolved against the descendant)
-            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
         })
 
         it("doesn’t resolve a pending unresolved reference when the installed unresolved reference doesn’t match it", () => {
             const [forest] = fixtureWithChunk(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
 
-            // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("customRI"):
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "differentRI"))
+            // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("custom resolveInfo"):
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"))
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the pending entry didn't match, so the reference is left as-is:
             expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
-            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("different resolveInfo")
         })
 
         it("reports a problem when a pending [0..1] unresolved reference doesn’t match the installed one", () => {
             const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
 
-            // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("customRI"):
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "differentRI"))
+            // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("custom resolveInfo"):
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"))
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the reference is left as-is, and exactly one problem got reported:
             expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
-            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("different resolveInfo")
             expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
-                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "different resolveInfo"), "custom resolveInfo")
             ])
         })
 
@@ -457,18 +457,18 @@ describe("Forest", () => {
             const ref_0_n = multiRefOf(forest, "link1")
 
             // overwrite only the installed [0..n] entry at index 1 with a mismatching resolveInfo ("third" is pending):
-            ref_0_n.setAtIndexDirectly(new UnresolvedReference("link3", "differentRI"), 1)
+            ref_0_n.setAtIndexDirectly(new UnresolvedReference("link3", "different resolveInfo"), 1)
 
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the matching [0..1] entry got resolved, without reporting a problem:
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
             // => the mismatching [0..n] entry is left as-is, and reported exactly once:
             expect(isUnresolvedReference(ref_0_n.getDirectly()[1])).to.be.true
-            expect((ref_0_n.getDirectly()[1] as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect((ref_0_n.getDirectly()[1] as UnresolvedReference).resolveInfo).to.equal("different resolveInfo")
             expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
-                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_n, 1, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "third")
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_n, 1, "link1", "link3", new UnresolvedReference("link3", "different resolveInfo"), "third")
             ])
         })
 
@@ -477,7 +477,7 @@ describe("Forest", () => {
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
 
-            ref_0_1.setDirectly(new UnresolvedReference("another-id", "customRI"))
+            ref_0_1.setDirectly(new UnresolvedReference("another-id", "custom resolveInfo"))
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
@@ -486,7 +486,7 @@ describe("Forest", () => {
             expect((ref_0_1.getDirectly() as UnresolvedReference).targetId).to.equal("another-id")
             expect(isUnresolvedReference(ref_0_n.getDirectly()[1])).to.be.false
             expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
-                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("another-id", "customRI"), "customRI")
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("another-id", "custom resolveInfo"), "custom resolveInfo")
             ])
         })
 
@@ -517,7 +517,7 @@ describe("Forest", () => {
         it("applyDelta reports a problem when a pending unresolved reference doesn’t match the installed one", () => {
             const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "differentRI"))
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"))
 
             const partition = forest.createNode(testLanguageBase.TestPartition, "partition") as TestPartition
             forest.addPartition(partition)
@@ -526,9 +526,9 @@ describe("Forest", () => {
             forest.applyDelta(new ChildAddedDelta(partition, testLanguageBase.TestPartition_links, 0, link3))
 
             expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
-            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("different resolveInfo")
             expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
-                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "different resolveInfo"), "custom resolveInfo")
             ])
         })
 
@@ -541,7 +541,7 @@ describe("Forest", () => {
 
             // => the reference got resolved (the index is ignored for a single-valued reference), but a problem was reported about the index:
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("customRI")
+            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
             expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 unexpectedIndexProblem(1, testLanguageBase.LinkTestConcept_reference_0_1, "link1")
             ])
@@ -550,17 +550,17 @@ describe("Forest", () => {
         it("reports a problem for an index > 0 as well as for a mismatch on a single-valued reference", () => {
             const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithTwoTargetsOnSingleRef("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "differentRI"))
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"))
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             // => the reference is left as-is, and 3 problems got reported: a mismatch for the entry at index 0, and an index>0 + mismatch for the entry at index 1:
             expect(isUnresolvedReference(ref_0_1.getDirectly())).to.be.true
-            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("differentRI")
+            expect((ref_0_1.getDirectly() as UnresolvedReference).resolveInfo).to.equal("different resolveInfo")
             expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
-                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI"),
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "different resolveInfo"), "custom resolveInfo"),
                 unexpectedIndexProblem(1, testLanguageBase.LinkTestConcept_reference_0_1, "link1"),
-                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "differentRI"), "customRI")
+                mismatchProblem(testLanguageBase.LinkTestConcept_reference_0_1, undefined, "link1", "link3", new UnresolvedReference("link3", "different resolveInfo"), "custom resolveInfo")
             ])
         })
 
