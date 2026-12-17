@@ -90,6 +90,8 @@ Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueMa
 
 * Add `resolveInfo` fields to the `Reference{Added|Changed|Deleted}Delta` classes, and propagate throughout the codebase.
 
+* Add `setAtIndex` and `setResolveInfoAt` methods to the `MultiReferenceValueManager` class.
+
 
 ## 0.10.0
 

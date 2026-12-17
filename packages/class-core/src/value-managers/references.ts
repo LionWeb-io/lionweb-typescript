@@ -213,6 +213,26 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.referencesData.splice(index, 1, { target: newTarget, resolveInfo })
     }
 
+    @action setAtIndex(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo = null) {
+        const { target: oldTarget, resolveInfo: oldResolveInfo } = this.referencesData[index]
+        if (newTarget === oldTarget) {
+            if (newResolveInfo !== oldResolveInfo) {
+                this.setAtIndexDirectly(newTarget, index, newResolveInfo)
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, index, newTarget, newResolveInfo, oldTarget, oldResolveInfo))
+            }
+        } else {
+            this.setAtIndexDirectly(newTarget, index, newResolveInfo)
+            this.emitDelta(() => new CompositeDelta([
+                new ReferenceDeletedDelta(this.container, this.reference, index, oldTarget, oldResolveInfo),
+                new ReferenceAddedDelta(this.container, this.reference, index, newTarget, newResolveInfo)
+            ]))
+        }
+    }
+
+    @action setResolveInfoAtIndex(index: number, newResolveInfo: ResolveInfo = null) {
+        this.setAtIndex(this.getDirectly()[index], index, newResolveInfo)
+    }
+
     @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo = null) {
         checkIndex(index, this.referencesData.length, true)
         this.referencesData.splice(index, 0, { target: newTarget, resolveInfo })

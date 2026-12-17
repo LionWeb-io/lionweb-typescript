@@ -22,6 +22,7 @@ import {
     nodeBaseDetailedDeserializerWith,
     OptionalMultiReferenceValueManager,
     ReferenceAddedDelta,
+    ReferenceChangedDelta,
     ReferenceDeletedDelta,
     serializeNodeBases
 } from "@lionweb/class-core"
@@ -398,6 +399,263 @@ describe("storing of resolveInfo on a [0..n] reference", () => {
         const reference_0_nValueManager2 = valueManager2 as OptionalMultiReferenceValueManager<LinkTestConcept>
         expect(reference_0_nValueManager2.getDirectly()).to.deep.equal([deserialization.idMapping.fromId("node2")])
         expect(reference_0_nValueManager2.getResolveInfos()).to.deep.equal(["bar"])
+    })
+
+})
+
+
+describe("resolveInfo on a [0..n] reference via the delta-emitting API", () => {
+
+    it("adding with a resolveInfo stores it and emits a ReferenceAddedDelta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        expect(deltas.length).to.equal(1)
+        expect(valueManager.getResolveInfos()).to.deep.equal([])
+
+        // action+check:
+        src.addReference_0_n(dst1, "ri-1")
+        expect(src.reference_0_n).to.deep.equal([dst1])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1"])
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst1, "ri-1"))
+
+        // action+check:
+        src.addReference_0_nAtIndex(dst2, 0, "ri-2")
+        expect(src.reference_0_n).to.deep.equal([dst2, dst1])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-2", "ri-1"])
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst2, "ri-2"))
+    })
+
+    it("adding without a resolveInfo stores null for it", () => {
+        const [receiveDelta] = collectingDeltaReceiver()
+        const dst = LinkTestConcept.create("dst", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        src.addReference_0_n(dst)
+        expect(valueManager.getResolveInfos()).to.deep.equal([null])
+    })
+
+    it("moving a target moves its resolveInfo along", () => {
+        const [receiveDelta] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const dst3 = LinkTestConcept.create("dst3", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1, "ri-1")
+        src.addReference_0_n(dst2, "ri-2")
+        src.addReference_0_n(dst3, "ri-3")
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1", "ri-2", "ri-3"])
+
+        // action+check:
+        src.moveReference_0_n(0, 2)
+        expect(src.reference_0_n).to.deep.equal([dst2, dst3, dst1])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-2", "ri-3", "ri-1"])
+    })
+
+    it("serializes and deserializes multiple resolveInfos in order", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        const node3 = LinkTestConcept.create("node3")
+        const node4 = LinkTestConcept.create("node4")
+        expect(node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+        valueManager1.addDirectly(node2, "ri-2")
+        valueManager1.addDirectly(node3)
+        valueManager1.addDirectly(node4, "ri-4")
+        expect(valueManager1.getResolveInfos()).to.deep.equal(["ri-2", null, "ri-4"])
+
+        const chunk = serializeNodeBases([node1, node2, node3, node4])
+        const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
+        expect(serializedNode1).to.not.be.undefined
+        expect(serializedNode1?.references[0]).to.deep.equal({
+            reference: metaPointerForFeature(testLanguageBase.LinkTestConcept_reference_0_n),
+            targets: [
+                { reference: "node2", resolveInfo: "ri-2" },
+                { reference: "node3", resolveInfo: null },
+                { reference: "node4", resolveInfo: "ri-4" }
+            ]
+        } satisfies LionWebJsonReference)
+
+        const problemReporter = new AccumulatingProblemReporter()
+        const deserialization = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
+        expect(problemReporter.allProblems).to.deep.equal([])
+        expect(deserialization.idMapping.fromId("node1")).to.be.instanceof(NodeBase)
+        const deserializedNode1 = deserialization.idMapping.fromId("node1") as NodeBase
+        expect(deserializedNode1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager2 = deserializedNode1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+        expect(valueManager2.getDirectly()).to.deep.equal(["node2", "node3", "node4"].map((id) => deserialization.idMapping.fromId(id)))
+        expect(valueManager2.getResolveInfos()).to.deep.equal(["ri-2", null, "ri-4"])
+    })
+
+})
+
+
+describe("setAtIndex and setResolveInfoAtIndex on a [0..n] reference", () => {
+
+    it("setAtIndex with a different target replaces target and resolveInfo, emitting a CompositeDelta of delete+add", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const dst3 = LinkTestConcept.create("dst3", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1, "ri-1")
+        src.addReference_0_n(dst2, "ri-2")
+        expect(deltas.length).to.equal(3)
+
+        // action+check:
+        valueManager.setAtIndex(dst3, 1, "ri-3")
+        expect(src.reference_0_n).to.deep.equal([dst1, dst3])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1", "ri-3"])
+        expect(deltas.length).to.equal(4)
+        expect(deltas[3]).to.deep.equal(new CompositeDelta([
+                new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2, "ri-2"),
+                new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst3, "ri-3")
+            ]))
+    })
+
+    it("setAtIndex with the same target but a different resolveInfo emits a ReferenceChangedDelta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1, "ri-1")
+        expect(deltas.length).to.equal(2)
+
+        // action+check:
+        valueManager.setAtIndex(dst1, 0, "ri-2")
+        expect(src.reference_0_n).to.deep.equal([dst1])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-2"])
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst1, "ri-2", dst1, "ri-1"))
+    })
+
+    it("setAtIndex with the same target and the same resolveInfo emits no delta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1, "ri-1")
+        expect(deltas.length).to.equal(2)
+
+        // action+check:
+        valueManager.setAtIndex(dst1, 0, "ri-1")
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1"])
+        expect(deltas.length).to.equal(2)    // (no new delta)
+    })
+
+    it("setAtIndex with the same target and no resolveInfo clears the stored resolveInfo, emitting a ReferenceChangedDelta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1, "ri-1")
+        expect(deltas.length).to.equal(2)
+
+        // action+check:
+        valueManager.setAtIndex(dst1, 0)
+        expect(src.reference_0_n).to.deep.equal([dst1])
+        expect(valueManager.getResolveInfos()).to.deep.equal([null])
+        expect(deltas.length).to.equal(3)
+        expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 0, dst1, null, dst1, "ri-1"))
+    })
+
+    it("setAtIndex with an out-of-bounds index throws", () => {
+        const [receiveDelta] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1)
+
+        expect(() => valueManager.setAtIndex(dst2, 5, "ri-x")).to.throw()
+        expect(src.reference_0_n).to.deep.equal([dst1])
+    })
+
+    it("setResolveInfoAtIndex updates the resolveInfo at the given index without changing the target, emitting a ReferenceChangedDelta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1, "ri-1")
+        src.addReference_0_n(dst2, "ri-2")
+        expect(deltas.length).to.equal(3)
+
+        // action+check (via the generated API):
+        valueManager.setResolveInfoAtIndex(1, "ri-2b")
+        expect(src.reference_0_n).to.deep.equal([dst1, dst2])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1", "ri-2b"])
+        expect(deltas.length).to.equal(4)
+        expect(deltas[3]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2, "ri-2b", dst2, "ri-2"))
+    })
+
+    it("setResolveInfoAtIndex without a resolveInfo clears the stored resolveInfo at the given index, emitting a ReferenceChangedDelta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const dst2 = LinkTestConcept.create("dst2", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1, "ri-1")
+        src.addReference_0_n(dst2, "ri-2")
+        expect(deltas.length).to.equal(3)
+
+        // action+check:
+        valueManager.setResolveInfoAtIndex(1)
+        expect(src.reference_0_n).to.deep.equal([dst1, dst2])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1", null])
+        expect(deltas.length).to.equal(4)
+        expect(deltas[3]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_n, 1, dst2, null, dst2, "ri-2"))
+    })
+
+    it("setResolveInfoAtIndex with an out-of-bounds index throws", () => {
+        const [receiveDelta] = collectingDeltaReceiver()
+        const dst1 = LinkTestConcept.create("dst1", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
+        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
+
+        // pre-check:
+        src.addReference_0_n(dst1)
+
+        expect(() => {
+            valueManager.setResolveInfoAtIndex(5, "ri")
+        }).to.throw()
+        expect(src.reference_0_n).to.deep.equal([dst1])
     })
 
 })
