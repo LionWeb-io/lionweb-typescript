@@ -322,7 +322,7 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                     }
                     multiValueManager.removeAtIndexDirectly(delta.index)
                 } else {
-                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(undefined, delta.deletedResolveInfo)
+                    (valueManager as SingleReferenceValueManager<Node>).unsetDirectly()
                 }
                 return
             }

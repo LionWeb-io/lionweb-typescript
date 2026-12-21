@@ -213,9 +213,8 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                     }
                 })()
                 if (target === undefined) {
-                    const metaTypeMessage = "concept" in node ? ` and (meta-)type ${node.concept}` : ""
                     problemReporter.reportProblem(
-                        `couldn't resolve the target with id="${refId}" (and resolveInfo="${resolveInfo}") of a "${reference.name}" reference on the node with id=${node.id}${metaTypeMessage}`
+                        `couldn't resolve the target with id="${refId}" (and resolveInfo="${resolveInfo}") of a "${reference.name}" reference on the node with id=${node.id}${("concept" in node ? ` and (meta-)type ${node.concept}` : "")}`
                     )
                     if (refId !== null) {
                         if (!(refId in unresolvedReferencesByRefId)) {
@@ -224,7 +223,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                         unresolvedReferencesByRefId[refId].push([ resolveInfo, { container: node, link: reference, index } ])
                     }
                 }
-                valueManager.addDirectly(target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? null), resolveInfo ?? undefined)
+                valueManager.addDirectly(target ?? new UnresolvedReference(refId === null ? undefined : refId, resolveInfo), resolveInfo)
             }
         }
 

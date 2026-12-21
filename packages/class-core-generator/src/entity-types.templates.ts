@@ -120,7 +120,16 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
                 ]),
                 when(link instanceof Reference)([
                     `set ${name}(newValue: ${tsTypeForLink_}) {`,
-                    indent(`this._${name}.set(newValue, null)${sp}`),
+                    indent(
+                        when(link.optional)([
+                            `if (newValue === undefined) {`,
+                            indent(`this._${name}.unset()${sp}`),
+                            `} else {`,
+                            indent(`this._${name}.set(newValue, null)${sp}`),
+                            `}`
+                        ]),
+                        when(!link.optional)(`this._${name}.set(newValue, null)${sp}`)
+                    ),
                     `}`
                 ])
             ]),

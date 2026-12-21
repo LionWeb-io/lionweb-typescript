@@ -481,7 +481,11 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
         return this._reference_0_1.get()
     }
     set reference_0_1(newValue: $lwCore.SingleRef<LinkTestConcept> | undefined) {
-        this._reference_0_1.set(newValue, null)
+        if (newValue === undefined) {
+            this._reference_0_1.unset()
+        } else {
+            this._reference_0_1.set(newValue, null)
+        }
     }
 
     private readonly _reference_0_n: $lwClassCore.OptionalMultiReferenceValueManager<LinkTestConcept>

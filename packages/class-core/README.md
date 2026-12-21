@@ -162,6 +162,10 @@ Multi-valued reference managers also expose the following methods:
 
 * `setAtIndexDirectly` — Sets the reference at the specified index with the given reference and `resolveInfo`.
 
+Single-valued reference managers also expose the following methods:
+
+* `unset[Directly]` — Unset the reference if optional, and throws is required.
+
 There's only one class for annotation: `AnnotationsValueManager`.
 It exposes the following API:
 

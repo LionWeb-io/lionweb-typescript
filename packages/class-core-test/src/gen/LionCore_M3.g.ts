@@ -494,7 +494,11 @@ export class Annotation extends Classifier {
         return this._annotates.get()
     }
     set annotates(newValue: $lwCore.SingleRef<Classifier> | undefined) {
-        this._annotates.set(newValue, null)
+        if (newValue === undefined) {
+            this._annotates.unset()
+        } else {
+            this._annotates.set(newValue, null)
+        }
     }
 
     private readonly _extends: $lwClassCore.OptionalSingleReferenceValueManager<Annotation>
@@ -502,7 +506,11 @@ export class Annotation extends Classifier {
         return this._extends.get()
     }
     set extends(newValue: $lwCore.SingleRef<Annotation> | undefined) {
-        this._extends.set(newValue, null)
+        if (newValue === undefined) {
+            this._extends.unset()
+        } else {
+            this._extends.set(newValue, null)
+        }
     }
 
     private readonly _implements: $lwClassCore.OptionalMultiReferenceValueManager<Interface>
@@ -565,7 +573,11 @@ export class Concept extends Classifier {
         return this._extends.get()
     }
     set extends(newValue: $lwCore.SingleRef<Concept> | undefined) {
-        this._extends.set(newValue, null)
+        if (newValue === undefined) {
+            this._extends.unset()
+        } else {
+            this._extends.set(newValue, null)
+        }
     }
 
     private readonly _implements: $lwClassCore.OptionalMultiReferenceValueManager<Interface>
