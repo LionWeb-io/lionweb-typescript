@@ -122,7 +122,7 @@ describe("setDirectly and getResolveInfo on a [1] reference value manager", () =
         const dst = LinkTestConcept.create("dst")
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
 
-        valueManager.setDirectly(dst)
+        valueManager.setDirectly(dst, null)
 
         expect(valueManager.isSet()).to.be.true
         expect(valueManager.getDirectly()).to.equal(dst)
@@ -336,7 +336,7 @@ describe("storing of resolveInfo on a [1] reference works, including serializati
         expect(reference_1ValueManager1.getResolveInfo()).to.be.undefined
 
         const unresolvedReference1 = new UnresolvedReference(targetId, resolveInfo ?? null)
-        reference_1ValueManager1.addDirectly(unresolvedReference1)
+        reference_1ValueManager1.addDirectly(unresolvedReference1, null)
         expect(reference_1ValueManager1.getDirectly()).to.equal(unresolvedReference1)
         expect(reference_1ValueManager1.getResolveInfo()).to.equal(resolveInfo ?? null)
 

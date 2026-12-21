@@ -108,7 +108,7 @@ describe("deserializer", () => {
         link3.name = "third"
         // two references to the same (missing) target link3: one multi-valued at index 1, one single-valued:
         const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        reference_0_n.addDirectly(link2)
+        reference_0_n.addDirectly(link2, null)
         reference_0_n.addDirectly(link3, "third")
         ;(link2.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link3, "fromLink2")
 

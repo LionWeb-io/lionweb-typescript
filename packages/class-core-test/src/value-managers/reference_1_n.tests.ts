@@ -234,7 +234,7 @@ describe("[1..n] reference", () => {
         expect(node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)).to.be.instanceof(RequiredMultiReferenceValueManager)
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
         valueManager.addDirectly(node2, "ri2")  // index = 0
-        valueManager.addDirectly(node3)                    // index = 1
+        valueManager.addDirectly(node3, null)             // index = 1
         expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", null])
 
         // action:
@@ -243,7 +243,7 @@ describe("[1..n] reference", () => {
         expect(valueManager.getDirectly()[1]).to.equal(node4)
         expect(valueManager.getResolveInfos()).to.deep.equal(["ri2", "ri4"])
 
-        expect(() => valueManager.setAtIndexDirectly(node4, 5)).to.throw(`the largest valid index for an array with 2 elements is 1, but got: 5`)
+        expect(() => valueManager.setAtIndexDirectly(node4, 5, null)).to.throw(`the largest valid index for an array with 2 elements is 1, but got: 5`)
     })
 
 })
@@ -581,7 +581,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
         expect(deltas.length).to.equal(2)
 
         // action+check:
-        valueManager.setAtIndex(dst1, 0)
+        valueManager.setAtIndex(dst1, 0, null)
         expect(src.reference_1_n).to.deep.equal([dst1])
         expect(valueManager.getResolveInfos()).to.deep.equal([null])
         expect(deltas.length).to.equal(3)

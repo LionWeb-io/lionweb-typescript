@@ -82,13 +82,13 @@ const testModel = () => {
     // reference_0_n: in-forest target without explicit resolveInfo, plus an unresolved reference:
     const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
     reference_0_n.addDirectly(link2, "second")
-    reference_0_n.addDirectly(new UnresolvedReference("unresolved-target", "unresolved-resolveInfo"))
+    reference_0_n.addDirectly(new UnresolvedReference("unresolved-target", "unresolved-resolveInfo"), null)
     // reference_1: referenceToSet:
     ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1) as SingleReferenceValueManager<LinkTestConcept>)
         .setDirectly(referenceToSet, "pendingResolveInfo")
     // reference_1_n: an unresolved reference with only a resolveInfo, plus an external target with explicit resolveInfo:
     const reference_1_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as MultiReferenceValueManager<LinkTestConcept>
-    reference_1_n.addDirectly(new UnresolvedReference(undefined, "onlyResolveInfo"))
+    reference_1_n.addDirectly(new UnresolvedReference(undefined, "onlyResolveInfo"), null)
     reference_1_n.addDirectly(outside, "externalResolveInfo")
 
     const annotation = TestAnnotation.create("annotation")

@@ -97,11 +97,14 @@ Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueMa
   * Add an `unsetDirectly` method (which doesn’t emit a delta) and an abstract `unset` method (which emits a `ReferenceDeletedDelta` when the reference was set) to unset a reference instead.
     The `unset` method of the `RequiredSingleReferenceValueManager` class throws, as a required reference cannot be unset.
   * Move the `set` method up from the `OptionalSingleReferenceValueManager` and `RequiredSingleReferenceValueManager` classes to the `SingleReferenceValueManager` class.
+
 * **Breaking change!** In the `ReferenceValueManager` class:
   * The abstract `getDirectly` method now returns either a `SingleRef<RT> | undefined` or a `MultiRef<RT>` — dropping the `| undefined` from the latter.
   * The abstract `addDirectly` method now takes a non-`undefined` target *and* a required `resolveInfo` argument: `addDirectly(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo)`.
 * The applier of a `ReferenceDeletedDelta` on a single-valued reference now invokes `unsetDirectly`.
 * The deserializer and the `deepDuplicateWith` function now propagate the `resolveInfo` of references as-is (so `null` stays `null`), instead of mapping `null` to `undefined`.
+
+* **Breaking change!** In the `ReferenceValueManager` class and its subclasses: any `newResolveInfo: ResolveInfo` argument doesn’t have a default value of `null` anymore.
 
 
 ## 0.10.0

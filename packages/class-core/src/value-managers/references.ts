@@ -89,15 +89,15 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
 
     abstract unset(): void
 
-    @action setDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo = null) {
+    @action setDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
         this.referenceData.set({ target: newTarget, resolveInfo: newResolveInfo })
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo = null) {
+    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo) {
         this.setDirectly(newTarget, resolveInfo)
     }
 
-    @action set(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo = null) {
+    @action set(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
         const oldReferenceData = this.referenceData.get()
         const oldTarget = oldReferenceData?.target
         if (oldTarget !== newTarget) {
@@ -184,20 +184,20 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         return this.referencesData.length > 0
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo = null) {
+    @action addDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
         this.referencesData.push({ target: newTarget, resolveInfo: newResolveInfo })
     }
 
-    @action add(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo = null) {
+    @action add(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
         this.insertAtIndex(newTarget, this.getDirectly().length, newResolveInfo)
     }
 
-    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo = null) {
+    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
         checkIndex(index, this.referencesData.length, false)
         this.referencesData.splice(index, 1, { target: newTarget, resolveInfo: newResolveInfo })
     }
 
-    @action setAtIndex(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo = null) {
+    @action setAtIndex(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
         const { target: oldTarget, resolveInfo: oldResolveInfo } = this.referencesData[index]
         if (newTarget === oldTarget) {
             if (newResolveInfo !== oldResolveInfo) {
@@ -213,16 +213,16 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         }
     }
 
-    @action setResolveInfoAtIndex(index: number, newResolveInfo: ResolveInfo = null) {
+    @action setResolveInfoAtIndex(index: number, newResolveInfo: ResolveInfo) {
         this.setAtIndex(this.getDirectly()[index], index, newResolveInfo)
     }
 
-    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo = null) {
+    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
         checkIndex(index, this.referencesData.length, true)
         this.referencesData.splice(index, 0, { target: newTarget, resolveInfo: newResolveInfo })
     }
 
-    @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo = null) {
+    @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo) {
         this.insertAtIndexDirectly(newTarget, index, resolveInfo)
         this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget, resolveInfo))
     }
