@@ -83,11 +83,11 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         return this.referenceData.get() !== undefined
     }
 
-    @action setDirectly(newTarget: undefined | SingleRef<RT>, resolveInfo: ResolveInfo = null) {
+    @action setDirectly(newTarget: undefined | SingleRef<RT>, newResolveInfo: ResolveInfo = null) {
         if (newTarget === undefined) {
             this.referenceData.set(undefined)
         } else {
-            this.referenceData.set({ target: newTarget, resolveInfo })
+            this.referenceData.set({ target: newTarget, resolveInfo: newResolveInfo })
         }
     }
 
@@ -109,7 +109,7 @@ export class OptionalSingleReferenceValueManager<RT extends Node> extends Single
         return this.getDirectly()
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo: ResolveInfo = null) {
+    @action set(newTarget: SingleRef<RT> | undefined, newResolveInfo: ResolveInfo = null) {
         const oldReferenceData = this.referenceData.get()
         const oldTarget = oldReferenceData?.target
         if (oldTarget === newTarget) {
@@ -117,18 +117,18 @@ export class OptionalSingleReferenceValueManager<RT extends Node> extends Single
             return
         }
         if (newTarget === undefined) {
-            this.setDirectly(undefined, resolveInfo)
+            this.setDirectly(undefined, newResolveInfo)
             if (oldReferenceData === undefined) {
                 // (nothing)
             } else {
                 this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, oldReferenceData.target, resolveInfoFrom(oldReferenceData)))
             }
         } else {
-            this.setDirectly(newTarget, resolveInfo)
+            this.setDirectly(newTarget, newResolveInfo)
             if (oldReferenceData === undefined) {
-                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, resolveInfo))
+                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, newResolveInfo))
             } else {
-                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, resolveInfo, oldReferenceData.target, resolveInfoFrom(oldReferenceData)))
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, newResolveInfo, oldReferenceData.target, resolveInfoFrom(oldReferenceData)))
             }
         }
     }
@@ -151,7 +151,7 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         return target
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo: ResolveInfo = null) {
+    @action set(newTarget: SingleRef<RT> | undefined, newResolveInfo: ResolveInfo = null) {
         const oldReferenceData = this.referenceData.get()
         const oldTarget = oldReferenceData?.target
         if (oldTarget === newTarget) {
@@ -161,11 +161,11 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         if (newTarget === undefined) {
             this.throwOnUnset()
         } else {
-            this.setDirectly(newTarget, resolveInfo)
+            this.setDirectly(newTarget, newResolveInfo)
             if (oldReferenceData === undefined) {
-                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, resolveInfo))
+                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, newResolveInfo))
             } else {
-                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, resolveInfo, oldReferenceData.target, resolveInfoFrom(oldReferenceData)))
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, newResolveInfo, oldReferenceData.target, resolveInfoFrom(oldReferenceData)))
             }
         }
     }
@@ -200,17 +200,17 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         return this.referencesData.length > 0
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo = null) {
-        this.referencesData.push({ target: newTarget, resolveInfo })
+    @action addDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo = null) {
+        this.referencesData.push({ target: newTarget, resolveInfo: newResolveInfo })
     }
 
-    @action add(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo = null) {
-        this.insertAtIndex(newTarget, this.getDirectly().length, resolveInfo)
+    @action add(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo = null) {
+        this.insertAtIndex(newTarget, this.getDirectly().length, newResolveInfo)
     }
 
-    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo = null) {
+    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo = null) {
         checkIndex(index, this.referencesData.length, false)
-        this.referencesData.splice(index, 1, { target: newTarget, resolveInfo })
+        this.referencesData.splice(index, 1, { target: newTarget, resolveInfo: newResolveInfo })
     }
 
     @action setAtIndex(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo = null) {
@@ -233,9 +233,9 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         this.setAtIndex(this.getDirectly()[index], index, newResolveInfo)
     }
 
-    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo = null) {
+    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo = null) {
         checkIndex(index, this.referencesData.length, true)
-        this.referencesData.splice(index, 0, { target: newTarget, resolveInfo })
+        this.referencesData.splice(index, 0, { target: newTarget, resolveInfo: newResolveInfo })
     }
 
     @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo = null) {
