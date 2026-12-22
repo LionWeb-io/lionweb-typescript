@@ -36,35 +36,37 @@ import { checkIndex, FeatureValueManager } from "./base.js"
 
 /**
  * An instance manages the value of a particular containment feature on a particular instance of a classifier.
+ *
+ * @typeParam CT = **c**hild(ren)(’s) **t**ype
  */
-export abstract class ContainmentValueManager<T extends INodeBase> extends FeatureValueManager<Containment> {
+export abstract class ContainmentValueManager<CT extends INodeBase> extends FeatureValueManager<Containment> {
 
     protected get containment(): Containment {
         return this.feature
     }
 
-    abstract getDirectly(): T | undefined | (T | undefined)[]
+    abstract getDirectly(): CT | undefined | (CT | undefined)[]
 
     /**
      * Adds the given child to the containment.
      * For a single-valued containment, this assumes that it contained no child before,
      * or else it throws.
      */
-    abstract addDirectly(newChild: T): void
+    abstract addDirectly(newChild: CT): void
 
 }
 
 
-export abstract class SingleContainmentValueManager<T extends INodeBase> extends ContainmentValueManager<T> {
+export abstract class SingleContainmentValueManager<CT extends INodeBase> extends ContainmentValueManager<CT> {
 
     protected constructor(containment: Containment, container: INodeBase) {
         super(containment, container)
         this.checkMultiple(false)
     }
 
-    private readonly child = observable.box<T | undefined>(undefined, {deep: false})
+    private readonly child = observable.box<CT | undefined>(undefined, {deep: false})
 
-    getDirectly(): T | undefined {
+    getDirectly(): CT | undefined {
         return this.child.get()
     }
 
@@ -72,11 +74,11 @@ export abstract class SingleContainmentValueManager<T extends INodeBase> extends
         return this.child.get() !== undefined
     }
 
-    @action setDirectly(newChild: T | undefined) {
+    @action setDirectly(newChild: CT | undefined) {
         this.child.set(newChild)
     }
 
-    @action addDirectly(newChild: T) {
+    @action addDirectly(newChild: CT) {
         const oldChild = this.getDirectly()
         if (oldChild !== undefined) {
             if (oldChild !== newChild) {
@@ -88,7 +90,7 @@ export abstract class SingleContainmentValueManager<T extends INodeBase> extends
         this.child.set(newChild)
     }
 
-    protected setInternal(newChild: T | undefined) {
+    protected setInternal(newChild: CT | undefined) {
         const oldChild = this.getDirectly()    // (oldChild is contained by this.container through this.containment)
         if (oldChild === undefined) {
             if (newChild === undefined) {
@@ -152,7 +154,7 @@ export abstract class SingleContainmentValueManager<T extends INodeBase> extends
         }
     }
 
-    @action replaceWith(movedChild: T) {
+    @action replaceWith(movedChild: CT) {
         const replacedChild = this.getDirectly()
         if (replacedChild === undefined) {
             // not a proper replace, but an add-set => delegate to regular setter (— unfortunately, through necessarily “unfolding the hierarchy”):
@@ -191,32 +193,32 @@ export abstract class SingleContainmentValueManager<T extends INodeBase> extends
 }
 
 
-export class OptionalSingleContainmentValueManager<T extends INodeBase> extends SingleContainmentValueManager<T> {
+export class OptionalSingleContainmentValueManager<CT extends INodeBase> extends SingleContainmentValueManager<CT> {
 
     constructor(containment: Containment, container: INodeBase) {
         super(containment, container)
         this.checkRequired(false)
     }
 
-    get(): T | undefined {
+    get(): CT | undefined {
         return this.getDirectly()
     }
 
-    @action set(newChild: T | undefined) {
+    @action set(newChild: CT | undefined) {
         this.setInternal(newChild)
     }
 
 }
 
 
-export class RequiredSingleContainmentValueManager<T extends INodeBase> extends SingleContainmentValueManager<T> {
+export class RequiredSingleContainmentValueManager<CT extends INodeBase> extends SingleContainmentValueManager<CT> {
 
     constructor(containment: Containment, container: INodeBase) {
         super(containment, container)
         this.checkRequired(true)
     }
 
-    get(): T {
+    get(): CT {
         const child = this.getDirectly()
         if (child === undefined) {
             this.throwOnReadOfUnset()
@@ -224,27 +226,27 @@ export class RequiredSingleContainmentValueManager<T extends INodeBase> extends 
         return child
     }
 
-    @action set(newChild: T) {
+    @action set(newChild: CT) {
         this.setInternal(newChild)
     }
 
 }
 
 
-export abstract class MultiContainmentValueManager<T extends INodeBase> extends ContainmentValueManager<T> {
+export abstract class MultiContainmentValueManager<CT extends INodeBase> extends ContainmentValueManager<CT> {
 
     protected constructor(containment: Containment, container: INodeBase) {
         super(containment, container)
         this.checkMultiple(true)
     }
 
-    private readonly children = observable.array<T>([], {deep: false})
+    private readonly children = observable.array<CT>([], {deep: false})
 
-    getDirectly(): T[] {
+    getDirectly(): CT[] {
         return this.children
     }
 
-    get(): T[] {
+    get(): CT[] {
         return this.getDirectly().slice()
     }
 
@@ -252,20 +254,20 @@ export abstract class MultiContainmentValueManager<T extends INodeBase> extends 
         return this.children.length > 0
     }
 
-    @action addDirectly(newChild: T) {
+    @action addDirectly(newChild: CT) {
         this.children.push(newChild)
     }
 
-    @action add(newChild: T): void {
+    @action add(newChild: CT): void {
         this.insertAtIndex(newChild, this.getDirectly().length)
     }
 
-    @action insertAtIndexDirectly(newChild: T, index: number) {
+    @action insertAtIndexDirectly(newChild: CT, index: number) {
         checkIndex(index, this.children.length, true)
         this.children.splice(index, 0, newChild)
     }
 
-    @action insertAtIndex(newChild: T, newIndex: number) {
+    @action insertAtIndex(newChild: CT, newIndex: number) {
         if (newChild.parent === undefined) {
             this.insertAtIndexDirectly(newChild, newIndex)
             newChild.attachTo(this.container, this.containment)
@@ -292,7 +294,7 @@ export abstract class MultiContainmentValueManager<T extends INodeBase> extends 
         }
     }
 
-    @action removeDirectly(childToRemove: T): number {
+    @action removeDirectly(childToRemove: CT): number {
         const children = this.getDirectly()
         const index = children.indexOf(childToRemove)
         if (index > -1) {
@@ -307,7 +309,7 @@ export abstract class MultiContainmentValueManager<T extends INodeBase> extends 
         this.getDirectly().splice(index, 1)
     }
 
-    @action replaceAtIndex(movedChild: T, newIndex: number) {
+    @action replaceAtIndex(movedChild: CT, newIndex: number) {
         checkIndex(newIndex, this.children.length, false)
         const replacedChild = this.children[newIndex]  // ==> replacedChild.parent !== undefined
         if (replacedChild === movedChild) {
@@ -387,14 +389,14 @@ export abstract class MultiContainmentValueManager<T extends INodeBase> extends 
 }
 
 
-export class OptionalMultiContainmentValueManager<T extends INodeBase> extends MultiContainmentValueManager<T> {
+export class OptionalMultiContainmentValueManager<CT extends INodeBase> extends MultiContainmentValueManager<CT> {
 
     constructor(containment: Containment, container: INodeBase) {
         super(containment, container)
         this.checkRequired(false)
     }
 
-    @action remove(childToRemove: T) {
+    @action remove(childToRemove: CT) {
         const children = this.getDirectly()
         const index = children.indexOf(childToRemove)
         if (index > -1) {
@@ -407,14 +409,14 @@ export class OptionalMultiContainmentValueManager<T extends INodeBase> extends M
 }
 
 
-export class RequiredMultiContainmentValueManager<T extends INodeBase> extends MultiContainmentValueManager<T> {
+export class RequiredMultiContainmentValueManager<CT extends INodeBase> extends MultiContainmentValueManager<CT> {
 
     constructor(containment: Containment, container: INodeBase) {
         super(containment, container)
         this.checkRequired(true)
     }
 
-    get(): T[] {
+    get(): CT[] {
         const children = this.getDirectly()
         if (children.length === 0) {
             this.throwOnReadOfUnset()
@@ -422,7 +424,7 @@ export class RequiredMultiContainmentValueManager<T extends INodeBase> extends M
         return children
     }
 
-    @action remove(childToRemove: T) {
+    @action remove(childToRemove: CT) {
         const children = this.getDirectly()
         const index = children.indexOf(childToRemove)
         if (index > -1) {

@@ -39,6 +39,8 @@ type ReferenceData<RT extends Node> = {
 
 /**
  * An instance manages the value of a particular reference feature on a particular instance of a classifier.
+ *
+ * @typeParam RT = **r**eference(d) **t**ype
  */
 export abstract class ReferenceValueManager<RT extends Node> extends FeatureValueManager<Reference> {
 
