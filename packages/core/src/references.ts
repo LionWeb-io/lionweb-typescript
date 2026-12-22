@@ -15,7 +15,8 @@ export type ResolveInfo = string | null
 
 /**
  * Representation of an unresolved reference.
- * `targetId` can be `undefined` only if `resolveInfo` is given (and not `null`).
+ * `targetId` can be `undefined` only if `resolveInfo` is not `null`,
+ * and vice versa.
  *
  * *Note* that this instance will **not** exhibit object equality,
  * i.e.: the resolved target of an unresolved reference will be a different object!

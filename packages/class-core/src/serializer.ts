@@ -118,9 +118,9 @@ export const nameOn = (node: Node): string | undefined => {
  */
 export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (target, coordinates) => {
     const maybeResolvedInfo = resolveInfoFrom(coordinates)
-    return maybeResolvedInfo === undefined
-        ? (nameOn(target) ?? null)
-        : maybeResolvedInfo // (can be null!)
+    return maybeResolvedInfo !== undefined
+        ? maybeResolvedInfo // (can be null!)
+        : (nameOn(target) ?? null)
 }
 
 /**

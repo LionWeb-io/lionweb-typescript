@@ -37,7 +37,7 @@ The following top-level members of this package are suitable and intended to be 
 
 * `incomingReferences` — Finds all references coming into the given target node or any of the given target nodes, within the given search scope.
 
-* `nodeBaseDetailedDeserializerWith` — Returns a `DetailedDeserializer` function for the given configuration that, given a serialization chunk, returns an object with the `roots` of the model (as `INodeBase`s) and an instance `idMapping` of the `IdMapping` class (see below).
+* `nodeBaseDetailedDeserializerWith` — Returns a `DetailedDeserializer` function for the given configuration that, given a serialization chunk, returns an object with all deserialized `nodes`, the `roots` of the model (as `INodeBase`s), the `unresolvedReferencesByRefId` (references that couldn’t be resolved, grouped by target ID), and an instance `idMapping` of the `IdMapping` class (see below).
 
 * `nodeBaseDeserializerWith` — Returns a `Deserializer` function for the given configuration that, given a serialization chunk, returns the roots of the model (as `INodeBase`s).
 
@@ -112,10 +112,12 @@ The following table explains the notation we use from here on for cardinalities:
 
 (This notation for cardinality is aligned with MPS.)
 
-All value managers provide the following members:
+All *feature* value managers provide the following members:
 
 * Protected `property`, `containment`, or `reference` getters that returns the `Feature` (of the corresponding subtype) this instance manages the values for.
 * An `isSet` method that returns whether the feature managed has a value set.
+
+(The annotations value manager – see below – doesn't extend `FeatureValueManager` and has no `isSet` method.)
 
 Beyond this, all value managers expose various (and varying) methods to access the managed values, and to manipulate them.
 These methods come in two varieties:
@@ -135,22 +137,30 @@ All link – i.e.: containment and reference – value managers expose the follo
 
 * `get[Directly]` — Returns the managed value whose type is directly dependent on the details of the feature.
 * `set[Directly]` — Sets the managed value of a single-valued link feature.
-* `add[Directly]` — Adds the given value to the managed value.
-  For a single-valued link, an `Error` is thrown when a value was already present.
+  (For single-valued references these don't accept `undefined` — use `unset[Directly]` for that, see below.)
+* `addDirectly` — Adds the given value to the managed value.
+  Single-valued link value managers only expose this `Directly` variant (there's no delta-emitting `add` for them); for a single-valued containment, an `Error` is thrown when a *different* child was already present.
   The `addDirectly` method is specifically used by the deserializer and deep-cloner/-copier.
 
 All multi-valued link value managers also expose the following methods:
 
 * `insertAtIndex[Directly]` — Inserts the given node at the specified index, shifting all already-present nodes “to the right” – i.e.: incrementing their indices.
   (It throws if the specified index is invalid.)
+* `remove` — Removes the given node from the nodes in the managed value, emitting the appropriate “deleted” delta.
+  (For a required multi-valued link, an `Error` is thrown when the last element would be removed.)
+  If the given node is not present, nothing happens.
+  If the given node is present more than once, only the first one gets removed.
 * `removeDirectly` — Removes the given node from the nodes in the managed value.
+  (Only on multi-valued *containment* value managers.)
   If the given node is not present, nothing happens.
   If the given node is present more than once, only the first one gets removed.
 * `removeAtIndexDirectly` — Removes the child at the given index.
   (It throws if the specified index is invalid.)
-* `move[Directly]` — Moves the child at the given “old” index over the given relative index offset.
+* `move[Directly]` — Moves the child at the given “old” index.
+  For containment (and annotations) value managers, the second argument is a *relative index offset*; for reference value managers, it's the absolute “new” index.
   (It throws if the specified index or index offset is invalid.)
 * `moveAndReplace[Directly]` — Moves the child at the given “old” index to replace the child at the relative index offset.
+  (Only on multi-valued *containment* (and annotations) value managers.)
   (It throws if the specified index or index offset is invalid.)
 
 Multi-valued containment managers also expose the following methods:
@@ -158,13 +168,20 @@ Multi-valued containment managers also expose the following methods:
 * `replaceAtIndex` — Replaces the child at the specified index with the given child.
   (It throws if the specified index is invalid.)
 
+All methods of reference value managers that set a target also take a `resolveInfo` argument (of type `ResolveInfo`, i.e.: `string | null`).
+An invariant is upheld on the stored (target, `resolveInfo`) pairs: when the target is an `UnresolvedReference`, the given `resolveInfo` has to be equal to the unresolved reference's own `resolveInfo` — otherwise an `Error` is thrown.
+
 Multi-valued reference managers also expose the following methods:
 
-* `setAtIndexDirectly` — Sets the reference at the specified index with the given reference and `resolveInfo`.
+* `setAtIndex[Directly]` — Sets the reference at the specified index with the given target and `resolveInfo`.
+* `setResolveInfoAtIndex` — Sets the `resolveInfo` of the reference at the given index, keeping the target unchanged.
+* `getResolveInfosDirectly` — Returns the `resolveInfo`s of all managed references, in order.
 
 Single-valued reference managers also expose the following methods:
 
-* `unset[Directly]` — Unset the reference if optional, and throws is required.
+* `unset[Directly]` — Unsets the reference: throws if the reference is required; emits a `ReferenceDeletedDelta` (if the reference was set) if it's optional.
+* `getResolveInfoDirectly` — Returns the `resolveInfo` of the managed reference.
+* `setResolveInfo` — Sets the `resolveInfo` of the managed reference (throwing if the reference is unset), emitting a `ReferenceChangedDelta` if it changed.
 
 There's only one class for annotation: `AnnotationsValueManager`.
 It exposes the following API:

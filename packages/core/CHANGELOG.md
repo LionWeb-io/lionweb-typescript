@@ -97,28 +97,7 @@
   * The `dependingOn` method of the `Language` class now filters out duplicates.
     This method now also allows adding a LionCore built-in language — previously, it filtered these languages out.
 
-* An `UnresolvedReference` can only be instantiated with at least one of `targetId` or `resolveInfo` given.
-
-* **Breaking changes!** Rework the `ResolveInfoDeducer` type – which is effectively part of the internal-only API – to also take the referenc**ing** node.
-  For that:
-  * Add a `LinkSettingCoordinates` type, consisting of: node on which to set a `Link` feature (which would typically be a referenc**ing** node), link to set on that node, index of the link to set (which is 0 for a single-valued reference).
-  The parameters’ order is now: referenc**ed** target node, instance of `LinkSettingCoordinates`.
-  * Remove the `simpleNameDeducer` function, as it was only used once, and it didn’t deserve the type `ResolveInfoDeducer`.
-
-* The `LinkSettingCoordinates` type now has an additional generic type parameter, whose value is either `Containment` or `Reference`, and is the *first* parameter.
-  (This change is propagated to the entire codebase.)
-
-* Make `Reader.resolveInfoFor` required.
-  (This change has been propagated throughout the entire codebase.)
-
 * Fix the return type of the `type` function on `Feature` by widening it to `SingleRef<Classifier | DataType>` which is the effective sum type `SingleRef<Classifier> | SingleRef<DataType>`.
-
-* Add a `ResolveInfo` type to capture `resolveInfo` values, with `null` meaning “no `resolveInfo` set _on purpose_”.
-  (This change is propagated to the entire codebase.)
-
-* Make the 2nd `resolveInfo` argument of the `UnresolvedReference` constructor required.
-
-* Make the `resolveInfo` property of the `ReferenceData` type required, and make all `resolveInfo` arguments of `add` and `set` API functions on the `ReferenceValueManager` classes required — for now with default value `null`.
 
 
 ## Restructure how property values get (de-)serialized
@@ -144,6 +123,32 @@ This change consists of the following sub-changes (with the breaking ones indica
 * Remove “| undefined” from return type of the `ResolveInfoDeducer` type.
 
 
+## Rework for `resolveInfo`
+
+The `resolveInfo` value of a serialized reference target is now properly supported, instead of the slightly ad-hoc way it was before.
+To that end the following changes – many of which are **breaking**! – have been made:
+
+* Introduce a `ResolveInfo` type, as a sum/union type `string | null`, to capture `resolveInfo` values, with `null` meaning “no `resolveInfo` set _on purpose_”.
+
+* An `UnresolvedReference` can only be instantiated with at least one of `targetId` or `resolveInfo` given, meaning: either `targetId` is `undefined`, or `resolveInfo` is `null`, but not both — the constructor throws if this is violated.
+  (The second `resolveInfo` constructor argument is now required, i.e.: it can’t be `undefined`.)
+
+* With respect to internal(-only) API:
+
+  * Add a `LinkSettingCoordinates` type, consisting of: node on which to set a `Link` feature (which would typically be a referenc**ing** node), link to set on that node, index of the link to set (which is 0 for a single-valued reference).
+    * The `LinkSettingCoordinates` type now also has an additional generic type parameter, whose value is either `Containment` or `Reference`, and is the *first* type parameter.
+
+  * For the `ResolveInfoDeducer` function type:
+    * An instance of it already took data on the referenc**ed** target node, but now also takes data on the **source** of the reference, in the form of an instance of `LinkSettingCoordinates<Reference>`.
+    * An instance of it always returns a `ResolveInfo`, and never `undefined`.
+      (The return type was changed.)
+    * Remove the `simpleNameDeducer` function, as it was only used once, and it didn’t deserve the type `ResolveInfoDeducer`.
+
+* Make `Reader.resolveInfoFor` required.
+
+All of these changes have been propagated to the entire codebase.
+
+
 ## 0.10.0
 
 * Introduce `metaPointerFor{Classifier|Feature|Language}` functions, and deprecate the `metaPointerFor` function taking a `Feature`.
@@ -165,7 +170,7 @@ This change consists of the following sub-changes (with the breaking ones indica
 * Serialization skips references that are unresolved and for which no `resolveInfo` can be obtained.
 * *Narrow* the type of the argument of the `asIds` function to `Node[]`.
   *Note* that this is technically a breaking change, but this function is essentially only used internally.
-* Widen the `abstract` argument to both the `new Concept` (5th argument) and `LanguageFactory.concept` (2nd argument) calls, to include the `ConceptModifier` enum with literals `concrete` and `abstract`.
+* Widen the `abstract` argument to both the `new Concept` (fifth argument) and `LanguageFactory.concept` (second argument) calls, to include the `ConceptModifier` enum with literals `concrete` and `abstract`.
 * Deprecate various functions: `deserializeSerializationChunk`, `deserializeChunk`.
 * Add a `dynamicReaderFor` function that’s parametrized in `LionWebVersion`.
 
@@ -248,7 +253,7 @@ The “try” part of the function’s name pertains to it returning `undefined`
   * Introduce `Deserializer` and `DeserializerConfiguration` types, and a `deserializerWith` function as a replacement (keeping an alias for backward compatibility) for the `deserializeSerializationChunk` function with a better API (using the Parameter Object pattern).
   * Rename `SimplisticHandler` interface to `ProblemReporter`, and propagate that renaming, keeping alias for backward compatibility.
 * Introduce an explicit `UnresolvedReference` type, a corresponding `isUnresolvedReference` type function, and a `referenceToSet` function to produce reference (target) placeholders, and propagate their use throughout the codebase.
-* Add a 2nd argument to the `ResolveInfoDeducer` function type, to also pass the containing reference.
+* Add a second argument to the `ResolveInfoDeducer` function type, to also pass the containing reference.
   *Note* that this is technically a breaking change, but the `ResolveInfoDeducer` type is essentially part of the internal API.
 * Introduce `propertyValue{Des|S}erializerFrom` functions to build `PropertyValue{Des|S}erializer` instances with in a more convenient and code-compact way.
   * Deprecate the `BuiltinPropertyValue{Des|S}erializer` classes as legacy.
@@ -342,8 +347,8 @@ The “try” part of the function’s name pertains to it returning `undefined`
 
     A primitive type serializer can be passed to `serializeNodes` in two ways:
 
-    1. Via the `primitiveTypeSerializer` field of the `SerializationOptions` object that's passed as the 3rd argument.
-    2. Directly as the 3rd argument. (*Warning!* This way may become deprecated in the future.)
+    1. Via the `primitiveTypeSerializer` field of the `SerializationOptions` object that's passed as the third argument.
+    2. Directly as the third argument. (*Warning!* This way may become deprecated in the future.)
 
 * Widen type of argument of `idOf` to `Node`.
 
