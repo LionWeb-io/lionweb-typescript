@@ -116,6 +116,20 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         }
     }
 
+    @action setResolveInfo(newResolveInfo: ResolveInfo) {
+        const oldReferenceData = this.referenceData.get()
+        if (oldReferenceData === undefined) {
+            throw new Error(`can’t set resolveInfo on an unset reference`)
+        }
+        if (oldReferenceData.resolveInfo !== newResolveInfo) {
+            this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, oldReferenceData.target, newResolveInfo, oldReferenceData.target, oldReferenceData.resolveInfo))
+        }
+        oldReferenceData.resolveInfo = newResolveInfo
+        if (isUnresolvedReference(oldReferenceData.target)) {
+            oldReferenceData.target.resolveInfo = newResolveInfo
+        }
+    }
+
 }
 
 
