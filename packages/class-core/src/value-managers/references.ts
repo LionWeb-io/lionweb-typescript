@@ -81,7 +81,7 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         return this.referenceData.get()?.target
     }
 
-    getResolveInfo(): ResolveInfo | undefined {
+    getResolveInfoDirectly(): ResolveInfo | undefined {
         return this.referenceData.get()?.resolveInfo
     }
 
@@ -195,7 +195,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
         return this.getDirectly().slice()  // make defensive copy
     }
 
-    getResolveInfos(): ResolveInfo[] {
+    getResolveInfosDirectly(): ResolveInfo[] {
         return this.referencesData
             .map((wrappedReference) => wrappedReference.resolveInfo)
     }

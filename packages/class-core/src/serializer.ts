@@ -62,12 +62,12 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
 export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinates<Reference, INodeBase>) => {
     const valueManager = container.getReferenceValueManager(link)
     if (valueManager instanceof SingleReferenceValueManager) {
-        const resolveInfo = valueManager.getResolveInfo()
+        const resolveInfo = valueManager.getResolveInfoDirectly()
         if (resolveInfo !== undefined) {
             return resolveInfo
         }
     } else if (valueManager instanceof MultiReferenceValueManager) {
-        const retrievedResolveInfo = valueManager.getResolveInfos()[index]
+        const retrievedResolveInfo = valueManager.getResolveInfosDirectly()[index]
         if (retrievedResolveInfo !== undefined) {
             return retrievedResolveInfo
         }

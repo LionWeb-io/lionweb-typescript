@@ -340,9 +340,9 @@ describe("Forest", () => {
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
+            expect(ref_0_1.getResolveInfoDirectly()).to.equal("custom resolveInfo")
             expect(ref_0_n.getDirectly()[1]).to.equal(link3)
-            expect(ref_0_n.getResolveInfos()[1]).to.equal("third")
+            expect(ref_0_n.getResolveInfosDirectly()[1]).to.equal("third")
             expect(ref_0_n.getDirectly()[0]).to.equal(forest.idMapping.fromId("link2"))  // (the resolvable entry is untouched)
         })
 
@@ -361,7 +361,7 @@ describe("Forest", () => {
             forest.addPartition(partition)
 
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
+            expect(ref_0_1.getResolveInfoDirectly()).to.equal("custom resolveInfo")
         })
 
         it("deserializeInto resolves pending unresolved references against newly deserialized nodes", () => {
@@ -375,7 +375,7 @@ describe("Forest", () => {
             forest.deserializeInto(serializeNodeBases([link3]))
 
             expect(ref_0_1.getDirectly()).to.equal(forest.idMapping.fromId("link3"))
-            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
+            expect(ref_0_1.getResolveInfoDirectly()).to.equal("custom resolveInfo")
         })
 
         it("applyDelta resolves pending unresolved references when the delta adds the target node", () => {
@@ -396,9 +396,9 @@ describe("Forest", () => {
 
             expect(partition.links.map(idOf)).to.deep.equal(["link3"])  // (the delta was applied)
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
+            expect(ref_0_1.getResolveInfoDirectly()).to.equal("custom resolveInfo")
             expect(ref_0_n.getDirectly()[1]).to.equal(link3)
-            expect(ref_0_n.getResolveInfos()[1]).to.equal("third")
+            expect(ref_0_n.getResolveInfosDirectly()[1]).to.equal("third")
         })
 
         it("applyDelta resolves pending unresolved references against the whole subtree of the added node", () => {
@@ -418,7 +418,7 @@ describe("Forest", () => {
 
             expect(partition.links.map(idOf)).to.deep.equal(["outer"])  // (the delta was applied)
             expect(ref_0_1.getDirectly()).to.equal(link3)  // (resolved against the descendant)
-            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
+            expect(ref_0_1.getResolveInfoDirectly()).to.equal("custom resolveInfo")
         })
 
         it("doesn’t resolve a pending unresolved reference when the installed unresolved reference doesn’t match it", () => {
@@ -464,7 +464,7 @@ describe("Forest", () => {
 
             // => the matching [0..1] entry got resolved, without reporting a problem:
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
+            expect(ref_0_1.getResolveInfoDirectly()).to.equal("custom resolveInfo")
             // => the mismatching [0..n] entry is left as-is, and reported exactly once:
             expect(isUnresolvedReference(ref_0_n.getDirectly()[1])).to.be.true
             expect((ref_0_n.getDirectly()[1] as UnresolvedReference).resolveInfo).to.equal("different resolveInfo")
@@ -543,7 +543,7 @@ describe("Forest", () => {
 
             // => the reference got resolved (the index is ignored for a single-valued reference), but a problem was reported about the index:
             expect(ref_0_1.getDirectly()).to.equal(link3)
-            expect(ref_0_1.getResolveInfo()).to.equal("custom resolveInfo")
+            expect(ref_0_1.getResolveInfoDirectly()).to.equal("custom resolveInfo")
             expect(addedProblemsSince(problemReporter, problemsAfterDeserialization)).to.deep.equal([
                 unexpectedIndexProblem(1, testLanguageBase.LinkTestConcept_reference_0_1, "link1")
             ])

@@ -129,7 +129,7 @@ describe("setDirectly and getResolveInfo on a [0..1] reference value manager", (
 
         expect(valueManager.isSet()).to.be.false
         expect(valueManager.getDirectly()).to.be.undefined
-        expect(valueManager.getResolveInfo()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
     })
 
     it("setDirectly(target) without resolveInfo sets the target but no resolveInfo", () => {
@@ -140,20 +140,20 @@ describe("setDirectly and getResolveInfo on a [0..1] reference value manager", (
 
         expect(valueManager.isSet()).to.be.true
         expect(valueManager.getDirectly()).to.equal(dst)
-        expect(valueManager.getResolveInfo()).to.be.null
+        expect(valueManager.getResolveInfoDirectly()).to.be.null
     })
 
     it("unsetDirectly() clears both the target and the resolveInfo", () => {
         const dst = LinkTestConcept.create("dst")
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
         valueManager.setDirectly(dst, "ri")
-        expect(valueManager.getResolveInfo()).to.equal("ri")
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
 
         valueManager.unsetDirectly()
 
         expect(valueManager.isSet()).to.be.false
         expect(valueManager.getDirectly()).to.be.undefined
-        expect(valueManager.getResolveInfo()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
     })
 
     it("unsetDirectly() on a set reference clears it without emitting a delta", () => {
@@ -172,7 +172,7 @@ describe("setDirectly and getResolveInfo on a [0..1] reference value manager", (
 
         expect(valueManager.isSet()).to.be.false
         expect(valueManager.getDirectly()).to.be.undefined
-        expect(valueManager.getResolveInfo()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
         expect(deltas.length).to.equal(1)  // (still no delta emitted)
     })
 
@@ -190,7 +190,7 @@ describe("setDirectly and getResolveInfo on a [0..1] reference value manager", (
 
         expect(valueManager.isSet()).to.be.false
         expect(valueManager.getDirectly()).to.be.undefined
-        expect(valueManager.getResolveInfo()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
         expect(deltas.length).to.equal(1)  // (no delta emitted)
     })
 
@@ -210,7 +210,7 @@ describe("setDirectly and getResolveInfo on a [0..1] reference value manager", (
 
         expect(valueManager.isSet()).to.be.false
         expect(valueManager.getDirectly()).to.be.undefined
-        expect(valueManager.getResolveInfo()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
         expect(deltas.length).to.equal(2)
         expect(deltas[1]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst, "ri"))
     })
@@ -223,7 +223,7 @@ describe("setDirectly and getResolveInfo on a [0..1] reference value manager", (
 
         expect(valueManager.isSet()).to.be.true
         expect(valueManager.getDirectly()).to.equal(dst)
-        expect(valueManager.getResolveInfo()).to.equal("ri")
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
     })
 
 })
@@ -300,11 +300,11 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager1).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager1 = valueManager1 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager1.getDirectly()).to.be.undefined
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.be.undefined
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.be.undefined
 
         reference_0_1ValueManager1.addDirectly(node2, "bar") // resolveInfo !== "foo" === name of node2
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(node2)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal("bar")
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal("bar")
 
         const chunk = serializeNodeBases([node1, node2])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -326,7 +326,7 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager2).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager2 = valueManager2 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager2.getDirectly()).to.equal(deserialization.idMapping.fromId("node2"))
-        expect(reference_0_1ValueManager2.getResolveInfo()).to.equal("bar")
+        expect(reference_0_1ValueManager2.getResolveInfoDirectly()).to.equal("bar")
     })
 
     it("with an actual node, set via the set method with a resolveInfo", () => {
@@ -339,7 +339,7 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
 
         reference_0_1ValueManager1.set(node2, "bar") // resolveInfo !== "foo" === name of node2
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(node2)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal("bar")
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal("bar")
 
         // serialization carries the resolveInfo, and deserialization restores it:
         const chunk = serializeNodeBases([node1, node2])
@@ -361,7 +361,7 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager2).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager2 = valueManager2 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager2.getDirectly()).to.equal(deserialization.idMapping.fromId("node2"))
-        expect(reference_0_1ValueManager2.getResolveInfo()).to.equal("bar")
+        expect(reference_0_1ValueManager2.getResolveInfoDirectly()).to.equal("bar")
     })
 
     const checkWithUnresolvedReference = (targetId: string | undefined, resolveInfo: ResolveInfo) => {
@@ -370,12 +370,12 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager1).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager1 = valueManager1 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager1.getDirectly()).to.be.undefined
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.be.undefined
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.be.undefined
 
         const unresolvedReference1 = new UnresolvedReference(targetId, resolveInfo)
         reference_0_1ValueManager1.addDirectly(unresolvedReference1, resolveInfo)
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(unresolvedReference1)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal(resolveInfo)
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal(resolveInfo)
 
         const chunk = serializeNodeBases([node1])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -401,7 +401,7 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(reference_0_1ValueManager2.getDirectly()).to.be.instanceof(UnresolvedReference)
         const unresolvedReference2 = reference_0_1ValueManager1.getDirectly()
         expect(unresolvedReference2).to.deep.equal(unresolvedReference1)
-        expect(reference_0_1ValueManager2.getResolveInfo()).to.equal(resolveInfo)
+        expect(reference_0_1ValueManager2.getResolveInfoDirectly()).to.equal(resolveInfo)
 
     }
 
@@ -425,11 +425,11 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager1).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager1 = valueManager1 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager1.getDirectly()).to.be.undefined
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.be.undefined
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.be.undefined
 
         reference_0_1ValueManager1.addDirectly(referenceToSet, "foo")
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(referenceToSet)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal("foo")
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal("foo")
 
         const chunk = serializeNodeBases([node1])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -455,7 +455,7 @@ describe("the (target, resolveInfo) invariant on a [0..1] reference value manage
         valueManager.setDirectly(unresolved, "ri")
 
         expect(valueManager.getDirectly()).to.equal(unresolved)
-        expect(valueManager.getResolveInfo()).to.equal("ri")
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
     })
 
     it("setDirectly throws on an unresolved reference with a differing resolveInfo, leaving the reference unset", () => {
@@ -467,7 +467,7 @@ describe("the (target, resolveInfo) invariant on a [0..1] reference value manage
 
         expect(valueManager.isSet()).to.be.false
         expect(valueManager.getDirectly()).to.be.undefined
-        expect(valueManager.getResolveInfo()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
     })
 
     it("addDirectly throws on an unresolved reference with a differing resolveInfo", () => {
@@ -506,7 +506,7 @@ describe("the (target, resolveInfo) invariant on a [0..1] reference value manage
         valueManager.set(unresolved, "ri")
 
         expect(valueManager.getDirectly()).to.equal(unresolved)
-        expect(valueManager.getResolveInfo()).to.equal("ri")
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
         expect(deltas.length).to.equal(2)
         expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, unresolved, "ri"))
     })
