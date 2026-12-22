@@ -34,6 +34,7 @@
         "rebuild": "sh rebuild.sh",
         "update-version": "./scripts/update-package-versions.ts",
         "build": "npm run build -w packages --if-present",
+        "quick-check": "tsc --noEmit",
         "test": "npm run test -w packages --if-present",
         "lint": "npm run lint -w packages --if-present",
         "prerelease": "npm run initialize && ./rebuild.sh && test -z \"$(git status --porcelain)\"",
