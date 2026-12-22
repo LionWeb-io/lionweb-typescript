@@ -348,6 +348,9 @@ export class Property extends Feature {
     set type(newValue: $lwCore.SingleRef<DataType>) {
         this._type.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
     }
+    setResolveInfoForType(resolveInfo: $lwCore.ResolveInfo) {
+        this._type.setResolveInfo(resolveInfo)
+    }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
         super(classifier, id, receiveDelta, parentInfo)
@@ -378,6 +381,9 @@ export abstract class Link extends Feature {
     }
     set type(newValue: $lwCore.SingleRef<Classifier>) {
         this._type.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
+    }
+    setResolveInfoForType(resolveInfo: $lwCore.ResolveInfo) {
+        this._type.setResolveInfo(resolveInfo)
     }
 
     protected constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -500,6 +506,9 @@ export class Annotation extends Classifier {
             this._annotates.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
+    setResolveInfoForAnnotates(resolveInfo: $lwCore.ResolveInfo) {
+        this._annotates.setResolveInfo(resolveInfo)
+    }
 
     private readonly _extends: $lwClassCore.OptionalSingleReferenceValueManager<Annotation>
     get extends(): $lwCore.SingleRef<Annotation> | undefined {
@@ -512,6 +521,9 @@ export class Annotation extends Classifier {
             this._extends.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
+    setResolveInfoForExtends(resolveInfo: $lwCore.ResolveInfo) {
+        this._extends.setResolveInfo(resolveInfo)
+    }
 
     private readonly _implements: $lwClassCore.OptionalMultiReferenceValueManager<Interface>
     get implements(): $lwCore.MultiRef<Interface> {
@@ -522,6 +534,9 @@ export class Annotation extends Classifier {
     }
     addImplementsAtIndex(newValue: Interface, index: number, resolveInfo: $lwCore.ResolveInfo = null) {
         this._implements.insertAtIndex(newValue, index, resolveInfo)
+    }
+    setResolveInfoForImplementsAtIndex(index: number, resolveInfo: $lwCore.ResolveInfo) {
+        this._implements.setResolveInfoAtIndex(index, resolveInfo)
     }
     moveImplements(oldIndex: number, newIndex: number) {
         this._implements.move(oldIndex, newIndex)
@@ -579,6 +594,9 @@ export class Concept extends Classifier {
             this._extends.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
+    setResolveInfoForExtends(resolveInfo: $lwCore.ResolveInfo) {
+        this._extends.setResolveInfo(resolveInfo)
+    }
 
     private readonly _implements: $lwClassCore.OptionalMultiReferenceValueManager<Interface>
     get implements(): $lwCore.MultiRef<Interface> {
@@ -589,6 +607,9 @@ export class Concept extends Classifier {
     }
     addImplementsAtIndex(newValue: Interface, index: number, resolveInfo: $lwCore.ResolveInfo = null) {
         this._implements.insertAtIndex(newValue, index, resolveInfo)
+    }
+    setResolveInfoForImplementsAtIndex(index: number, resolveInfo: $lwCore.ResolveInfo) {
+        this._implements.setResolveInfoAtIndex(index, resolveInfo)
     }
     moveImplements(oldIndex: number, newIndex: number) {
         this._implements.move(oldIndex, newIndex)
@@ -636,6 +657,9 @@ export class Interface extends Classifier {
     }
     addExtendsAtIndex(newValue: Interface, index: number, resolveInfo: $lwCore.ResolveInfo = null) {
         this._extends.insertAtIndex(newValue, index, resolveInfo)
+    }
+    setResolveInfoForExtendsAtIndex(index: number, resolveInfo: $lwCore.ResolveInfo) {
+        this._extends.setResolveInfoAtIndex(index, resolveInfo)
     }
     moveExtends(oldIndex: number, newIndex: number) {
         this._extends.move(oldIndex, newIndex)
@@ -788,6 +812,9 @@ export class Language extends $lwClassCore.NodeBase implements IKeyed {
     }
     addDependsOnAtIndex(newValue: Language, index: number, resolveInfo: $lwCore.ResolveInfo = null) {
         this._dependsOn.insertAtIndex(newValue, index, resolveInfo)
+    }
+    setResolveInfoForDependsOnAtIndex(index: number, resolveInfo: $lwCore.ResolveInfo) {
+        this._dependsOn.setResolveInfoAtIndex(index, resolveInfo)
     }
     moveDependsOn(oldIndex: number, newIndex: number) {
         this._dependsOn.move(oldIndex, newIndex)

@@ -130,6 +130,9 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
                         ]),
                         when(!link.optional)(`this._${name}.set(newValue, ${imports.core("isUnresolvedReference")}(newValue) ? newValue.resolveInfo : null)${sp}`)
                     ),
+                    `}`,
+                    `setResolveInfoFor${nameWithFirstUpper}(resolveInfo: ${imports.core("ResolveInfo")}) {`,
+                    indent(`this._${name}.setResolveInfo(resolveInfo)${sp}`),
                     `}`
                 ])
             ]),
@@ -157,6 +160,9 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
                     `}`,
                     `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number, resolveInfo: ${imports.core("ResolveInfo")} = null) {`,
                     indent(`this._${name}.insertAtIndex(newValue, index, resolveInfo)${sp}`),
+                    `}`,
+                    `setResolveInfoFor${nameWithFirstUpper}AtIndex(index: number, resolveInfo: ${imports.core("ResolveInfo")}) {`,
+                    indent(`this._${name}.setResolveInfoAtIndex(index, resolveInfo)${sp}`),
                     `}`,
                     `move${nameWithFirstUpper}(oldIndex: number, newIndex: number) {`,
                     indent(`this._${name}.move(oldIndex, newIndex)${sp}`),

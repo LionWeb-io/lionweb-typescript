@@ -614,7 +614,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [0..n] reference", () => {
         expect(deltas.length).to.equal(3)
 
         // action+check (via the generated API):
-        valueManager.setResolveInfoAtIndex(1, "ri-2b")
+        src.setResolveInfoForReference_0_nAtIndex(1, "ri-2b")
         expect(src.reference_0_n).to.deep.equal([dst1, dst2])
         expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1", "ri-2b"])
         expect(deltas.length).to.equal(4)
@@ -634,8 +634,8 @@ describe("setAtIndex and setResolveInfoAtIndex on a [0..n] reference", () => {
         src.addReference_0_n(dst2, "ri-2")
         expect(deltas.length).to.equal(3)
 
-        // action+check:
-        valueManager.setResolveInfoAtIndex(1, null)
+        // action+check (via the generated API):
+        src.setResolveInfoForReference_0_nAtIndex(1, null)
         expect(src.reference_0_n).to.deep.equal([dst1, dst2])
         expect(valueManager.getResolveInfos()).to.deep.equal(["ri-1", null])
         expect(deltas.length).to.equal(4)
@@ -647,13 +647,12 @@ describe("setAtIndex and setResolveInfoAtIndex on a [0..n] reference", () => {
         const dst1 = LinkTestConcept.create("dst1", receiveDelta)
         const src = attachedLinkTestConcept("src", receiveDelta)
         expect(src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)).to.be.instanceof(OptionalMultiReferenceValueManager)
-        const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as OptionalMultiReferenceValueManager<LinkTestConcept>
 
         // pre-check:
         src.addReference_0_n(dst1)
 
         expect(() => {
-            valueManager.setResolveInfoAtIndex(5, "ri")
+            src.setResolveInfoForReference_0_nAtIndex(5, "ri")
         }).to.throw()
         expect(src.reference_0_n).to.deep.equal([dst1])
     })

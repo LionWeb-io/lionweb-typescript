@@ -399,6 +399,9 @@ export class FeatureType extends $lwClassCore.NodeBase implements Type {
             this._container.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
+    setResolveInfoForContainer(resolveInfo: $lwCore.ResolveInfo) {
+        this._container.setResolveInfo(resolveInfo)
+    }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
         super(classifier, id, receiveDelta, parentInfo)

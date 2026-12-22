@@ -10,6 +10,7 @@
 * Add a `semicolons` flag to the `GeneratorOptions` type that determines whether to generate semicolons or not — with default `true`.
 * Add a `resolveInfo` argument to the generated `add<R>`, and `add<R>AtIndex` functions, where `<R>` is a multi-valued reference.
 * Update setter code for changes in reference value managers’ API, m.n.: `.set` with required, second `ResolveInfo` argument that has to obey an additional invariant, and the use of `.unset()`.
+* Generate a `setResolveInfoFor<R>(newResolveInfo)` method for single-valued references, and  `setResolveInfoFor<R>AtIndex(index, newResolveInfo)` methods for multi-valued references, where `<R>` is (the name of) a reference (with first character upper-cased).
 
 
 ## 0.10.0
