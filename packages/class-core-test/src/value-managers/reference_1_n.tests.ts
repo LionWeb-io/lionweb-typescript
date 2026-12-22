@@ -33,7 +33,7 @@ import {
     LinkTestConcept,
     TestLanguageBase
 } from "@lionweb/class-core-test-language"
-import { AccumulatingProblemReporter, metaPointerForFeature } from "@lionweb/core"
+import { AccumulatingProblemReporter, metaPointerForFeature, UnresolvedReference } from "@lionweb/core"
 import { LionWebJsonReference } from "@lionweb/json"
 import { expect } from "chai"
 
@@ -51,8 +51,8 @@ describe("[1..n] reference", () => {
 
         // action+check:
         expect(() => {
-                expect(node.reference_1_n).to.deep.equal([])
-            }).to.throw(`can't read required reference "reference_1_n" that's unset on instance of TestLanguage.LinkTestConcept with id=node`)
+            expect(node.reference_1_n).to.deep.equal([])
+        }).to.throw(`can't read required reference "reference_1_n" that's unset on instance of TestLanguage.LinkTestConcept with id=node`)
         expect(deltas.length).to.equal(0)
     })
 
@@ -659,6 +659,115 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
             valueManager.setResolveInfoAtIndex(5, "ri")
         }).to.throw()
         expect(src.reference_1_n).to.deep.equal([dst1])
+    })
+
+})
+
+
+describe("the (target, resolveInfo) invariant on a [1..n] reference value manager", () => {
+
+    const valueManagerOf = (node: LinkTestConcept) =>
+        node.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
+
+    it("addDirectly accepts an unresolved reference when the given resolveInfo equals its own resolveInfo", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        const unresolved = new UnresolvedReference("target-id", "ri")
+
+        valueManager.addDirectly(unresolved, "ri")
+
+        expect(valueManager.getDirectly()).to.deep.equal([unresolved])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri"])
+    })
+
+    it("addDirectly throws on an unresolved reference with a differing resolveInfo, leaving the reference empty", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        expect(() => valueManager.addDirectly(new UnresolvedReference("target-id", "ri"), null)).to.throw(
+            `expected resolveInfo="null" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.getDirectly()).to.deep.equal([])
+        expect(valueManager.getResolveInfos()).to.deep.equal([])
+    })
+
+    it("add throws on an unresolved reference with a differing resolveInfo, without emitting a delta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        const valueManager = valueManagerOf(src)
+
+        // pre-check:
+        expect(deltas.length).to.equal(1)  // (attaching src)
+
+        expect(() => valueManager.add(new UnresolvedReference("target-id", "ri"), "other")).to.throw(
+            `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.getDirectly()).to.deep.equal([])
+        expect(deltas.length).to.equal(1)  // (no delta emitted)
+    })
+
+    it("insertAtIndexDirectly throws on a mismatching unresolved reference, leaving the existing entries unchanged", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        valueManager.addDirectly(dst, "ri-dst")
+
+        expect(() => valueManager.insertAtIndexDirectly(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
+            `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.getDirectly()).to.deep.equal([dst])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-dst"])
+    })
+
+    it("setAtIndexDirectly throws on a mismatching unresolved reference, leaving the entry unchanged", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        valueManager.addDirectly(dst, "ri-dst")
+
+        expect(() => valueManager.setAtIndexDirectly(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
+            `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.getDirectly()).to.deep.equal([dst])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri-dst"])
+    })
+
+    it("setAtIndex throws on a mismatching unresolved reference, without emitting a delta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        const valueManager = valueManagerOf(src)
+        const dst = LinkTestConcept.create("dst", receiveDelta)
+        valueManager.addDirectly(dst, null)
+        expect(deltas.length).to.equal(1)  // (attaching src; addDirectly emits no delta)
+
+        expect(() => valueManager.setAtIndex(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
+            `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.getDirectly()).to.deep.equal([dst])
+        expect(deltas.length).to.equal(1)  // (no delta emitted)
+    })
+
+    it("setResolveInfoAtIndex throws when changing the resolveInfo of an unresolved-reference entry to a differing value", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        valueManager.addDirectly(new UnresolvedReference("target-id", "ri"), "ri")
+
+        expect(() => valueManager.setResolveInfoAtIndex(0, "other")).to.throw(
+            `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri"])
+    })
+
+    it("setResolveInfoAtIndex with the same resolveInfo as the unresolved reference's is accepted", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        const unresolved = new UnresolvedReference("target-id", "ri")
+        valueManager.addDirectly(unresolved, "ri")
+
+        valueManager.setResolveInfoAtIndex(0, "ri")
+
+        expect(valueManager.getDirectly()).to.deep.equal([unresolved])
+        expect(valueManager.getResolveInfos()).to.deep.equal(["ri"])
     })
 
 })

@@ -426,7 +426,7 @@ describe("Forest", () => {
             const ref_0_1 = singleRefOf(forest, "link1")
 
             // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("custom resolveInfo"):
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), null)
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), "different resolveInfo")
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
@@ -440,7 +440,7 @@ describe("Forest", () => {
             const ref_0_1 = singleRefOf(forest, "link1")
 
             // overwrite the installed unresolved reference with one whose resolveInfo differs from the pending entry's ("custom resolveInfo"):
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), null)
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), "different resolveInfo")
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
@@ -458,7 +458,7 @@ describe("Forest", () => {
             const ref_0_n = multiRefOf(forest, "link1")
 
             // overwrite only the installed [0..n] entry at index 1 with a mismatching resolveInfo ("third" is pending):
-            ref_0_n.setAtIndexDirectly(new UnresolvedReference("link3", "different resolveInfo"), 1, null)
+            ref_0_n.setAtIndexDirectly(new UnresolvedReference("link3", "different resolveInfo"), 1, "different resolveInfo")
 
             const link3 = forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
@@ -478,7 +478,7 @@ describe("Forest", () => {
             const ref_0_1 = singleRefOf(forest, "link1")
             const ref_0_n = multiRefOf(forest, "link1")
 
-            ref_0_1.setDirectly(new UnresolvedReference("another-id", "custom resolveInfo"), null)
+            ref_0_1.setDirectly(new UnresolvedReference("another-id", "custom resolveInfo"), "custom resolveInfo")
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 
@@ -519,7 +519,7 @@ describe("Forest", () => {
         it("applyDelta reports a problem when a pending unresolved reference doesn’t match the installed one", () => {
             const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithReferencesToMissing("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), null)
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), "different resolveInfo")
 
             const partition = forest.createNode(testLanguageBase.TestPartition, "partition") as TestPartition
             forest.addPartition(partition)
@@ -552,7 +552,7 @@ describe("Forest", () => {
         it("reports a problem for an index > 0 as well as for a mismatch on a single-valued reference", () => {
             const { forest, problemReporter, problemsAfterDeserialization } = fixtureWithChunkAndReporter(chunkWithTwoTargetsOnSingleRef("link3"))
             const ref_0_1 = singleRefOf(forest, "link1")
-            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), null)
+            ref_0_1.setDirectly(new UnresolvedReference("link3", "different resolveInfo"), "different resolveInfo")
 
             forest.createNode(testLanguageBase.LinkTestConcept, "link3")
 

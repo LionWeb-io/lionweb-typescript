@@ -346,7 +346,7 @@ export class Property extends Feature {
         return this._type.get()
     }
     set type(newValue: $lwCore.SingleRef<DataType>) {
-        this._type.set(newValue, null)
+        this._type.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -377,7 +377,7 @@ export abstract class Link extends Feature {
         return this._type.get()
     }
     set type(newValue: $lwCore.SingleRef<Classifier>) {
-        this._type.set(newValue, null)
+        this._type.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
     }
 
     protected constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {
@@ -497,7 +497,7 @@ export class Annotation extends Classifier {
         if (newValue === undefined) {
             this._annotates.unset()
         } else {
-            this._annotates.set(newValue, null)
+            this._annotates.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
 
@@ -509,7 +509,7 @@ export class Annotation extends Classifier {
         if (newValue === undefined) {
             this._extends.unset()
         } else {
-            this._extends.set(newValue, null)
+            this._extends.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
 
@@ -576,7 +576,7 @@ export class Concept extends Classifier {
         if (newValue === undefined) {
             this._extends.unset()
         } else {
-            this._extends.set(newValue, null)
+            this._extends.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
 

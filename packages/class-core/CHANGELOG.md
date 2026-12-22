@@ -106,6 +106,8 @@ Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueMa
 
 * **Breaking change!** In the `ReferenceValueManager` class and its subclasses: any `newResolveInfo: ResolveInfo` argument doesn’t have a default value of `null` anymore.
 
+* **Breaking change!** in the `ReferenceValueManager` class and its subclasses. For any pair of arguments consisting of a `newTarget: SingleRef<RT>` and a `newResolveInfo: ResolveInfo`, if the `newTarget` is an unresolved reference, `newResolveInfo` MUST match the `resolveInfo` of the unresolved reference.
+
 
 ## 0.10.0
 

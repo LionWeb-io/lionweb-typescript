@@ -484,7 +484,7 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
         if (newValue === undefined) {
             this._reference_0_1.unset()
         } else {
-            this._reference_0_1.set(newValue, null)
+            this._reference_0_1.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
 
@@ -510,7 +510,7 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
         return this._reference_1.get()
     }
     set reference_1(newValue: $lwCore.SingleRef<LinkTestConcept>) {
-        this._reference_1.set(newValue, null)
+        this._reference_1.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
     }
 
     private readonly _reference_1_n: $lwClassCore.RequiredMultiReferenceValueManager<LinkTestConcept>
@@ -634,7 +634,7 @@ export class TestAnnotation extends $lwClassCore.NodeBase implements $lwClassCor
         return this._ref.get()
     }
     set ref(newValue: $lwCore.SingleRef<$lwCore.Node>) {
-        this._ref.set(newValue, null)
+        this._ref.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {

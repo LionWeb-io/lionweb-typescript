@@ -396,7 +396,7 @@ export class FeatureType extends $lwClassCore.NodeBase implements Type {
         if (newValue === undefined) {
             this._container.unset()
         } else {
-            this._container.set(newValue, null)
+            this._container.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
         }
     }
 

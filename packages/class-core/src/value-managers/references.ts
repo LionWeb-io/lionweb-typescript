@@ -29,15 +29,12 @@ import { checkIndex, FeatureValueManager } from "./base.js"
 type ReferenceData<RT extends Node> = {
     target: SingleRef<RT>
     /**
-     * The `resolveInfo` value in case `ref` is either a proper reference or a {@link referenceToSet}.
+     * The `resolveInfo` value.
+     * Invariant: if `ref` is an unresolved reference,
+     * the `resolveInfo` of that and this value should be the same!
      */
     resolveInfo: ResolveInfo
 }
-
-const resolveInfoFrom = <RT extends Node>(referenceData: ReferenceData<RT>): ResolveInfo =>
-    isUnresolvedReference(referenceData.target)
-        ? referenceData.target.resolveInfo
-        : referenceData.resolveInfo
 
 
 /**
@@ -61,6 +58,16 @@ export abstract class ReferenceValueManager<RT extends Node> extends FeatureValu
 }
 
 
+const checkReferenceDataInvariant = <RT extends Node>(referenceData: ReferenceData<RT>) => {
+    if (isUnresolvedReference(referenceData.target)) {
+        if (referenceData.target.resolveInfo !== referenceData.resolveInfo) {
+            throw new Error(`expected resolveInfo="${referenceData.resolveInfo}" in ReferenceData to be equal to resolveInfo="${referenceData.target.resolveInfo}" of unresolved reference`)
+        }
+    }
+    return referenceData
+}
+
+
 export abstract class SingleReferenceValueManager<RT extends Node> extends ReferenceValueManager<RT> {
 
     protected constructor(reference: Reference, container: INodeBase) {
@@ -75,8 +82,7 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
     }
 
     getResolveInfo(): ResolveInfo | undefined {
-        const maybeReferenceData = this.referenceData.get()
-        return maybeReferenceData === undefined ? undefined : resolveInfoFrom(maybeReferenceData)
+        return this.referenceData.get()?.resolveInfo
     }
 
     isSet(): boolean {
@@ -90,7 +96,7 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
     abstract unset(): void
 
     @action setDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
-        this.referenceData.set({ target: newTarget, resolveInfo: newResolveInfo })
+        this.referenceData.set(checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
     }
 
     @action addDirectly(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo) {
@@ -105,7 +111,7 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
             if (oldReferenceData === undefined) {
                 this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, newResolveInfo))
             } else {
-                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, newResolveInfo, oldReferenceData.target, resolveInfoFrom(oldReferenceData)))
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, newResolveInfo, oldReferenceData.target, oldReferenceData.resolveInfo))
             }
         }
     }
@@ -127,7 +133,7 @@ export class OptionalSingleReferenceValueManager<RT extends Node> extends Single
     @action unset() {
         const referenceData = this.referenceData.get()
         if (referenceData !== undefined) {
-            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, referenceData.target, resolveInfoFrom(referenceData)))
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, referenceData.target, referenceData.resolveInfo))
         }
         this.unsetDirectly()
     }
@@ -177,7 +183,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
 
     getResolveInfos(): ResolveInfo[] {
         return this.referencesData
-            .map((wrappedReference) => resolveInfoFrom(wrappedReference))
+            .map((wrappedReference) => wrappedReference.resolveInfo)
     }
 
     isSet(): boolean {
@@ -185,7 +191,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     }
 
     @action addDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
-        this.referencesData.push({ target: newTarget, resolveInfo: newResolveInfo })
+        this.referencesData.push(checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
     }
 
     @action add(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
@@ -194,7 +200,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
 
     @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
         checkIndex(index, this.referencesData.length, false)
-        this.referencesData.splice(index, 1, { target: newTarget, resolveInfo: newResolveInfo })
+        this.referencesData.splice(index, 1, checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
     }
 
     @action setAtIndex(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
@@ -219,7 +225,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
 
     @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
         checkIndex(index, this.referencesData.length, true)
-        this.referencesData.splice(index, 0, { target: newTarget, resolveInfo: newResolveInfo })
+        this.referencesData.splice(index, 0, checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
     }
 
     @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo) {
@@ -260,7 +266,7 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
     @action move(oldIndex: number, newIndex: number) {
         const movedReferenceTarget = this.moveDirectly(oldIndex, newIndex)
         if (movedReferenceTarget !== undefined) {
-            const movedResolveInfo = resolveInfoFrom(this.referencesData[newIndex])
+            const movedResolveInfo = this.referencesData[newIndex].resolveInfo
             this.emitDelta(() => new CompositeDelta([
                 new ReferenceDeletedDelta(this.container, this.reference, oldIndex, movedReferenceTarget, movedResolveInfo),
                 new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, movedReferenceTarget, movedResolveInfo)
@@ -282,7 +288,7 @@ export class OptionalMultiReferenceValueManager<RT extends Node> extends MultiRe
         const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
             const [deletedReferenceData] = this.referencesData.splice(index, 1)
-            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, resolveInfoFrom(deletedReferenceData)))
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, deletedReferenceData.resolveInfo))
         }
     }
 
@@ -311,7 +317,7 @@ export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiRe
                 this.throwOnUnset()
             }
             const [deletedReferenceData] = this.referencesData.splice(index, 1)
-            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, resolveInfoFrom(deletedReferenceData)))
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, deletedReferenceData.resolveInfo))
         }
     }
 

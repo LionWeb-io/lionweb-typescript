@@ -125,10 +125,10 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
                             `if (newValue === undefined) {`,
                             indent(`this._${name}.unset()${sp}`),
                             `} else {`,
-                            indent(`this._${name}.set(newValue, null)${sp}`),
+                            indent(`this._${name}.set(newValue, ${imports.core("isUnresolvedReference")}(newValue) ? newValue.resolveInfo : null)${sp}`),
                             `}`
                         ]),
-                        when(!link.optional)(`this._${name}.set(newValue, null)${sp}`)
+                        when(!link.optional)(`this._${name}.set(newValue, ${imports.core("isUnresolvedReference")}(newValue) ? newValue.resolveInfo : null)${sp}`)
                     ),
                     `}`
                 ])
