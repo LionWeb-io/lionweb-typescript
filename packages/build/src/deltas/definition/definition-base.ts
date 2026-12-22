@@ -32,6 +32,7 @@ import {
     SerializeSubTree,
     Type
 } from "./Deltas.g.js"
+import { nameOf } from "@lionweb/core"
 
 export const deltas = Deltas.create("Deltas")
 
@@ -79,6 +80,9 @@ export const feature = (fieldName: string, kind: FeatureKinds, container?: Field
     const featureNode = FeatureType.create(newId())
     featureNode.kind = kind
     featureNode.container = container
+    if (container !== undefined) {
+        featureNode.setResolveInfoForContainer(nameOf(container))
+    }
     return field(fieldName, featureNode)
 }
 

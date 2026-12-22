@@ -59,9 +59,9 @@ export type Deserializer<T> = (
 export type UnresolvedReferenceData = [ resolveInfo: ResolveInfo, coordinates: LinkSettingCoordinates<Reference, INodeBase> ]
 
 /**
- * Convenience type for maps ID &rarr; data w.r.t. unresolved reference**s**.
+ * Convenience type for maps ID of reference *target* &rarr; data w.r.t. unresolved reference**s**.
  */
-export type UnresolvedReferencesById = Record<LionWebId, UnresolvedReferenceData[]>
+export type UnresolvedReferencesByRefId = Record<LionWebId, UnresolvedReferenceData[]>
 
 /**
  * A quasi-tuple of the deserialized nodes and roots (both of type {@link INodeBase}) of a model,
@@ -92,7 +92,7 @@ export type DetailedDeserialization = {
      *  or one managed by the {@link IdMapping} instance.
      * The references are given as a map ID-of-unresolved-target &rarr; data to resolve with.
      */
-    unresolvedReferencesByRefId: UnresolvedReferencesById
+    unresolvedReferencesByRefId: UnresolvedReferencesByRefId
 
 }
 
@@ -122,7 +122,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
 
         const containmentsToInstall: ContainmentsToInstall[] = []
         const referencesToInstall: ReferencesToInstall[] = []
-        const unresolvedReferencesByRefId: UnresolvedReferencesById = {}
+        const unresolvedReferencesByRefId: UnresolvedReferencesByRefId = {}
         const annotationsToInstall: AnnotationsToInstall[] = []
 
         const createNode = ({ id, classifier: classifierMetaPointer, properties, containments, references, annotations }: LionWebJsonNode): (INodeBase | undefined) => {

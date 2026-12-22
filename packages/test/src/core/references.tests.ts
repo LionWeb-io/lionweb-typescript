@@ -40,10 +40,6 @@ describe("reference", () => {
         expect(() => {
                 new UnresolvedReference(undefined, null)
         }).to.throw(`either targetId or resolveInfo have to be given for an unresolved reference`)
-
-        expect(() => {
-            new UnresolvedReference(undefined, null)
-        }).to.throw(`either targetId or resolveInfo have to be given for an unresolved reference`)
     })
 
 })
