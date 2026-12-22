@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 — not yet released
+## 1.0.0 — not yet released
 
 * **Breaking changes!** Remove _all_ items marked as `@deprecated`.
 

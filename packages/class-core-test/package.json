@@ -1,6 +1,6 @@
 {
     "name": "@lionweb/class-core-test",
-    "version": "0.10.0-dev.0",
+    "version": "1.0.0-dev.0",
     "description": "Tests for the LionWeb class-core package",
     "private": true,
     "type": "module",
@@ -21,14 +21,14 @@
         "lint": "eslint src"
     },
     "dependencies": {
-        "@lionweb/class-core": "0.11.0-beta.0",
-        "@lionweb/class-core-generator": "0.11.0-beta.0",
-        "@lionweb/class-core-test-language": "0.11.0-beta.0",
-        "@lionweb/core": "0.11.0-beta.0",
-        "@lionweb/io-lionweb-mps-specific": "0.11.0-beta.0",
-        "@lionweb/json": "0.11.0-beta.0",
-        "@lionweb/node-utils": "0.11.0-beta.0",
-        "@lionweb/ts-utils": "0.11.0-beta.0",
+        "@lionweb/class-core": "1.0.0-beta.0",
+        "@lionweb/class-core-generator": "1.0.0-beta.0",
+        "@lionweb/class-core-test-language": "1.0.0-beta.0",
+        "@lionweb/core": "1.0.0-beta.0",
+        "@lionweb/io-lionweb-mps-specific": "1.0.0-beta.0",
+        "@lionweb/json": "1.0.0-beta.0",
+        "@lionweb/node-utils": "1.0.0-beta.0",
+        "@lionweb/ts-utils": "1.0.0-beta.0",
         "mobx": "6.16.1"
     },
     "devDependencies": {

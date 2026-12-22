@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 — not yet released
+## 1.0.0 — not yet released
 
 * **Breaking changes!** Remove _all_ items marked as `[@]deprecated` or as being “legacy” (but not necessarily/yet `@deprecated`) in their JSDocumentation.
   * The `BuiltinPropertyValue{Des|S}erializer` and `DefaultPrimitiveType{Des|S}erializer` classes, without direct replacements.

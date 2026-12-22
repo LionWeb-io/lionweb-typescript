@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 — not yet released
+## 1.0.0 — not yet released
 
 * **Breaking change!** Remove the deprecated `currentSerializationFormatVersion` constant — use the `serializationFormatVersion` from a `LionWebVersion` emitted from the `LionWebVersions` constant instead.
 * Add a `chunkTransformerWith` function that’s configured through the new `ChunkTransformerConfiguration` type.
