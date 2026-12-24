@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 — not yet released
+## 1.0.0 — not yet released
 
 * Put proper `override` markers on `get{Property|Containment|Reference}ValueManager` methods on classes generated for concrete classifiers.
 * Support structured data types.

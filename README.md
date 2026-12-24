@@ -211,6 +211,15 @@ npm run lint
 *Note* that this does not catch TypeScript compilation errors!
 (That’s because linting only does parsing, not full compilation.)
 
+To perform a _“quick check”, run the following command:
+
+```shell
+npm run quick-check
+```
+
+This reports compilation problems, but *doesn’t* perform the transpilation.
+You can safely ignore all errors on files in the `scripts/` directory to the tune of “An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.”
+
 
 ### Version numbers
 

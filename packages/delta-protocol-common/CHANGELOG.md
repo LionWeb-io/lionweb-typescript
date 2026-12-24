@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 — not yet released
+## 1.0.0 — not yet released
 
 * Introduce a `ClientItemLogger` class to conveniently log `ISemanticLogItem`s pertaining to a specific client.
   * Rename internal `ClientHadProblem` logging class to `ClientIssuedError`, and report <u>accordingly</u>:

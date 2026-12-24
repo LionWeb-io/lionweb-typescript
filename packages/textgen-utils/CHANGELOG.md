@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 — not yet released
+## 1.0.0 — not yet released
 
 * Add a `deCamelCase` function that “de-camel-cases” strings.
 * Add a fourth argument to the `switchOrIf` function, with name `statementPostfix`, type string, and default `";"`.
