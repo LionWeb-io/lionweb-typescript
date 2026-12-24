@@ -28,9 +28,11 @@ import {
     NodeType,
     PrimitiveValueType,
     RefOnly,
+    ResolveInfoType,
     SerializeSubTree,
     Type
 } from "./Deltas.g.js"
+import { nameOf } from "@lionweb/core"
 
 export const deltas = Deltas.create("Deltas")
 
@@ -65,6 +67,9 @@ export const serializeSubTreeAs = (fieldName: string) => {
 export const refOnly = () =>
     RefOnly.create(newId())
 
+export const resolveInfo = (fieldName: string) =>
+    field(fieldName, ResolveInfoType.create(newId()))
+
 export const node = (fieldName: string, serialization?: NodeSerialization): Field => {
     const nodeNode = NodeType.create(newId())
     nodeNode.serialization = serialization
@@ -75,6 +80,9 @@ export const feature = (fieldName: string, kind: FeatureKinds, container?: Field
     const featureNode = FeatureType.create(newId())
     featureNode.kind = kind
     featureNode.container = container
+    if (container !== undefined) {
+        featureNode.setResolveInfoForContainer(nameOf(container))
+    }
     return field(fieldName, featureNode)
 }
 

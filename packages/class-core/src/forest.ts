@@ -33,7 +33,7 @@ import {
     Deserializer,
     DetailedDeserialization,
     nodeBaseDetailedDeserializerWith,
-    UnresolvedReferencesById
+    UnresolvedReferencesByRefId
 } from "./deserializer.js"
 import { combinedFactoryFor } from "./factory.js"
 import { IdMapping } from "./id-mapping.js"
@@ -82,7 +82,7 @@ export class Forest {
      */
     readonly idMapping: IdMapping   // We need to expose this to be able to instantiate an EventToDeltaTranslator!
 
-    private unresolvedReferencesById: UnresolvedReferencesById = {}
+    private unresolvedReferencesById: UnresolvedReferencesByRefId = {}
 
     /**
      * A {@link NodeBaseFactory factory} for nodes with classifiers from the {@link ILanguageBase language bases} passed during instantiation of `this` forest.
@@ -181,7 +181,7 @@ export class Forest {
         }
     }
 
-    private mergeUnresolveds = (newUnresolvedReferencesByRefId: UnresolvedReferencesById) => {
+    private mergeUnresolveds = (newUnresolvedReferencesByRefId: UnresolvedReferencesByRefId) => {
         for (const [refId, installations] of Object.entries(newUnresolvedReferencesByRefId)) {
             if (!(refId in this.unresolvedReferencesById)) {
                 this.unresolvedReferencesById[refId] = []

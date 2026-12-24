@@ -79,7 +79,7 @@ export class IdMapping {
     fromRefId = (idOrNull: IdOrNull): SingleRef<Node> =>
         idOrNull === null
             ? referenceToSet
-            : (this.nodesById[idOrNull] ?? new UnresolvedReference(idOrNull, undefined))
+            : (this.nodesById[idOrNull] ?? new UnresolvedReference(idOrNull, null))
 
     /**
      * Updates this {@link IdMapping} with the given `node` *and all its descendants* (recursively).

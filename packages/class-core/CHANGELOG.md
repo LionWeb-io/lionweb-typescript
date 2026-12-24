@@ -48,41 +48,66 @@
 
 * The `fromRefId` method of the `IdMapping` class now returns an appropriate `UnresolvedReference` instance when invoked with a non-`null`, but unmapped ID (instead of a `referenceToSet`).
 
-* The `nodeBaseResolveInfoDeducer` function – which is part of the *internal API* – now falls through to reflectively trying to access a `name` property from a built-in `INamed` interface, with the `LionCore_builtinsBase` tried first.
-
-* The `resolveInfo` data is now stored by the reference value managers, and the APIs of these (classes) have changed accordingly:
-  * For the `ReferenceValueManager` class:
-    * Add second, optional `resolveInfo` argument to the `addDirectly` method.
-  * For the `SingleReferenceValueManager` class:
-    * Add a `getResolveInfo` method.
-    * Add a second, optional `resolveInfo` argument to the `addDirectly` method, and “unwiden” its first argument to `SingleRef<RT>`.
-    * Add second, optional `resolveInfo` argument to the `setDirectly` method.
-  * For the `OptionalSingleReferenceValueManager` class:
-    * Add second, optional `resolveInfo` argument to the `addDirectly` method.
-    * Add a second, optional `resolveInfo` argument to the `set` method.
-  * For the `RequiredSingleReferenceValueManager` class:
-    * Add a second, optional `resolveInfo` argument to the `set` method.
-  * For the `MultiReferenceValueManager` class:
-    * Add a `getResolveInfos` method.
-    * Add second, optional `resolveInfo` argument to the`add`, and `addDirectly` methods.
-    * Add third, optional `resolveInfo` argument to the `insertAtIndex`, and `insertAtIndexDirectly` methods.
-  * The `deepDuplicateWith` function is now aware of the existence of `referenceToSet`, unresolved references, and the persistence of `resolveInfo` on references managed by a `ReferenceValueManager`.
-
 * For resolving (previously-)unresolved references:
-  * A `DetailedDeserialization` instance – as returned by `nodeBaseDetailedDeserializerWith(...)` – now also contains the unresolved references, as the `unresolvedReferencesById` field.
-  * Add a `replaceAtIndexDirectly` method to the `MultiReferenceValueManager` class.
+  * A `DetailedDeserialization` instance – as returned by `nodeBaseDetailedDeserializerWith(...)` – now also contains the unresolved references, as the `unresolvedReferencesByRefId` field.
   * Add a `nodes` property to the `IdMapping` class that returns all mapped nodes.
   * An instance of the `Forest` class tries to resolve unresolved references as part of invocations of the `createNode`, `addPartition`, `deserializeInto`, and `applyDelta` methods.
 
 * All methods on the `FeatureValueManager` class, except for `isSet()`, are now `protected`.
 Same goes for `PropertyValueManager.property`, `ContainmentValueManager.containment`, and `ReferenceValueManager.reference`.
 
-* Rename the `replaceAtIndexDirectly` method of the `MultiReferenceValueManager` class to `setAtIndexDirectly`.
+* The `deepDuplicateWith` function is now aware of the existence of `referenceToSet`, unresolved references, and the persistence of `resolveInfo` on references managed by a `ReferenceValueManager` — see the next section for more information about that.
 
-* Remove the unused `moveAndReplaceDirectly` method of the `MultiReferenceValueManager` class.
 
+### Rework for `resolveInfo`
+
+The `resolveInfo` value of a serialized reference target is now properly supported, instead of the slightly ad-hoc way it was before.
+To that end many changes have been made.
+Most of these are **breaking changes**, but (luckily) also pertain to the internal(-only) API, so these changes are often hardly or not visible to any dependent.
+
+The most important change is that a `resolveInfo` value is now **persisted as part of a reference target, by the reference value managers**.
+The APIs of the reference value managers’ classes have changed (considerably) accordingly — see further below.
+
+That change enabled the following “knock-on” changes:
+
+* The serializer serializes that `resolveInfo` value, and the deserializer restores it.
+* The `deepDuplicateWith` function preserves `resolveInfo`, `referenceToSet`, and unresolved references as-is — so `null` stays `null`.
+* Add `resolveInfo` fields to the `Reference{Added|Changed|Deleted}Delta` classes.
+  * The value managers properly populate these fields when emitting deltas.
+
+Furthermore:
+
+* The `nodeBaseResolveInfoDeducer` function – which is part of the *internal API* – now returns `null` when `resolveInfo` is set to `null` on a reference, instead of trying to derive `resolveInfo` from the name.
+
+* Extract a `nameOn` function (from the `nodeBaseResolveInfoDeducer` function) that returns the value of a suitable “name” property on a given node.
+  It tries to access a suitable `name` JavaScript-level property (as if implementing the built-in `INamed` JavaScript interface from `@lionweb/core`), before continuing to reflectively access the value of `name` property of a built-in `INamed` interface from any version of the LionCore built-ins.
+
+Changes to the reference value managers’ API, many of which are to ensure proper – rather than “loose” – types for arguments and return types:
+
+* In general:
+  * Whenever a corresponding pair (reference target, `resolveInfo`) is passed, and the reference target is an `UnresolvedReference` instance, the `resolveInfo` on that instance MUST be equal to the `resolveInfo` given as second argument — otherwise an `Error` will be thrown.
+    This is enforced in `setDirectly`, `addDirectly`, `setAtIndexDirectly`, `insertAtIndexDirectly` — and hence all methods routing through them.
+  * Any `resolveInfo` argument now has type `ResolveInfo`, has been renamed to `newResolveInfo` where that makes sense, and is required *without a default value* (of `null`).
+* For the `ReferenceValueManager` class:
+  * The `getDirectly` method now returns `SingleRef<RT> | undefined | MultiRef<RT>` — dropping `| undefined` from the multi-valued case.
+  * The `addDirectly` method now has both arguments required, so the first argument was “unwidened” to `SingleRef<RT>`.
+* For the `SingleReferenceValueManager` class:
+  * Add a `getResolveInfoDirectly` getter.
+  * The `setDirectly`, `addDirectly`, and `set` methods now all have signature `(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo)`, with all arguments required and without default values.
+    (The `set` method moved up from its two concrete subclasses.)
+  * Add a `unsetDirectly` method.
+    (The application of a `ReferenceDeletedDelta` on a single-valued reference now invokes `unsetDirectly`.)
+  * Add an abstract `unset` methods that emits a delta on `OptionalSingleReferenceValueManager`, and throws on `RequiredSingleReferenceValueManager` (as a required reference cannot be unset).
+  * Add a delta-emitting `setResolveInfo` method.
+* For the `MultiReferenceValueManager` class:
+  * Add a `getResolveInfosDirectly` getter.
+  * The `add`, and `addDirectly` methods gain a required `resolveInfo` argument of type `ResolveInfo`.
+  * The `insertAtIndex`, and `insertAtIndexDirectly` methods gain a third, required `resolveInfo` argument of type `ResolveInfo`.
+  * Add a delta-emitting `setAtIndex` method.
+  * Add a delta-emitting `setResolveInfoAtIndex` method.
+  * Rename the `replaceAtIndexDirectly` method &rarr; `setAtIndexDirectly`.
+  * Remove the unused `removeDirectly`, and `moveAndReplaceDirectly` methods.
 * Fix a bug in the `remove` method of the `OptionalMultiReferenceValueManager` class.
-Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueManager` class.
 
 
 ## 0.10.0
@@ -98,7 +123,7 @@ Also remove the now-unused `removeDirectly` method of the `MultiReferenceValueMa
   * It no longer returns orphaned nodes – i.e. nodes that are contained by nodes that are neither in the chunk-to-deserialize nor provided through an ID mapping – as root nodes, and reports (about) those orphaned nodes.
     (This made for confusing textualizations, a.o. problems.)
   * Add an optional `lionWebVersion` property (of type `LionWebVersion`) to the `DeserializerConfiguration` and `PropertyValueSerializerConfiguration` types.
-* Deprecate the `serializeDelta` function in favor of the `deltaSerializer` function which takes a `LionWebVersion` version as its 1st (and so far only) argument, which defaults to the 2023.1 version.
+* Deprecate the `serializeDelta` function in favor of the `deltaSerializer` function which takes a `LionWebVersion` version as its first (and so far only) argument, which defaults to the 2023.1 version.
   As part of that: 
   * Deprecate the `defaultPropertyValueSerializer` constant, which was only used in the `serializeDelta` function anyway.
   * Replace usage of the deprecated `serializeDelta` function with `deltaSerializer()` throughout the codebase.

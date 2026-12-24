@@ -283,26 +283,26 @@ export const eventToDeltaTranslator = (configuration: Omit<NodeBaseSerialization
                 return new AnnotationMovedAndReplacedInSameParentDelta(resolvedParent, oldIndex, indexOffset, resolvedReplacedAnnotation, resolvedMovedAnnotation)
             }
             case "ReferenceAdded": { // § 5.8.7.1
-                const { parent, reference, index, newReference } = event as ReferenceAddedEvent
+                const { parent, reference, index, newReference, newResolveInfo } = event as ReferenceAddedEvent
                 const resolvedParent = idMapping.nodeBaseFromId(parent)
                 const resolvedReference = resolvedReferenceFrom(reference, resolvedParent.classifier)
                 const resolvedNewTarget = resolvedRefTo(newReference)
-                return new ReferenceAddedDelta(resolvedParent, resolvedReference, index, resolvedNewTarget)
+                return new ReferenceAddedDelta(resolvedParent, resolvedReference, index, resolvedNewTarget, newResolveInfo)
             }
             case "ReferenceDeleted": { // § 5.8.7.2
-                const { parent, reference, index, deletedReference } = event as ReferenceDeletedEvent
+                const { parent, reference, index, deletedReference, deletedResolveInfo } = event as ReferenceDeletedEvent
                 const resolvedParent = idMapping.nodeBaseFromId(parent)
                 const resolvedReference = resolvedReferenceFrom(reference, resolvedParent.classifier)
                 const resolvedDeletedTarget = resolvedRefTo(deletedReference)
-                return new ReferenceDeletedDelta(resolvedParent, resolvedReference, index, resolvedDeletedTarget)
+                return new ReferenceDeletedDelta(resolvedParent, resolvedReference, index, resolvedDeletedTarget, deletedResolveInfo)
             }
             case "ReferenceChanged": { // § 5.8.7.3
-                const { parent, reference, index, oldReference, newReference } = event as ReferenceChangedEvent
+                const { parent, reference, index, oldReference, oldResolveInfo, newReference, newResolveInfo } = event as ReferenceChangedEvent
                 const resolvedParent = idMapping.nodeBaseFromId(parent)
                 const resolvedReference = resolvedReferenceFrom(reference, resolvedParent.classifier)
                 const resolvedOldTarget = resolvedRefTo(oldReference)
                 const resolvedNewTarget = resolvedRefTo(newReference)
-                return new ReferenceChangedDelta(resolvedParent, resolvedReference, index, resolvedNewTarget, resolvedOldTarget)
+                return new ReferenceChangedDelta(resolvedParent, resolvedReference, index, resolvedNewTarget, newResolveInfo, resolvedOldTarget, oldResolveInfo)
             }
             case "CompositeEvent": { // § 5.8.8.1
                 const { parts } = event as CompositeEvent

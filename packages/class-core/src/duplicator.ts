@@ -122,9 +122,9 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
             for (let index = 0; index < originalReferenceTargets.length; index++) {
                 const originalReferenceTarget = originalReferenceTargets[index]
                 if (isReferenceToSet(originalReferenceTarget)) {
-                    valueManager.addDirectly(referenceToSet, resolveInfoFrom({ container: originalNode, link: reference, index }))
+                    valueManager.addDirectly(referenceToSet, resolveInfoFrom({ container: originalNode, link: reference, index }) ?? null)
                 } else if (isUnresolvedReference(originalReferenceTarget)) {
-                    valueManager.addDirectly(new UnresolvedReference(originalReferenceTarget.targetId, originalReferenceTarget.resolveInfo))
+                    valueManager.addDirectly(new UnresolvedReference(originalReferenceTarget.targetId, originalReferenceTarget.resolveInfo), originalReferenceTarget.resolveInfo)
                 } else {
                     const targetToInstall = duplicatedNodesByOriginalId[originalReferenceTarget.id] ?? originalReferenceTarget
                     valueManager.addDirectly(targetToInstall, nodeBaseResolveInfoDeducer(targetToInstall, { container: originalNode, link: reference, index }))

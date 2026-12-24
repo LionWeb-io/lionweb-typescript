@@ -217,7 +217,7 @@ export const deserializerWith = <NT extends Node>(configuration: DeserializerCon
                     `couldn't resolve the target with id="${refId}" (and resolveInfo="${resolveInfo}") of a "${reference.name}" reference on the node with id=${node.id}${metaTypeMessage}`
                 )
             }
-            writer.setFeatureValue(node, reference, target ?? new UnresolvedReference(refId ?? undefined, resolveInfo ?? undefined))
+            writer.setFeatureValue(node, reference, target ?? new UnresolvedReference(refId ?? undefined, /* null -> undefined */ resolveInfo))
                 // (?? short-circuits, so no throw-away instances of UnresolvedReference are being created)
         })
 

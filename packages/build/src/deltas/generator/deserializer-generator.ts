@@ -29,6 +29,7 @@ import {
     NodeType,
     PrimitiveValueType,
     RefOnly,
+    ResolveInfoType,
     Type
 } from "../definition/Deltas.g.js"
 import { tsTypeForFeatureKind } from "./helpers.js"
@@ -46,6 +47,9 @@ const deserializationExpressionForField = (name: string, type: Type) => {
     }
     if (type instanceof CustomType) {
         return type.deserializationExpr
+    }
+    if (type instanceof ResolveInfoType) {
+        return `delta.${name}`
     }
     throw new Error(`unhandled subtype ${type.constructor.name} of Type in deserializationExpressionForField`)
 }
@@ -67,7 +71,9 @@ export const deserializerForDeltas = (deltas: Delta[], header?: string) =>
         `import { SerializedDelta } from "./types.g.js"`,
         `import { DeltaDeserializer } from "./base.js"`,
         `import {`,
-        indent(commaSeparated(sortedStrings(deltas.map(({ name }) => `${name}Delta`)))),
+        indent(
+            commaSeparated(sortedStrings(deltas.map(({ name }) => `${name}Delta`)))
+        ),
         `} from "../types.g.js"`,
         ``,
         ``,

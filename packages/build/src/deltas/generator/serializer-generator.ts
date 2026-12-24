@@ -29,6 +29,7 @@ import {
     NodeType,
     PrimitiveValueType,
     RefOnly,
+    ResolveInfoType,
     SerializeSubTree,
     Type
 } from "../definition/Deltas.g.js"
@@ -49,6 +50,9 @@ const serializationExpressionFor = (name: string, type: Type) => {
     }
     if (type instanceof CustomType) {
         return type.serializationExpr
+    }
+    if (type instanceof ResolveInfoType) {
+        return `delta.${name}`
     }
     throw new Error(`type ${type.classifier.name} not handled by serializationExpressionFor`)
 }
@@ -91,7 +95,7 @@ export const serializerForDeltas = (deltas: Delta[], header?: string) =>
         `} from "../types.g.js"`,
         `import {`,
         indent(
-            commaSeparated(sortedStrings([...(deltas.map(({ name }) => `${name}SerializedDelta`)), `SerializedDelta`]))
+            commaSeparated(sortedStrings([...(deltas.map(({ name }) => `${name}SerializedDelta`)), `SerializedDelta`])),
         ),
         `} from "./types.g.js"`,
         `import { idFrom } from "../../references.js"`,

@@ -60,9 +60,9 @@ describe("resolveInfoFrom", () => {
         expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
         const multiValueManager = valueManager as MultiReferenceValueManager<LinkTestConcept>
         multiValueManager.addDirectly(node2, "bar")
-        multiValueManager.addDirectly(node3)  // no resolveInfo stored
+        multiValueManager.addDirectly(node3, null)  // no resolveInfo stored => null
         expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
-        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 1 })).to.be.undefined
+        expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 1 })).to.be.null
     })
 
     it("returns the stored resolveInfo at the given index of a 1..n reference", () => {
@@ -111,7 +111,7 @@ describe("nodeBaseResolveInfoDeducer", () => {
             annotations: [],
             name: 42
         }
-        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.undefined
+        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.null
     })
 
     it("falls through for a target with a throwing name getter", () => {
@@ -122,7 +122,7 @@ describe("nodeBaseResolveInfoDeducer", () => {
                 throw new Error(`nameless`)
             }
         }
-        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.undefined
+        expect(nodeBaseResolveInfoDeducer(node, fakeCoordinates)).to.be.null
     })
 
     it(`works for a "synthetic" – i.e., only accessible through reflection – name property`, () => {
@@ -146,13 +146,13 @@ describe("nodeBaseResolveInfoDeducer", () => {
         expect(nodeBaseResolveInfoDeducer(target, fakeCoordinates)).to.equal("synthetic-name")
     })
 
-    it(`returns undefined for a NodeBase whose classifier does not implement INamed`, () => {
+    it(`returns null for a NodeBase whose classifier does not implement INamed`, () => {
         class PlainNode extends NodeBase {
             constructor() {
                 super(TestLanguageBase.INSTANCE.DataTypeTestConcept, "plain-node")  // DataTypeTestConcept does not implement INamed
             }
         }
-        expect(nodeBaseResolveInfoDeducer(new PlainNode(), fakeCoordinates)).to.be.undefined
+        expect(nodeBaseResolveInfoDeducer(new PlainNode(), fakeCoordinates)).to.be.null
     })
 
 })

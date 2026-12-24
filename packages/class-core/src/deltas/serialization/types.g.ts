@@ -18,7 +18,8 @@
 // Warning: this file is generated!
 // Modifying it by hand is useless at best, and sabotage at worst.
 
-import { LionWebId, LionWebJsonMetaPointer, LionWebJsonDeltaChunk } from "@lionweb/json"
+import { ResolveInfo } from "@lionweb/core"
+import { LionWebId, LionWebJsonDeltaChunk, LionWebJsonMetaPointer } from "@lionweb/json"
 import { IdOrNull } from "../../references.js"
 
 
@@ -249,6 +250,7 @@ export type ReferenceAddedSerializedDelta = {
     reference: LionWebJsonMetaPointer
     index: number
     newReference: IdOrNull
+    newResolveInfo: ResolveInfo
 }
 
 export type ReferenceDeletedSerializedDelta = {
@@ -257,6 +259,7 @@ export type ReferenceDeletedSerializedDelta = {
     reference: LionWebJsonMetaPointer
     index: number
     deletedReference: IdOrNull
+    deletedResolveInfo: ResolveInfo
 }
 
 export type ReferenceChangedSerializedDelta = {
@@ -265,7 +268,9 @@ export type ReferenceChangedSerializedDelta = {
     reference: LionWebJsonMetaPointer
     index: number
     newReference: IdOrNull
+    newResolveInfo: ResolveInfo
     oldReference: IdOrNull
+    oldResolveInfo: ResolveInfo
 }
 
 export type CompositeSerializedDelta = {

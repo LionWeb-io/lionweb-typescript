@@ -80,7 +80,7 @@ export class TestNodeReader implements Reader<TestNode> {
     }
 
     resolveInfoFor = (target: TestNode) =>
-        isINamed(target.properties) ? target.properties["name"] : undefined
+        isINamed(target.properties) ? target.properties["name"] : null
 
 }
 

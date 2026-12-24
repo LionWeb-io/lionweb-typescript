@@ -52,7 +52,8 @@ export type SpecialistBookWriter = Writer &
     }
 
 export const libraryReader: Reader<BaseNode> = {
-    classifierOf: (node) => nameBasedClassifierDeducerFor(libraryLanguage)(node.classifier),
+    classifierOf: (node) =>
+        nameBasedClassifierDeducerFor(libraryLanguage)(node.classifier),
     getFeatureValue: (node, feature) =>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (node as any)[feature.name], // (mirrors name-based updating of settings)
@@ -62,7 +63,8 @@ export const libraryReader: Reader<BaseNode> = {
         const targetKey = rtEnum[value as number]
         return enumeration.literals.find(({ key }) => key === targetKey)
     },
-    resolveInfoFor: (target) => isINamed(target) ? target.name : undefined
+    resolveInfoFor: (target) =>
+        isINamed(target) ? target.name : null
 }
 
 export const libraryWriter: CoreWriter<BaseNode> = {

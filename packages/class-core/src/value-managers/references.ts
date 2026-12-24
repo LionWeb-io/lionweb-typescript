@@ -15,7 +15,7 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { isUnresolvedReference, MultiRef, Node, Reference, SingleRef } from "@lionweb/core"
+import { isUnresolvedReference, MultiRef, Node, Reference, ResolveInfo, SingleRef } from "@lionweb/core"
 import { action, observable } from "mobx"
 
 import { INodeBase } from "../base-types.js"
@@ -29,19 +29,12 @@ import { checkIndex, FeatureValueManager } from "./base.js"
 type ReferenceData<RT extends Node> = {
     target: SingleRef<RT>
     /**
-     * The `resolveInfo` value in case `ref` is either a proper reference or a {@link referenceToSet}.
+     * The `resolveInfo` value.
+     * Invariant: if `ref` is an unresolved reference,
+     * the `resolveInfo` of that and this value should be the same!
      */
-    resolveInfo?: string
+    resolveInfo: ResolveInfo
 }
-
-const resolveInfoFrom = <RT extends Node>(referenceData?: ReferenceData<RT>): string | undefined =>
-    referenceData === undefined
-        ? undefined
-        : (
-            isUnresolvedReference(referenceData.target)
-                ? referenceData.target.resolveInfo
-                : referenceData.resolveInfo
-        )
 
 
 /**
@@ -49,22 +42,44 @@ const resolveInfoFrom = <RT extends Node>(referenceData?: ReferenceData<RT>): st
  */
 export abstract class ReferenceValueManager<RT extends Node> extends FeatureValueManager<Reference> {
 
+    /**
+     * The managed reference feature.
+     */
     protected get reference(): Reference {
         return this.feature
     }
 
-    abstract getDirectly(): (SingleRef<RT> | undefined) | (MultiRef<RT> | undefined)
+    /**
+     * Returns the current target(s) of the reference.
+     */
+    abstract getDirectly(): (SingleRef<RT> | undefined) | MultiRef<RT>
 
     /**
      * Adds the given target to the reference, optionally setting the associated `resolveInfo` value.
      * For a single-valued reference, this replaces an already-present target.
      * **Note**: this method predominantly exists for the benefit of the deserializer and duplicator!
      */
-    abstract addDirectly(newTarget: SingleRef<RT> | undefined, resolveInfo?: string): void
+    abstract addDirectly(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo): void
 
 }
 
 
+/**
+ * Checks the invariant on a (target, `resolveInfo`) pair: for an unresolved target, both `resolveInfo`s must be equal.
+ */
+const checkReferenceDataInvariant = <RT extends Node>(referenceData: ReferenceData<RT>) => {
+    if (isUnresolvedReference(referenceData.target)) {
+        if (referenceData.target.resolveInfo !== referenceData.resolveInfo) {
+            throw new Error(`expected resolveInfo="${referenceData.resolveInfo}" in ReferenceData to be equal to resolveInfo="${referenceData.target.resolveInfo}" of unresolved reference`)
+        }
+    }
+    return referenceData
+}
+
+
+/**
+ * An instance manages the value of a particular single-valued reference feature on a particular instance of a classifier.
+ */
 export abstract class SingleReferenceValueManager<RT extends Node> extends ReferenceValueManager<RT> {
 
     protected constructor(reference: Reference, container: INodeBase) {
@@ -72,31 +87,94 @@ export abstract class SingleReferenceValueManager<RT extends Node> extends Refer
         this.checkMultiple(false)
     }
 
-    private readonly referenceData = observable.box<ReferenceData<RT>>(undefined, { deep: false })
+    protected readonly referenceData = observable.box<ReferenceData<RT>>(undefined, { deep: false })
 
+    /**
+     * Returns the current target, or `undefined` if unset.
+     */
     getDirectly(): SingleRef<RT> | undefined {
         return this.referenceData.get()?.target
     }
 
-    getResolveInfo(): string | undefined {
-        return resolveInfoFrom(this.referenceData.get())
+    /**
+     * Returns the stored `resolveInfo`, or `undefined` if unset.
+     */
+    getResolveInfoDirectly(): ResolveInfo | undefined {
+        return this.referenceData.get()?.resolveInfo
     }
 
+    /**
+     * Returns whether a target is set.
+     */
     isSet(): boolean {
         return this.referenceData.get() !== undefined
     }
 
-    @action setDirectly(newTarget: undefined | SingleRef<RT>, resolveInfo?: string) {
-        this.referenceData.set(newTarget === undefined ? undefined : { target: newTarget, resolveInfo })
+    /**
+     * Unsets the reference, without emitting a delta.
+     */
+    @action unsetDirectly() {
+        this.referenceData.set(undefined)
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
+    /**
+     * Unsets the reference (emitting a delta; see the concrete classes).
+     */
+    abstract unset(): void
+
+    /**
+     * Sets the target and `resolveInfo`, without emitting a delta.
+     */
+    @action setDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
+        this.referenceData.set(checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
+    }
+
+    /**
+     * Sets the target (replacing any present one) and `resolveInfo`, without emitting a delta.
+     */
+    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo: ResolveInfo) {
         this.setDirectly(newTarget, resolveInfo)
+    }
+
+    /**
+     * Sets the target and `resolveInfo`, emitting a delta if the target changed.
+     */
+    @action set(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
+        const oldReferenceData = this.referenceData.get()
+        const oldTarget = oldReferenceData?.target
+        if (oldTarget !== newTarget) {
+            this.setDirectly(newTarget, newResolveInfo)
+            if (oldReferenceData === undefined) {
+                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget, newResolveInfo))
+            } else {
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, newResolveInfo, oldReferenceData.target, oldReferenceData.resolveInfo))
+            }
+        }
+    }
+
+    /**
+     * Sets the `resolveInfo`, emitting a `ReferenceChangedDelta` if it changed; throws if the reference is unset.
+     */
+    @action setResolveInfo(newResolveInfo: ResolveInfo) {
+        const oldReferenceData = this.referenceData.get()
+        if (oldReferenceData === undefined) {
+            throw new Error(`can’t set resolveInfo on an unset reference`)
+        }
+        if (oldReferenceData.resolveInfo !== newResolveInfo) {
+            this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, oldReferenceData.target, newResolveInfo, oldReferenceData.target, oldReferenceData.resolveInfo))
+        }
+        oldReferenceData.resolveInfo = newResolveInfo
+        if (isUnresolvedReference(oldReferenceData.target)) {
+            oldReferenceData.target.resolveInfo = newResolveInfo
+        }
     }
 
 }
 
 
+/**
+ * An instance manages the value of a particular optional (`0..1`) single-valued reference feature on a particular instance of a classifier.
+ */
 export class OptionalSingleReferenceValueManager<RT extends Node> extends SingleReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
@@ -104,36 +182,30 @@ export class OptionalSingleReferenceValueManager<RT extends Node> extends Single
         this.checkRequired(false)
     }
 
+    /**
+     * Returns the target, or `undefined` if unset.
+     */
     get(): SingleRef<RT> | undefined {
         return this.getDirectly()
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: string) {
-        const oldTarget = this.getDirectly()
-        if (oldTarget === newTarget) {
-            // do nothing as nothing changes
-            return
+    /**
+     * Unsets the reference, emitting a `ReferenceDeletedDelta` if it was set.
+     */
+    @action unset() {
+        const referenceData = this.referenceData.get()
+        if (referenceData !== undefined) {
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, referenceData.target, referenceData.resolveInfo))
         }
-        if (newTarget === undefined) {
-            this.setDirectly(undefined, resolveInfo)
-            if (oldTarget === undefined) {
-                // (nothing)
-            } else {
-                this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, 0, oldTarget))
-            }
-        } else {
-            this.setDirectly(newTarget, resolveInfo)
-            if (oldTarget === undefined) {
-                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget))
-            } else {
-                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, oldTarget))
-            }
-        }
+        this.unsetDirectly()
     }
 
 }
 
 
+/**
+ * An instance manages the value of a particular required (`1`) single-valued reference feature on a particular instance of a classifier.
+ */
 export class RequiredSingleReferenceValueManager<RT extends Node> extends SingleReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
@@ -141,6 +213,9 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         this.checkRequired(true)
     }
 
+    /**
+     * Returns the target; throws if unset.
+     */
     get(): SingleRef<RT> {
         const target = this.getDirectly()
         if (target === undefined) {
@@ -149,27 +224,19 @@ export class RequiredSingleReferenceValueManager<RT extends Node> extends Single
         return target
     }
 
-    @action set(newTarget: SingleRef<RT> | undefined, resolveInfo?: string) {
-        const oldTarget = this.getDirectly()
-        if (oldTarget === newTarget) {
-            // do nothing as nothing changes
-            return
-        }
-        if (newTarget === undefined) {
-            this.throwOnUnset()
-        } else {
-            this.setDirectly(newTarget, resolveInfo)
-            if (oldTarget === undefined) {
-                this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, 0, newTarget))
-            } else {
-                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, 0, newTarget, oldTarget))
-            }
-        }
+    /**
+     * Throws: a required reference can't be unset.
+     */
+    @action unset() {
+        this.throwOnUnset()
     }
 
 }
 
 
+/**
+ * An instance manages the value of a particular multi-valued reference feature on a particular instance of a classifier.
+ */
 export abstract class MultiReferenceValueManager<RT extends Node> extends ReferenceValueManager<RT> {
 
     protected constructor(reference: Reference, container: INodeBase) {
@@ -179,49 +246,108 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
 
     protected readonly referencesData = observable.array<ReferenceData<RT>>([], { deep: false })
 
+    /**
+     * Returns the current targets.
+     */
     getDirectly(): MultiRef<RT> {
         return this.referencesData
             .map((wrappedRef) => wrappedRef.target) as MultiRef<RT>
     }
 
+    /**
+     * Returns a defensive copy of the current targets.
+     */
     get(): MultiRef<RT> {
         return this.getDirectly().slice()  // make defensive copy
     }
 
-    getResolveInfos(): (string | undefined)[] {
+    /**
+     * Returns the stored `resolveInfo`s, in target order.
+     */
+    getResolveInfosDirectly(): ResolveInfo[] {
         return this.referencesData
-            .map((wrappedReference) => resolveInfoFrom(wrappedReference))
+            .map((wrappedReference) => wrappedReference.resolveInfo)
     }
 
+    /**
+     * Returns whether there's at least one target.
+     */
     isSet(): boolean {
         return this.referencesData.length > 0
     }
 
-    @action addDirectly(newTarget: SingleRef<RT>, resolveInfo?: string) {
-        this.referencesData.push({ target: newTarget, resolveInfo })
+    /**
+     * Appends the target and `resolveInfo`, without emitting a delta.
+     */
+    @action addDirectly(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
+        this.referencesData.push(checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
     }
 
-    @action add(newTarget: SingleRef<RT>, resolveInfo?: string) {
-        this.insertAtIndex(newTarget, this.getDirectly().length, resolveInfo)
+    /**
+     * Appends the target, emitting a `ReferenceAddedDelta`.
+     */
+    @action add(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo) {
+        this.insertAtIndex(newTarget, this.getDirectly().length, newResolveInfo)
     }
 
-    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+    /**
+     * Replaces the entry at `index`, without emitting a delta.
+     */
+    @action setAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
         checkIndex(index, this.referencesData.length, false)
-        this.referencesData.splice(index, 1, { target: newTarget, resolveInfo })
+        this.referencesData.splice(index, 1, checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
     }
 
-    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+    /**
+     * Replaces the entry at `index`, emitting delta(s).
+     */
+    @action setAtIndex(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
+        const { target: oldTarget, resolveInfo: oldResolveInfo } = this.referencesData[index]
+        if (newTarget === oldTarget) {
+            if (newResolveInfo !== oldResolveInfo) {
+                this.setAtIndexDirectly(newTarget, index, newResolveInfo)
+                this.emitDelta(() => new ReferenceChangedDelta(this.container, this.reference, index, newTarget, newResolveInfo, oldTarget, oldResolveInfo))
+            }
+        } else {
+            this.setAtIndexDirectly(newTarget, index, newResolveInfo)
+            this.emitDelta(() => new CompositeDelta([
+                new ReferenceDeletedDelta(this.container, this.reference, index, oldTarget, oldResolveInfo),
+                new ReferenceAddedDelta(this.container, this.reference, index, newTarget, newResolveInfo)
+            ]))
+        }
+    }
+
+    /**
+     * Sets the `resolveInfo` at `index`, emitting a `ReferenceChangedDelta` if it changed.
+     */
+    @action setResolveInfoAtIndex(index: number, newResolveInfo: ResolveInfo) {
+        this.setAtIndex(this.getDirectly()[index], index, newResolveInfo)
+    }
+
+    /**
+     * Inserts the entry at `index`, without emitting a delta.
+     */
+    @action insertAtIndexDirectly(newTarget: SingleRef<RT>, index: number, newResolveInfo: ResolveInfo) {
         checkIndex(index, this.referencesData.length, true)
-        this.referencesData.splice(index, 0, { target: newTarget, resolveInfo })
+        this.referencesData.splice(index, 0, checkReferenceDataInvariant({ target: newTarget, resolveInfo: newResolveInfo }))
     }
 
-    @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo?: string) {
+    /**
+     * Inserts the entry at `index`, emitting a `ReferenceAddedDelta`.
+     */
+    @action insertAtIndex(newTarget: SingleRef<RT>, index: number, resolveInfo: ResolveInfo) {
         this.insertAtIndexDirectly(newTarget, index, resolveInfo)
-        this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget))
+        this.emitDelta(() => new ReferenceAddedDelta(this.container, this.reference, index, newTarget, resolveInfo))
     }
 
+    /**
+     * Removes the given target, emitting a delta (see the concrete classes).
+     */
     abstract remove(targetToRemove: SingleRef<RT>): void
 
+    /**
+     * Removes and returns the target at `index`, without emitting a delta.
+     */
     @action removeAtIndexDirectly(index: number): SingleRef<RT> {
         checkIndex(index, this.referencesData.length, false)
         const [removed] = this.referencesData.splice(index, 1)
@@ -251,11 +377,12 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
      * like the `move` method for multi-valued containments.
      */
     @action move(oldIndex: number, newIndex: number) {
-        const moved = this.moveDirectly(oldIndex, newIndex)
-        if (moved !== undefined) {
+        const movedReferenceTarget = this.moveDirectly(oldIndex, newIndex)
+        if (movedReferenceTarget !== undefined) {
+            const movedResolveInfo = this.referencesData[newIndex].resolveInfo
             this.emitDelta(() => new CompositeDelta([
-                new ReferenceDeletedDelta(this.container, this.reference, oldIndex, moved),
-                new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, moved)
+                new ReferenceDeletedDelta(this.container, this.reference, oldIndex, movedReferenceTarget, movedResolveInfo),
+                new ReferenceAddedDelta(this.container, this.reference, newIndex < oldIndex ? newIndex : newIndex - 1, movedReferenceTarget, movedResolveInfo)
             ]))
         }
     }
@@ -263,6 +390,9 @@ export abstract class MultiReferenceValueManager<RT extends Node> extends Refere
 }
 
 
+/**
+ * An instance manages the value of a particular optional (`0..*`) multi-valued reference feature on a particular instance of a classifier.
+ */
 export class OptionalMultiReferenceValueManager<RT extends Node> extends MultiReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
@@ -270,17 +400,23 @@ export class OptionalMultiReferenceValueManager<RT extends Node> extends MultiRe
         this.checkRequired(false)
     }
 
+    /**
+     * Removes the given target if present, emitting a `ReferenceDeletedDelta`.
+     */
     @action remove(targetToRemove: SingleRef<RT>) {
         const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
-            this.referencesData.splice(index, 1)
-            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
+            const [deletedReferenceData] = this.referencesData.splice(index, 1)
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, deletedReferenceData.resolveInfo))
         }
     }
 
 }
 
 
+/**
+ * An instance manages the value of a particular required (`1..*`) multi-valued reference feature on a particular instance of a classifier.
+ */
 export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiReferenceValueManager<RT> {
 
     constructor(reference: Reference, container: INodeBase) {
@@ -288,6 +424,9 @@ export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiRe
         this.checkRequired(true)
     }
 
+    /**
+     * Returns the targets; throws if empty.
+     */
     get(): MultiRef<RT> {
         const targets = this.getDirectly()
         if (targets.length === 0) {
@@ -296,14 +435,17 @@ export class RequiredMultiReferenceValueManager<RT extends Node> extends MultiRe
         return targets
     }
 
+    /**
+     * Removes the given target, emitting a delta; throws when removing the last target.
+     */
     @action remove(targetToRemove: SingleRef<RT>) {
         const index = this.referencesData.findIndex(({ target }) => target === targetToRemove)
         if (index > -1) {
             if (this.referencesData.length === 1) {
                 this.throwOnUnset()
             }
-            this.referencesData.splice(index, 1)
-            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove))
+            const [deletedReferenceData] = this.referencesData.splice(index, 1)
+            this.emitDelta(() => new ReferenceDeletedDelta(this.container, this.reference, index, targetToRemove, deletedReferenceData.resolveInfo))
         }
     }
 

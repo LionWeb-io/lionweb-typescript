@@ -110,12 +110,29 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
             indent(`return this._${name}.get()${sp}`),
             `}`,
             when(!multiple)([
-                `set ${name}(newValue: ${tsTypeForLink_}) {`,
-                indent(`this._${name}.set(newValue)${sp}`),
-                `}`,
                 when(link instanceof Containment)([
+                    `set ${name}(newValue: ${tsTypeForLink_}) {`,
+                    indent(`this._${name}.set(newValue)${sp}`),
+                    `}`,
                     `replace${nameWithFirstUpper}With(newValue: ${tsTypeForClassifier_}) {`,
                     indent(`this._${name}.replaceWith(newValue)${sp}`),
+                    `}`
+                ]),
+                when(link instanceof Reference)([
+                    `set ${name}(newValue: ${tsTypeForLink_}) {`,
+                    indent(
+                        when(link.optional)([
+                            `if (newValue === undefined) {`,
+                            indent(`this._${name}.unset()${sp}`),
+                            `} else {`,
+                            indent(`this._${name}.set(newValue, ${imports.core("isUnresolvedReference")}(newValue) ? newValue.resolveInfo : null)${sp}`),
+                            `}`
+                        ]),
+                        when(!link.optional)(`this._${name}.set(newValue, ${imports.core("isUnresolvedReference")}(newValue) ? newValue.resolveInfo : null)${sp}`)
+                    ),
+                    `}`,
+                    `setResolveInfoFor${nameWithFirstUpper}(resolveInfo: ${imports.core("ResolveInfo")}) {`,
+                    indent(`this._${name}.setResolveInfo(resolveInfo)${sp}`),
                     `}`
                 ])
             ]),
@@ -138,11 +155,14 @@ export const typeForLanguageEntity = (imports: Imports, sortByName: boolean, sem
                     `}`,
                 ]),
                 when(link instanceof Reference)([
-                    `add${nameWithFirstUpper}(newValue: ${tsTypeForClassifier_}, resolveInfo?: string) {`,
+                    `add${nameWithFirstUpper}(newValue: ${tsTypeForClassifier_}, resolveInfo: ${imports.core("ResolveInfo")} = null) {`,
                     indent(`this._${name}.add(newValue, resolveInfo)${sp}`),
                     `}`,
-                    `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number, resolveInfo?: string) {`,
+                    `add${nameWithFirstUpper}AtIndex(newValue: ${tsTypeForClassifier_}, index: number, resolveInfo: ${imports.core("ResolveInfo")} = null) {`,
                     indent(`this._${name}.insertAtIndex(newValue, index, resolveInfo)${sp}`),
+                    `}`,
+                    `setResolveInfoFor${nameWithFirstUpper}AtIndex(index: number, resolveInfo: ${imports.core("ResolveInfo")}) {`,
+                    indent(`this._${name}.setResolveInfoAtIndex(index, resolveInfo)${sp}`),
                     `}`,
                     `move${nameWithFirstUpper}(oldIndex: number, newIndex: number) {`,
                     indent(`this._${name}.move(oldIndex, newIndex)${sp}`),

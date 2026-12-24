@@ -87,8 +87,8 @@ export const serializerWith = <NT extends Node, RT extends Node = NT>(configurat
     const serializeReferenceTarget = (target: UnresolvedReference | RT, coordinates: LinkSettingCoordinates<Reference, NT>) => {
         if (target instanceof UnresolvedReference) {
             return {
-                resolveInfo: target.resolveInfo ?? null,
-                reference: target.targetId ?? null
+                resolveInfo: target.resolveInfo,
+                reference: target.targetId ?? null // (undefined -> null)
                 // at least one of these will be non-null <== (2)
             } as LionWebJsonReferenceTarget
         }
@@ -112,7 +112,7 @@ export const serializerWith = <NT extends Node, RT extends Node = NT>(configurat
             }
         }
         return {
-            resolveInfo: reader.resolveInfoFor(target, coordinates) ?? null,
+            resolveInfo: reader.resolveInfoFor(target, coordinates),
             reference: target.id
             // reference will be a non-null string (~(1))
         }

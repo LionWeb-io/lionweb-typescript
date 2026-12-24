@@ -18,13 +18,7 @@
 // Warning: this file is generated!
 // Modifying it by hand is useless at best, and sabotage at worst.
 
-import {
-    Containment,
-    Node,
-    Property,
-    Reference,
-    SingleRef
-} from "@lionweb/core"
+import { Containment, Node, Property, Reference, ResolveInfo, SingleRef } from "@lionweb/core"
 
 import { INodeBase } from "../base-types.js"
 import { IDelta } from "./base.js"
@@ -255,7 +249,8 @@ export class ReferenceAddedDelta implements IDelta {
         public readonly parent: INodeBase,
         public readonly reference: Reference,
         public readonly index: number,
-        public readonly newReference: SingleRef<Node>
+        public readonly newReference: SingleRef<Node>,
+        public readonly newResolveInfo: ResolveInfo
     ) {
     }
 }
@@ -265,7 +260,8 @@ export class ReferenceDeletedDelta implements IDelta {
         public readonly parent: INodeBase,
         public readonly reference: Reference,
         public readonly index: number,
-        public readonly deletedReference: SingleRef<Node>
+        public readonly deletedReference: SingleRef<Node>,
+        public readonly deletedResolveInfo: ResolveInfo
     ) {
     }
 }
@@ -276,7 +272,9 @@ export class ReferenceChangedDelta implements IDelta {
         public readonly reference: Reference,
         public readonly index: number,
         public readonly newReference: SingleRef<Node>,
-        public readonly oldReference: SingleRef<Node>
+        public readonly newResolveInfo: ResolveInfo,
+        public readonly oldReference: SingleRef<Node>,
+        public readonly oldResolveInfo: ResolveInfo
     ) {
     }
 }

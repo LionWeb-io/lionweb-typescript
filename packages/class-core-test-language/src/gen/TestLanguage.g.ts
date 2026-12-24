@@ -481,18 +481,28 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
         return this._reference_0_1.get()
     }
     set reference_0_1(newValue: $lwCore.SingleRef<LinkTestConcept> | undefined) {
-        this._reference_0_1.set(newValue)
+        if (newValue === undefined) {
+            this._reference_0_1.unset()
+        } else {
+            this._reference_0_1.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
+        }
+    }
+    setResolveInfoForReference_0_1(resolveInfo: $lwCore.ResolveInfo) {
+        this._reference_0_1.setResolveInfo(resolveInfo)
     }
 
     private readonly _reference_0_n: $lwClassCore.OptionalMultiReferenceValueManager<LinkTestConcept>
     get reference_0_n(): $lwCore.MultiRef<LinkTestConcept> {
         return this._reference_0_n.get()
     }
-    addReference_0_n(newValue: LinkTestConcept, resolveInfo?: string) {
+    addReference_0_n(newValue: LinkTestConcept, resolveInfo: $lwCore.ResolveInfo = null) {
         this._reference_0_n.add(newValue, resolveInfo)
     }
-    addReference_0_nAtIndex(newValue: LinkTestConcept, index: number, resolveInfo?: string) {
+    addReference_0_nAtIndex(newValue: LinkTestConcept, index: number, resolveInfo: $lwCore.ResolveInfo = null) {
         this._reference_0_n.insertAtIndex(newValue, index, resolveInfo)
+    }
+    setResolveInfoForReference_0_nAtIndex(index: number, resolveInfo: $lwCore.ResolveInfo) {
+        this._reference_0_n.setResolveInfoAtIndex(index, resolveInfo)
     }
     moveReference_0_n(oldIndex: number, newIndex: number) {
         this._reference_0_n.move(oldIndex, newIndex)
@@ -506,18 +516,24 @@ export class LinkTestConcept extends $lwClassCore.NodeBase implements $lwClassCo
         return this._reference_1.get()
     }
     set reference_1(newValue: $lwCore.SingleRef<LinkTestConcept>) {
-        this._reference_1.set(newValue)
+        this._reference_1.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
+    }
+    setResolveInfoForReference_1(resolveInfo: $lwCore.ResolveInfo) {
+        this._reference_1.setResolveInfo(resolveInfo)
     }
 
     private readonly _reference_1_n: $lwClassCore.RequiredMultiReferenceValueManager<LinkTestConcept>
     get reference_1_n(): $lwCore.MultiRef<LinkTestConcept> {
         return this._reference_1_n.get()
     }
-    addReference_1_n(newValue: LinkTestConcept, resolveInfo?: string) {
+    addReference_1_n(newValue: LinkTestConcept, resolveInfo: $lwCore.ResolveInfo = null) {
         this._reference_1_n.add(newValue, resolveInfo)
     }
-    addReference_1_nAtIndex(newValue: LinkTestConcept, index: number, resolveInfo?: string) {
+    addReference_1_nAtIndex(newValue: LinkTestConcept, index: number, resolveInfo: $lwCore.ResolveInfo = null) {
         this._reference_1_n.insertAtIndex(newValue, index, resolveInfo)
+    }
+    setResolveInfoForReference_1_nAtIndex(index: number, resolveInfo: $lwCore.ResolveInfo) {
+        this._reference_1_n.setResolveInfoAtIndex(index, resolveInfo)
     }
     moveReference_1_n(oldIndex: number, newIndex: number) {
         this._reference_1_n.move(oldIndex, newIndex)
@@ -630,7 +646,10 @@ export class TestAnnotation extends $lwClassCore.NodeBase implements $lwClassCor
         return this._ref.get()
     }
     set ref(newValue: $lwCore.SingleRef<$lwCore.Node>) {
-        this._ref.set(newValue)
+        this._ref.set(newValue, $lwCore.isUnresolvedReference(newValue) ? newValue.resolveInfo : null)
+    }
+    setResolveInfoForRef(resolveInfo: $lwCore.ResolveInfo) {
+        this._ref.setResolveInfo(resolveInfo)
     }
 
     public constructor(classifier: $lwCore.Classifier, id: $lwJson.LionWebId, receiveDelta?: $lwClassCore.DeltaReceiver, parentInfo?: $lwClassCore.Parentage) {

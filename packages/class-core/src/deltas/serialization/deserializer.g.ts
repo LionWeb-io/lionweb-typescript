@@ -220,22 +220,26 @@ export const deltaDeserializer = (languageBases: ILanguageBase[], idMapping: IdM
                 const reference = resolvedReferenceFrom(delta.reference, parent.classifier)
                 const index = delta.index
                 const newReference = idMapping.fromRefId(delta.newReference)
-                return new ReferenceAddedDelta(parent, reference, index, newReference)
+                const newResolveInfo = delta.newResolveInfo
+                return new ReferenceAddedDelta(parent, reference, index, newReference, newResolveInfo)
             }
             case "ReferenceDeleted": {
                 const parent = idMapping.nodeBaseFromId(delta.parent)
                 const reference = resolvedReferenceFrom(delta.reference, parent.classifier)
                 const index = delta.index
                 const deletedReference = idMapping.fromRefId(delta.deletedReference)
-                return new ReferenceDeletedDelta(parent, reference, index, deletedReference)
+                const deletedResolveInfo = delta.deletedResolveInfo
+                return new ReferenceDeletedDelta(parent, reference, index, deletedReference, deletedResolveInfo)
             }
             case "ReferenceChanged": {
                 const parent = idMapping.nodeBaseFromId(delta.parent)
                 const reference = resolvedReferenceFrom(delta.reference, parent.classifier)
                 const index = delta.index
                 const newReference = idMapping.fromRefId(delta.newReference)
+                const newResolveInfo = delta.newResolveInfo
                 const oldReference = idMapping.fromRefId(delta.oldReference)
-                return new ReferenceChangedDelta(parent, reference, index, newReference, oldReference)
+                const oldResolveInfo = delta.oldResolveInfo
+                return new ReferenceChangedDelta(parent, reference, index, newReference, newResolveInfo, oldReference, oldResolveInfo)
             }
             case "Composite": {
                 const parts = delta.parts.map(deserializedDelta)

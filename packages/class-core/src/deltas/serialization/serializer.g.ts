@@ -324,7 +324,8 @@ export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer
                 parent: delta.parent.id,
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
-                newReference: idFrom(delta.newReference)
+                newReference: idFrom(delta.newReference),
+                newResolveInfo: delta.newResolveInfo
             } as ReferenceAddedSerializedDelta
         }
 
@@ -334,7 +335,8 @@ export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer
                 parent: delta.parent.id,
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
-                deletedReference: idFrom(delta.deletedReference)
+                deletedReference: idFrom(delta.deletedReference),
+                deletedResolveInfo: delta.deletedResolveInfo
             } as ReferenceDeletedSerializedDelta
         }
 
@@ -345,7 +347,9 @@ export const deltaSerializer = (propertyValueSerializer: PropertyValueSerializer
                 reference: metaPointerForFeature(delta.reference),
                 index: delta.index,
                 newReference: idFrom(delta.newReference),
-                oldReference: idFrom(delta.oldReference)
+                newResolveInfo: delta.newResolveInfo,
+                oldReference: idFrom(delta.oldReference),
+                oldResolveInfo: delta.oldResolveInfo
             } as ReferenceChangedSerializedDelta
         }
 

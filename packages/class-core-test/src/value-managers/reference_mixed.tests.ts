@@ -52,11 +52,11 @@ describe("reference (mixed)", () => {
 
         // 3] ~AddReference_0_1_to_Containment_0_1: topLTC.reference_0_1 = topLTC.containment_0_1
         topLTC.reference_0_1 = topLTC.containment_0_1
-        expectDeltaToBeEmitted(new ReferenceAddedDelta(topLTC, testLanguageBase.LinkTestConcept_reference_0_1, 0, containment_0_1))
+        expectDeltaToBeEmitted(new ReferenceAddedDelta(topLTC, testLanguageBase.LinkTestConcept_reference_0_1, 0, containment_0_1, null))
 
         // 4] ~AddReference_0_1_to_Containment_1: topLTC.reference_0_1 = topLTC.containment_1
         topLTC.reference_0_1 = topLTC.containment_1
-        expectDeltaToBeEmitted(new ReferenceChangedDelta(topLTC, testLanguageBase.LinkTestConcept_reference_0_1, 0, containment_1, containment_0_1))
+        expectDeltaToBeEmitted(new ReferenceChangedDelta(topLTC, testLanguageBase.LinkTestConcept_reference_0_1, 0, containment_1, null, containment_0_1, null))
     })
 
 })

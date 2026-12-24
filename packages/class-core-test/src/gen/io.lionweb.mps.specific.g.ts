@@ -236,11 +236,14 @@ export class KeyedDescription extends $lwClassCore.NodeBase {
     get seeAlso(): $lwCore.MultiRef<$lwCore.Node> {
         return this._seeAlso.get()
     }
-    addSeeAlso(newValue: $lwCore.Node, resolveInfo?: string) {
+    addSeeAlso(newValue: $lwCore.Node, resolveInfo: $lwCore.ResolveInfo = null) {
         this._seeAlso.add(newValue, resolveInfo)
     }
-    addSeeAlsoAtIndex(newValue: $lwCore.Node, index: number, resolveInfo?: string) {
+    addSeeAlsoAtIndex(newValue: $lwCore.Node, index: number, resolveInfo: $lwCore.ResolveInfo = null) {
         this._seeAlso.insertAtIndex(newValue, index, resolveInfo)
+    }
+    setResolveInfoForSeeAlsoAtIndex(index: number, resolveInfo: $lwCore.ResolveInfo) {
+        this._seeAlso.setResolveInfoAtIndex(index, resolveInfo)
     }
     moveSeeAlso(oldIndex: number, newIndex: number) {
         this._seeAlso.move(oldIndex, newIndex)

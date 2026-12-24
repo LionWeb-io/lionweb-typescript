@@ -15,6 +15,7 @@
 // SPDX-FileCopyrightText: 2025 TRUMPF Laser SE and other contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import { ResolveInfo } from "@lionweb/core"
 import { LionWebId, LionWebJsonDeltaChunk, LionWebJsonMetaPointer } from "@lionweb/json"
 import { ContinuedChunkMessage, CustomMessageKind, DeltaAdditionalInfo, SplittableMessage } from "./common.js"
 
@@ -250,8 +251,8 @@ export interface AddReferenceCommand extends Command {
     parent: LionWebId
     reference: LionWebJsonMetaPointer
     index: number
-    newReference?: LionWebId | null
-    newResolveInfo?: string | null
+    newReference: LionWebId | null
+    newResolveInfo: ResolveInfo
 }
 
 /** § 5.7.7.2 */
@@ -260,8 +261,8 @@ export interface DeleteReferenceCommand extends Command {
     parent: LionWebId
     reference: LionWebJsonMetaPointer
     index: number
-    deletedReference?: LionWebId | null
-    deletedResolveInfo?: string | null
+    deletedReference: LionWebId | null
+    deletedResolveInfo: ResolveInfo
 }
 
 /** § 5.7.7.3 */
@@ -270,10 +271,10 @@ export interface ChangeReferenceCommand extends Command {
     parent: LionWebId
     reference: LionWebJsonMetaPointer
     index: number
-    oldReference?: LionWebId | null
-    oldResolveInfo?: string | null
-    newReference?: LionWebId | null
-    newResolveInfo?: string | null
+    oldReference: LionWebId | null
+    oldResolveInfo: ResolveInfo
+    newReference: LionWebId | null
+    newResolveInfo: ResolveInfo
 }
 
 /** § 5.7.8.1 */

@@ -51,6 +51,7 @@ const SerializeSubTree = factory.concept("SerializeSubTree", ConceptModifier.con
 factory.property(SerializeSubTree, "fieldName").ofType(stringDataType)
 
 factory.concept("RefOnly", ConceptModifier.concrete).implementing(NodeSerialization)
+factory.concept("ResolveInfoType", ConceptModifier.concrete).implementing(Type)
 
 const NodeType = factory.concept("NodeType", ConceptModifier.concrete).implementing(Type)
 factory.containment(NodeType, "serialization").isOptional().ofType(NodeSerialization)

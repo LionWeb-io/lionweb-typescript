@@ -28,6 +28,7 @@ import {
     NodeType,
     PrimitiveValueType,
     RefOnly,
+    ResolveInfoType,
     Type
 } from "../definition/Deltas.g.js"
 import { tsTypeForFeatureKind } from "./helpers.js"
@@ -44,6 +45,9 @@ const tsTypeForClassField = (type: Type) => {
     }
     if (type instanceof PrimitiveValueType) {
         return "T"
+    }
+    if (type instanceof ResolveInfoType) {
+        return "ResolveInfo"
     }
     if (type instanceof CustomType) {
         return type.type
@@ -79,13 +83,7 @@ const typeForDelta = ({name, documentation, fields}: Delta) => [
 export const typesForDeltas = (deltas: Delta[], header?: string) => {
     return asString([
         header ?? [],
-`import {
-    Containment,
-    Node,
-    Property,
-    Reference,
-    SingleRef
-} from "@lionweb/core"
+`import { Containment, Node, Property, Reference, ResolveInfo, SingleRef } from "@lionweb/core"
 
 import { INodeBase } from "../base-types.js"
 import { IDelta } from "./base.js"`,

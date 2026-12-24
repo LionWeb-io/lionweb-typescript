@@ -62,11 +62,12 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
 export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinates<Reference, INodeBase>) => {
     const valueManager = container.getReferenceValueManager(link)
     if (valueManager instanceof SingleReferenceValueManager) {
-        if (valueManager.getResolveInfo() !== undefined) {
-            return valueManager.getResolveInfo()
+        const resolveInfo = valueManager.getResolveInfoDirectly()
+        if (resolveInfo !== undefined) {
+            return resolveInfo
         }
     } else if (valueManager instanceof MultiReferenceValueManager) {
-        const retrievedResolveInfo = valueManager.getResolveInfos()[index]
+        const retrievedResolveInfo = valueManager.getResolveInfosDirectly()[index]
         if (retrievedResolveInfo !== undefined) {
             return retrievedResolveInfo
         }
@@ -75,20 +76,14 @@ export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinat
 }
 
 /**
- * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
- * *Note*: the {@link Reference} passed is not taken into account (yet).
- * This function is **export**ed for testing purposes *only*,
- * so don’t export from `index.ts`.
+ * @return the value of a suitable “name” property on the given {@link Node `node`},
+ * or `undefined` if no such property could be found.
  */
-export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (target, coordinates) => {
-    const maybeResolvedInfo = resolveInfoFrom(coordinates)
-    if (maybeResolvedInfo !== undefined) {
-        return maybeResolvedInfo
-    }
-    if ("name" in target) {
-        // evaluating `target.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
+export const nameOn = (node: Node): string | undefined => {
+    if ("name" in node) {
+        // evaluating `node.name` might cause an error through FeatureValueManager.throwOnReadOfUnset:
         try {
-            const name = target.name
+            const name = node.name
             if (typeof name === "string") {
                 return name
             }
@@ -97,14 +92,16 @@ export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (
             // (fall through to next if-statement)
         }
     }
-    if (target instanceof NodeBase) {
-        const allSupertypes = allSuperTypesOf(target.classifier)
+    if (node instanceof NodeBase) {
+        const propertyValueAsStringOrUndefined = (property: Property): (string | undefined) =>
+            (node.getPropertyValueManager(property).getDirectly() as (string | undefined))
+        const allSupertypes = allSuperTypesOf(node.classifier)
         if (allSupertypes.indexOf(LionCore_builtinsBase.INSTANCE.INamed) > -1) {
-            return target.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).getDirectly() as (string | undefined)
+            return propertyValueAsStringOrUndefined(LionCore_builtinsBase.INSTANCE.INamed_name)
         }
         for (const lionWebVersion of allLionWebVersions) {
             if (allSupertypes.indexOf(lionWebVersion.builtinsFacade.classifiers.inamed) > -1) {
-                const name = target.getPropertyValueManager(lionWebVersion.builtinsFacade.features.inamed_name).getDirectly() as (string | undefined)
+                const name = propertyValueAsStringOrUndefined(lionWebVersion.builtinsFacade.features.inamed_name)
                 if (name !== undefined) {
                     return name
                 }
@@ -112,6 +109,18 @@ export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (
         }
     }
     return undefined
+}
+
+/**
+ * A {@link ResolveInfoDeducer} that works on {@link INodeBase}s.
+ * This function is **export**ed for testing purposes *only*,
+ * so don’t export from `index.ts`.
+ */
+export const nodeBaseResolveInfoDeducer: ResolveInfoDeducer<INodeBase, Node> = (target, coordinates) => {
+    const maybeResolvedInfo = resolveInfoFrom(coordinates)
+    return maybeResolvedInfo !== undefined
+        ? maybeResolvedInfo // (can be null!)
+        : (nameOn(target) ?? null)
 }
 
 /**

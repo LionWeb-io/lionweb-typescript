@@ -25,10 +25,16 @@ import {
     ReferenceDeletedDelta,
     serializeNodeBases
 } from "@lionweb/class-core"
-import { AccumulatingProblemReporter, metaPointerForFeature, referenceToSet, UnresolvedReference } from "@lionweb/core"
 import { LionWebJsonMetaPointer, LionWebJsonReference, LionWebJsonReferenceTarget } from "@lionweb/json"
 
 import { attachedLinkTestConcept, LinkTestConcept, TestLanguageBase } from "@lionweb/class-core-test-language"
+import {
+    AccumulatingProblemReporter,
+    metaPointerForFeature,
+    referenceToSet,
+    ResolveInfo,
+    UnresolvedReference
+} from "@lionweb/core"
 import { expect } from "chai"
 import { deserializeNodesAssertingNoProblems } from "./tests-helpers.js"
 
@@ -61,7 +67,7 @@ describe("[0..1] reference", () => {
         expect(src.reference_0_1).to.equal(dst)
         expect(dst.parent).to.be.undefined
         expect(deltas.length).to.equal(2)
-        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst))
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst, null))
 
         // action+check:
         src.reference_0_1 = dst
@@ -83,7 +89,7 @@ describe("[0..1] reference", () => {
         // action+check:
         src.reference_0_1 = undefined
         expect(deltas.length).to.equal(3)
-        expect(deltas[2]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst))
+        expect(deltas[2]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst, null))
     })
 
     it("setting a [0..1] reference, replacing an already set target", () => {
@@ -102,7 +108,122 @@ describe("[0..1] reference", () => {
         expect(src.reference_0_1).to.equal(dst2)
         expect(dst2.parent).to.be.undefined
         expect(deltas.length).to.equal(3)
-        expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst2, dst1))
+        expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst2, null, dst1, null))
+    })
+
+})
+
+
+describe("setDirectly and getResolveInfo on a [0..1] reference value manager", () => {
+
+    const valueManagerOf = (node: LinkTestConcept) => {
+        const valueManager = node.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
+        expect(valueManager).to.be.instanceof(OptionalSingleReferenceValueManager)
+        return valueManager as OptionalSingleReferenceValueManager<LinkTestConcept>
+    }
+
+    it("unsetDirectly() on an unset reference keeps it unset", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        valueManager.unsetDirectly()
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
+    })
+
+    it("setDirectly(target) without resolveInfo sets the target but no resolveInfo", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        valueManager.setDirectly(dst, null)
+
+        expect(valueManager.isSet()).to.be.true
+        expect(valueManager.getDirectly()).to.equal(dst)
+        expect(valueManager.getResolveInfoDirectly()).to.be.null
+    })
+
+    it("unsetDirectly() clears both the target and the resolveInfo", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        valueManager.setDirectly(dst, "ri")
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
+
+        valueManager.unsetDirectly()
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
+    })
+
+    it("unsetDirectly() on a set reference clears it without emitting a delta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst = LinkTestConcept.create("dst", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        const valueManager = valueManagerOf(src)
+
+        // pre-check:
+        valueManager.setDirectly(dst, "ri")
+        expect(valueManager.isSet()).to.be.true
+        expect(deltas.length).to.equal(1)  // (attaching src; setDirectly emits no delta)
+
+        // action+check:
+        valueManager.unsetDirectly()
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
+        expect(deltas.length).to.equal(1)  // (still no delta emitted)
+    })
+
+    it("unset() on an unset reference keeps it unset, without emitting a delta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        const valueManager = valueManagerOf(src)
+
+        // pre-check:
+        expect(valueManager.isSet()).to.be.false
+        expect(deltas.length).to.equal(1)  // (attaching src)
+
+        // action+check:
+        valueManager.unset()
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
+        expect(deltas.length).to.equal(1)  // (no delta emitted)
+    })
+
+    it("unset() on a set reference clears the target and resolveInfo, emitting a ReferenceDeletedDelta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const dst = LinkTestConcept.create("dst", receiveDelta)
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        const valueManager = valueManagerOf(src)
+
+        // pre-check:
+        valueManager.setDirectly(dst, "ri")
+        expect(valueManager.isSet()).to.be.true
+        expect(deltas.length).to.equal(1)  // (attaching src; setDirectly emits no delta)
+
+        // action+check:
+        valueManager.unset()
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, dst, "ri"))
+    })
+
+    it("addDirectly routes through setDirectly and keeps the resolveInfo", () => {
+        const dst = LinkTestConcept.create("dst")
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        valueManager.addDirectly(dst, "ri")
+
+        expect(valueManager.isSet()).to.be.true
+        expect(valueManager.getDirectly()).to.equal(dst)
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
     })
 
 })
@@ -179,11 +300,11 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager1).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager1 = valueManager1 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager1.getDirectly()).to.be.undefined
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.be.undefined
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.be.undefined
 
         reference_0_1ValueManager1.addDirectly(node2, "bar") // resolveInfo !== "foo" === name of node2
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(node2)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal("bar")
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal("bar")
 
         const chunk = serializeNodeBases([node1, node2])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -205,21 +326,56 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager2).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager2 = valueManager2 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager2.getDirectly()).to.equal(deserialization.idMapping.fromId("node2"))
-        expect(reference_0_1ValueManager2.getResolveInfo()).to.equal("bar")
+        expect(reference_0_1ValueManager2.getResolveInfoDirectly()).to.equal("bar")
     })
 
-    const checkWithUnresolvedReference = (targetId?: string, resolveInfo?: string) => {
+    it("with an actual node, set via the set method with a resolveInfo", () => {
+        const node1 = LinkTestConcept.create("node1")
+        const node2 = LinkTestConcept.create("node2")
+        node2.name = "foo"
+        const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
+        expect(valueManager1).to.be.instanceof(OptionalSingleReferenceValueManager)
+        const reference_0_1ValueManager1 = valueManager1 as OptionalSingleReferenceValueManager<LinkTestConcept>
+
+        reference_0_1ValueManager1.set(node2, "bar") // resolveInfo !== "foo" === name of node2
+        expect(reference_0_1ValueManager1.getDirectly()).to.equal(node2)
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal("bar")
+
+        // serialization carries the resolveInfo, and deserialization restores it:
+        const chunk = serializeNodeBases([node1, node2])
+        const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
+        expect(serializedNode1).to.not.be.undefined
+        expect(serializedNode1?.references[0]).to.deep.equal({
+            reference: metaPointerForFeature(testLanguageBase.LinkTestConcept_reference_0_1),
+            targets: [
+                { reference: "node2", resolveInfo: "bar" }
+            ]
+        } satisfies LionWebJsonReference)
+
+        const problemReporter = new AccumulatingProblemReporter()
+        const deserialization = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
+        expect(problemReporter.allProblems).to.deep.equal([])
+        const deserializedNode1 = deserialization.idMapping.fromId("node1")
+        expect(deserializedNode1).to.be.instanceof(NodeBase)
+        const valueManager2 = (deserializedNode1 as NodeBase).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
+        expect(valueManager2).to.be.instanceof(OptionalSingleReferenceValueManager)
+        const reference_0_1ValueManager2 = valueManager2 as OptionalSingleReferenceValueManager<LinkTestConcept>
+        expect(reference_0_1ValueManager2.getDirectly()).to.equal(deserialization.idMapping.fromId("node2"))
+        expect(reference_0_1ValueManager2.getResolveInfoDirectly()).to.equal("bar")
+    })
+
+    const checkWithUnresolvedReference = (targetId: string | undefined, resolveInfo: ResolveInfo) => {
         const node1 = LinkTestConcept.create("node1")
         const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
         expect(valueManager1).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager1 = valueManager1 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager1.getDirectly()).to.be.undefined
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.be.undefined
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.be.undefined
 
         const unresolvedReference1 = new UnresolvedReference(targetId, resolveInfo)
-        reference_0_1ValueManager1.addDirectly(unresolvedReference1)
+        reference_0_1ValueManager1.addDirectly(unresolvedReference1, resolveInfo)
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(unresolvedReference1)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal(resolveInfo)
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal(resolveInfo)
 
         const chunk = serializeNodeBases([node1])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -227,14 +383,14 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(serializedNode1?.references[0]).to.deep.equal({
             reference: metaPointerForFeature(testLanguageBase.LinkTestConcept_reference_0_1),
             targets: [
-                { reference: targetId ?? null, resolveInfo: resolveInfo ?? null } as LionWebJsonReferenceTarget // (coerce)
+                { reference: targetId ?? null, resolveInfo: resolveInfo } as LionWebJsonReferenceTarget // (coerce)
             ]
         } satisfies LionWebJsonReference)
 
         const problemReporter = new AccumulatingProblemReporter()
         const deserialization = nodeBaseDetailedDeserializerWith({ languageBases: [testLanguageBase], problemReporter })(chunk)
         expect(problemReporter.allProblems).to.deep.equal([
-            `couldn't resolve the target with id="${targetId ?? null}" (and resolveInfo="${resolveInfo ?? null}") of a "reference_0_1" reference on the node with id=node1`
+            `couldn't resolve the target with id="${targetId ?? null}" (and resolveInfo="${resolveInfo}") of a "reference_0_1" reference on the node with id=node1`
         ])
         const deserializedNode1 = deserialization.idMapping.fromId("node1")
         expect(deserializedNode1).to.not.be.undefined
@@ -245,7 +401,7 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(reference_0_1ValueManager2.getDirectly()).to.be.instanceof(UnresolvedReference)
         const unresolvedReference2 = reference_0_1ValueManager1.getDirectly()
         expect(unresolvedReference2).to.deep.equal(unresolvedReference1)
-        expect(reference_0_1ValueManager2.getResolveInfo()).to.equal(resolveInfo)
+        expect(reference_0_1ValueManager2.getResolveInfoDirectly()).to.equal(resolveInfo)
 
     }
 
@@ -258,7 +414,7 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
     })
 
     it("with an unresolved reference (with only resolveInfo set)", () => {
-        checkWithUnresolvedReference("node2", undefined)
+        checkWithUnresolvedReference("node2", null)
     })
 
     // (UnresolvedReference needs at least one of targetId and resolveInfo ==> no 4th case)
@@ -269,16 +425,90 @@ describe("storing of resolveInfo on a [0..1] reference works, including serializ
         expect(valueManager1).to.be.instanceof(OptionalSingleReferenceValueManager)
         const reference_0_1ValueManager1 = valueManager1 as OptionalSingleReferenceValueManager<LinkTestConcept>
         expect(reference_0_1ValueManager1.getDirectly()).to.be.undefined
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.be.undefined
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.be.undefined
 
         reference_0_1ValueManager1.addDirectly(referenceToSet, "foo")
         expect(reference_0_1ValueManager1.getDirectly()).to.equal(referenceToSet)
-        expect(reference_0_1ValueManager1.getResolveInfo()).to.equal("foo")
+        expect(reference_0_1ValueManager1.getResolveInfoDirectly()).to.equal("foo")
 
         const chunk = serializeNodeBases([node1])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
         expect(serializedNode1).to.not.be.undefined
         expect(serializedNode1?.references).to.deep.equal([])
+    })
+
+})
+
+
+describe("the (target, resolveInfo) invariant on a [0..1] reference value manager", () => {
+
+    const valueManagerOf = (node: LinkTestConcept) => {
+        const valueManager = node.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
+        expect(valueManager).to.be.instanceof(OptionalSingleReferenceValueManager)
+        return valueManager as OptionalSingleReferenceValueManager<LinkTestConcept>
+    }
+
+    it("setDirectly accepts an unresolved reference when the given resolveInfo equals its own resolveInfo", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+        const unresolved = new UnresolvedReference("target-id", "ri")
+
+        valueManager.setDirectly(unresolved, "ri")
+
+        expect(valueManager.getDirectly()).to.equal(unresolved)
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
+    })
+
+    it("setDirectly throws on an unresolved reference with a differing resolveInfo, leaving the reference unset", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        expect(() => valueManager.setDirectly(new UnresolvedReference("target-id", "ri"), "other")).to.throw(
+            `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.isSet()).to.be.false
+        expect(valueManager.getDirectly()).to.be.undefined
+        expect(valueManager.getResolveInfoDirectly()).to.be.undefined
+    })
+
+    it("addDirectly throws on an unresolved reference with a differing resolveInfo", () => {
+        const valueManager = valueManagerOf(LinkTestConcept.create("node"))
+
+        expect(() => valueManager.addDirectly(new UnresolvedReference("target-id", "ri"), null)).to.throw(
+            `expected resolveInfo="null" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.isSet()).to.be.false
+    })
+
+    it("set throws on an unresolved reference with a differing resolveInfo, without emitting a delta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        const valueManager = valueManagerOf(src)
+
+        // pre-check:
+        expect(deltas.length).to.equal(1)  // (attaching src)
+
+        expect(() => valueManager.set(new UnresolvedReference("target-id", "ri"), "other")).to.throw(
+            `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
+        )
+
+        expect(valueManager.isSet()).to.be.false
+        expect(deltas.length).to.equal(1)  // (no delta emitted)
+    })
+
+    it("set accepts an unresolved reference with a matching resolveInfo, emitting a ReferenceAddedDelta", () => {
+        const [receiveDelta, deltas] = collectingDeltaReceiver()
+        const src = attachedLinkTestConcept("src", receiveDelta)
+        const valueManager = valueManagerOf(src)
+        const unresolved = new UnresolvedReference("target-id", "ri")
+
+        // action+check:
+        valueManager.set(unresolved, "ri")
+
+        expect(valueManager.getDirectly()).to.equal(unresolved)
+        expect(valueManager.getResolveInfoDirectly()).to.equal("ri")
+        expect(deltas.length).to.equal(2)
+        expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_0_1, 0, unresolved, "ri"))
     })
 
 })
