@@ -43,8 +43,8 @@
 
 * **Breaking change!** Clean up the generated APIs w.r.t. move methods — this is [issue #343](https://github.com/LionWeb-io/lionweb-typescript/issues/343):
   * Remove the non-offset-based `moveAnnotation` methods from the `INodeBase` interface and `NodeBase` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
-  * Remove the non-offset-based `move[Directly]` methods from the `MultiContainmentValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
-  * Remove the non-offset-based `move[AndReplaceAt][Directly]` methods from the `AnnotationsValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
+  * Remove the non-offset-based `move[Raw]` methods from the `MultiContainmentValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
+  * Remove the non-offset-based `move[AndReplaceAt][Raw]` methods from the `AnnotationsValueManager` class, and rename the offset-based move methods to drop the `OffsetBased` infix.
 
 * The `fromRefId` method of the `IdMapping` class now returns an appropriate `UnresolvedReference` instance when invoked with a non-`null`, but unmapped ID (instead of a `referenceToSet`).
 
@@ -57,6 +57,9 @@
 Same goes for `PropertyValueManager.property`, `ContainmentValueManager.containment`, and `ReferenceValueManager.reference`.
 
 * The `deepDuplicateWith` function is now aware of the existence of `referenceToSet`, unresolved references, and the persistence of `resolveInfo` on references managed by a `ReferenceValueManager` — see the next section for more information about that.
+
+* Implement [issue #440](https://github.com/LionWeb-io/lionweb-typescript/issues/440):
+  Rename all methods with `Directly` postfixes to have `Raw` postfixes in value managers’ API.
 
 
 ### Rework for `resolveInfo`
@@ -86,27 +89,27 @@ Changes to the reference value managers’ API, many of which are to ensure prop
 
 * In general:
   * Whenever a corresponding pair (reference target, `resolveInfo`) is passed, and the reference target is an `UnresolvedReference` instance, the `resolveInfo` on that instance MUST be equal to the `resolveInfo` given as second argument — otherwise an `Error` will be thrown.
-    This is enforced in `setDirectly`, `addDirectly`, `setAtIndexDirectly`, `insertAtIndexDirectly` — and hence all methods routing through them.
+    This is enforced in `setRaw`, `addRaw`, `setAtIndexRaw`, `insertAtIndexRaw` — and hence all methods routing through them.
   * Any `resolveInfo` argument now has type `ResolveInfo`, has been renamed to `newResolveInfo` where that makes sense, and is required *without a default value* (of `null`).
 * For the `ReferenceValueManager` class:
-  * The `getDirectly` method now returns `SingleRef<RT> | undefined | MultiRef<RT>` — dropping `| undefined` from the multi-valued case.
-  * The `addDirectly` method now has both arguments required, so the first argument was “unwidened” to `SingleRef<RT>`.
+  * The `getRaw` method now returns `SingleRef<RT> | undefined | MultiRef<RT>` — dropping `| undefined` from the multi-valued case.
+  * The `addRaw` method now has both arguments required, so the first argument was “unwidened” to `SingleRef<RT>`.
 * For the `SingleReferenceValueManager` class:
-  * Add a `getResolveInfoDirectly` getter.
-  * The `setDirectly`, `addDirectly`, and `set` methods now all have signature `(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo)`, with all arguments required and without default values.
+  * Add a `getResolveInfoRaw` getter.
+  * The `setRaw`, `addRaw`, and `set` methods now all have signature `(newTarget: SingleRef<RT>, newResolveInfo: ResolveInfo)`, with all arguments required and without default values.
     (The `set` method moved up from its two concrete subclasses.)
-  * Add a `unsetDirectly` method.
-    (The application of a `ReferenceDeletedDelta` on a single-valued reference now invokes `unsetDirectly`.)
+  * Add a `unsetRaw` method.
+    (The application of a `ReferenceDeletedDelta` on a single-valued reference now invokes `unsetRaw`.)
   * Add an abstract `unset` methods that emits a delta on `OptionalSingleReferenceValueManager`, and throws on `RequiredSingleReferenceValueManager` (as a required reference cannot be unset).
   * Add a delta-emitting `setResolveInfo` method.
 * For the `MultiReferenceValueManager` class:
-  * Add a `getResolveInfosDirectly` getter.
-  * The `add`, and `addDirectly` methods gain a required `resolveInfo` argument of type `ResolveInfo`.
-  * The `insertAtIndex`, and `insertAtIndexDirectly` methods gain a third, required `resolveInfo` argument of type `ResolveInfo`.
+  * Add a `getResolveInfosRaw` getter.
+  * The `add`, and `addRaw` methods gain a required `resolveInfo` argument of type `ResolveInfo`.
+  * The `insertAtIndex`, and `insertAtIndexRaw` methods gain a third, required `resolveInfo` argument of type `ResolveInfo`.
   * Add a delta-emitting `setAtIndex` method.
   * Add a delta-emitting `setResolveInfoAtIndex` method.
-  * Rename the `replaceAtIndexDirectly` method &rarr; `setAtIndexDirectly`.
-  * Remove the unused `removeDirectly`, and `moveAndReplaceDirectly` methods.
+  * Rename the `replaceAtIndexRaw` method &rarr; `setAtIndexRaw`.
+  * Remove the unused `removeRaw`, and `moveAndReplaceRaw` methods.
 * Fix a bug in the `remove` method of the `OptionalMultiReferenceValueManager` class.
 
 

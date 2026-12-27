@@ -37,11 +37,11 @@ export abstract class PropertyValueManager<PT> extends FeatureValueManager<Prope
         return this.feature
     }
 
-    getDirectly(): PT | undefined {
+    getRaw(): PT | undefined {
         return this.observableValue.get()
     }
 
-    @action setDirectly(newValue: PT | undefined) {
+    @action setRaw(newValue: PT | undefined) {
         this.observableValue.set(newValue)
     }
 
@@ -60,7 +60,7 @@ export class RequiredPropertyValueManager<PT> extends PropertyValueManager<PT> {
     }
 
     get(): PT {
-        const value = this.getDirectly()
+        const value = this.getRaw()
         if (value === undefined) {
             this.throwOnReadOfUnset()
         }
@@ -68,11 +68,11 @@ export class RequiredPropertyValueManager<PT> extends PropertyValueManager<PT> {
     }
 
     @action set(newValue: PT) {
-        const oldValue = this.getDirectly()
+        const oldValue = this.getRaw()
         if (oldValue === newValue) {
             return
         }
-        this.setDirectly(newValue)
+        this.setRaw(newValue)
         if (oldValue === undefined) {
             if (newValue === undefined) {
                 // (doesn't happen)
@@ -99,25 +99,25 @@ export class OptionalPropertyValueManager<PT> extends PropertyValueManager<PT> {
     }
 
     get(): PT | undefined {
-        return this.getDirectly()
+        return this.getRaw()
     }
 
     @action set(newValue: PT | undefined) {
-        const oldValue = this.getDirectly()
+        const oldValue = this.getRaw()
         if (oldValue === undefined) {
             if (newValue === undefined) {
                 // do nothing
             } else {
-                this.setDirectly(newValue)
+                this.setRaw(newValue)
                 this.emitDelta(() => new PropertyAddedDelta(this.container, this.property, newValue))
             }
         } else {
             if (newValue === undefined) {
-                this.setDirectly(undefined)
+                this.setRaw(undefined)
                 this.emitDelta(() => new PropertyDeletedDelta(this.container, this.property, oldValue))
             } else {
                 if (oldValue !== newValue) {
-                    this.setDirectly(newValue)
+                    this.setRaw(newValue)
                     this.emitDelta(() => new PropertyChangedDelta(this.container, this.property, oldValue, newValue))
                 } else {
                     // do nothing

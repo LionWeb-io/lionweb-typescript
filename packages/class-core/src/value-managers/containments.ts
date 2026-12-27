@@ -45,14 +45,14 @@ export abstract class ContainmentValueManager<CT extends INodeBase> extends Feat
         return this.feature
     }
 
-    abstract getDirectly(): CT | undefined | (CT | undefined)[]
+    abstract getRaw(): CT | undefined | (CT | undefined)[]
 
     /**
      * Adds the given child to the containment.
      * For a single-valued containment, this assumes that it contained no child before,
      * or else it throws.
      */
-    abstract addDirectly(newChild: CT): void
+    abstract addRaw(newChild: CT): void
 
 }
 
@@ -66,7 +66,7 @@ export abstract class SingleContainmentValueManager<CT extends INodeBase> extend
 
     private readonly child = observable.box<CT | undefined>(undefined, {deep: false})
 
-    getDirectly(): CT | undefined {
+    getRaw(): CT | undefined {
         return this.child.get()
     }
 
@@ -74,15 +74,15 @@ export abstract class SingleContainmentValueManager<CT extends INodeBase> extend
         return this.child.get() !== undefined
     }
 
-    @action setDirectly(newChild: CT | undefined) {
+    @action setRaw(newChild: CT | undefined) {
         this.child.set(newChild)
     }
 
-    @action addDirectly(newChild: CT) {
-        const oldChild = this.getDirectly()
+    @action addRaw(newChild: CT) {
+        const oldChild = this.getRaw()
         if (oldChild !== undefined) {
             if (oldChild !== newChild) {
-                throw new Error(`replacing a child using addDirectly on a value manager for a single-valued containment isn't allowed`)
+                throw new Error(`replacing a child using addRaw on a value manager for a single-valued containment isn't allowed`)
             }
             // Note: adding the same child again (idempotently) is OK, regardless of whether the serialization format specification allows this at all.
             return
@@ -91,7 +91,7 @@ export abstract class SingleContainmentValueManager<CT extends INodeBase> extend
     }
 
     protected setInternal(newChild: CT | undefined) {
-        const oldChild = this.getDirectly()    // (oldChild is contained by this.container through this.containment)
+        const oldChild = this.getRaw()    // (oldChild is contained by this.container through this.containment)
         if (oldChild === undefined) {
             if (newChild === undefined) {
                 // do nothing: nothing's changed
@@ -112,14 +112,14 @@ export abstract class SingleContainmentValueManager<CT extends INodeBase> extend
                         this.emitDelta(() => new ChildMovedFromContainmentInOtherParentDelta(oldParent, oldContainment, oldIndex, this.container, this.containment, 0, newChild))
                     }
                 }
-                this.setDirectly(newChild)
+                this.setRaw(newChild)
                 newChild.attachTo(this.container, this.feature)
             }
         } else {
             if (newChild === undefined) {
                 if (this.containment.optional) {
                     oldChild.detach()
-                    this.setDirectly(undefined)
+                    this.setRaw(undefined)
                     this.emitDelta(() => new ChildDeletedDelta(this.container, this.containment, 0, oldChild))
                 } else {
                     this.throwOnUnset()
@@ -129,7 +129,7 @@ export abstract class SingleContainmentValueManager<CT extends INodeBase> extend
                     // do nothing: nothing's changed
                 } else {
                     oldChild.detach()
-                    this.setDirectly(newChild)
+                    this.setRaw(newChild)
                     if (newChild.parent === undefined) {
                         // newChild is unattached:
                         newChild.attachTo(this.container, this.feature)
@@ -155,7 +155,7 @@ export abstract class SingleContainmentValueManager<CT extends INodeBase> extend
     }
 
     @action replaceWith(movedChild: CT) {
-        const replacedChild = this.getDirectly()
+        const replacedChild = this.getRaw()
         if (replacedChild === undefined) {
             // not a proper replace, but an add-set => delegate to regular setter (— unfortunately, through necessarily “unfolding the hierarchy”):
             if (this instanceof OptionalSingleContainmentValueManager) {
@@ -183,7 +183,7 @@ export abstract class SingleContainmentValueManager<CT extends INodeBase> extend
                         this.emitDelta(() => new ChildMovedAndReplacedFromContainmentInOtherParentDelta(this.container, this.containment, 0, movedChild, movedChild.parent!, movedChild.containment!, oldIndex, replacedChild))
                     }
                 }
-                this.setDirectly(movedChild)
+                this.setRaw(movedChild)
                 movedChild.attachTo(this.container, this.containment)
                 replacedChild.detach()
             }
@@ -201,7 +201,7 @@ export class OptionalSingleContainmentValueManager<CT extends INodeBase> extends
     }
 
     get(): CT | undefined {
-        return this.getDirectly()
+        return this.getRaw()
     }
 
     @action set(newChild: CT | undefined) {
@@ -219,7 +219,7 @@ export class RequiredSingleContainmentValueManager<CT extends INodeBase> extends
     }
 
     get(): CT {
-        const child = this.getDirectly()
+        const child = this.getRaw()
         if (child === undefined) {
             this.throwOnReadOfUnset()
         }
@@ -242,60 +242,60 @@ export abstract class MultiContainmentValueManager<CT extends INodeBase> extends
 
     private readonly children = observable.array<CT>([], {deep: false})
 
-    getDirectly(): CT[] {
+    getRaw(): CT[] {
         return this.children
     }
 
     get(): CT[] {
-        return this.getDirectly().slice()
+        return this.getRaw().slice()
     }
 
     isSet(): boolean {
         return this.children.length > 0
     }
 
-    @action addDirectly(newChild: CT) {
+    @action addRaw(newChild: CT) {
         this.children.push(newChild)
     }
 
     @action add(newChild: CT): void {
-        this.insertAtIndex(newChild, this.getDirectly().length)
+        this.insertAtIndex(newChild, this.getRaw().length)
     }
 
-    @action insertAtIndexDirectly(newChild: CT, index: number) {
+    @action insertAtIndexRaw(newChild: CT, index: number) {
         checkIndex(index, this.children.length, true)
         this.children.splice(index, 0, newChild)
     }
 
     @action insertAtIndex(newChild: CT, newIndex: number) {
         if (newChild.parent === undefined) {
-            this.insertAtIndexDirectly(newChild, newIndex)
+            this.insertAtIndexRaw(newChild, newIndex)
             newChild.attachTo(this.container, this.containment)
             this.emitDelta(() => new ChildAddedDelta(this.container, this.containment, newIndex, newChild))
         } else {
             if (newChild.parent === this.container) {
                 if (newChild.containment === this.containment) {
                     const oldIndex = this.children.indexOf(newChild)
-                    this.moveDirectly(oldIndex, newIndex - oldIndex)
+                    this.moveRaw(oldIndex, newIndex - oldIndex)
                     this.emitDelta(() => new ChildMovedInSameContainmentInSameParentDelta(this.container, this.containment, oldIndex, newIndex - oldIndex, newChild))
                 } else {
                     const oldIndex = removeFromContainment(newChild)
                     checkIndex(newIndex, this.children.length, true)
-                    this.insertAtIndexDirectly(newChild, newIndex)
+                    this.insertAtIndexRaw(newChild, newIndex)
                     this.emitDelta(() => new ChildMovedFromOtherContainmentInSameParentDelta(this.container, newChild.containment!, oldIndex, newChild, this.containment, newIndex))
                     newChild.attachTo(this.container, this.containment)
                 }
             } else {
                 const oldIndex = removeFromContainment(newChild)
-                this.insertAtIndexDirectly(newChild, newIndex)
+                this.insertAtIndexRaw(newChild, newIndex)
                 this.emitDelta(() => new ChildMovedFromContainmentInOtherParentDelta(newChild.parent!, newChild.containment!, oldIndex, this.container, this.containment, newIndex, newChild))
                 newChild.attachTo(this.container, this.containment)
             }
         }
     }
 
-    @action removeDirectly(childToRemove: CT): number {
-        const children = this.getDirectly()
+    @action removeRaw(childToRemove: CT): number {
+        const children = this.getRaw()
         const index = children.indexOf(childToRemove)
         if (index > -1) {
             children.splice(index, 1)
@@ -304,9 +304,9 @@ export abstract class MultiContainmentValueManager<CT extends INodeBase> extends
         return -1
     }
 
-    @action removeAtIndexDirectly(index: number) {
+    @action removeAtIndexRaw(index: number) {
         checkIndex(index, this.children.length, false)
-        this.getDirectly().splice(index, 1)
+        this.getRaw().splice(index, 1)
     }
 
     @action replaceAtIndex(movedChild: CT, newIndex: number) {
@@ -336,7 +336,7 @@ export abstract class MultiContainmentValueManager<CT extends INodeBase> extends
                 this.children.splice(newIndex, 1, movedChild)
                     // now, movedChild *may* appear twice in this.children in the ChildMovedAndReplacedInSameContainmentInSameParentDelta case => only remove replacedChild afterwards
                 if (oldValueManager instanceof SingleContainmentValueManager) {
-                    oldValueManager.setDirectly(undefined)
+                    oldValueManager.setRaw(undefined)
                 } else {
                     (oldValueManager as MultiContainmentValueManager<INodeBase>).children.splice(oldIndex, 1)
                 }
@@ -350,7 +350,7 @@ export abstract class MultiContainmentValueManager<CT extends INodeBase> extends
     /**
      * @return the moved child, or `undefined` if `indexOffset` = 0.
      */
-    @action moveDirectly(oldIndex: number, indexOffset: number): INodeBase | undefined {
+    @action moveRaw(oldIndex: number, indexOffset: number): INodeBase | undefined {
         if (indexOffset === 0) {
             return undefined
         }
@@ -359,7 +359,7 @@ export abstract class MultiContainmentValueManager<CT extends INodeBase> extends
     }
 
     @action move(oldIndex: number, indexOffset: number) {
-        const child = this.moveDirectly(oldIndex, indexOffset)
+        const child = this.moveRaw(oldIndex, indexOffset)
         if (child !== undefined) {
             this.emitDelta(() => new ChildMovedInSameContainmentInSameParentDelta(this.container, this.containment, oldIndex, indexOffset, child))
         }
@@ -369,7 +369,7 @@ export abstract class MultiContainmentValueManager<CT extends INodeBase> extends
     /**
      * @return a tuple with the (moved, replaced) children, or `undefined` if `indexOffset` = 0.
      */
-    @action moveAndReplaceDirectly(oldIndex: number, indexOffset: number): [movedChild: INodeBase, replacedChild: INodeBase] | undefined {
+    @action moveAndReplaceRaw(oldIndex: number, indexOffset: number): [movedChild: INodeBase, replacedChild: INodeBase] | undefined {
         if (indexOffset === 0) {
             return undefined
         }
@@ -379,7 +379,7 @@ export abstract class MultiContainmentValueManager<CT extends INodeBase> extends
     }
 
     @action moveAndReplace(oldIndex: number, indexOffset: number) {
-        const participants = this.moveAndReplaceDirectly(oldIndex, indexOffset)
+        const participants = this.moveAndReplaceRaw(oldIndex, indexOffset)
         if (participants !== undefined) {
             const [movedChild, replacedChild] = participants
             this.emitDelta(() => new ChildMovedAndReplacedInSameContainmentInSameParentDelta(this.container, this.containment, oldIndex, indexOffset, movedChild, replacedChild))
@@ -397,7 +397,7 @@ export class OptionalMultiContainmentValueManager<CT extends INodeBase> extends 
     }
 
     @action remove(childToRemove: CT) {
-        const children = this.getDirectly()
+        const children = this.getRaw()
         const index = children.indexOf(childToRemove)
         if (index > -1) {
             children.splice(index, 1)
@@ -417,7 +417,7 @@ export class RequiredMultiContainmentValueManager<CT extends INodeBase> extends 
     }
 
     get(): CT[] {
-        const children = this.getDirectly()
+        const children = this.getRaw()
         if (children.length === 0) {
             this.throwOnReadOfUnset()
         }
@@ -425,7 +425,7 @@ export class RequiredMultiContainmentValueManager<CT extends INodeBase> extends 
     }
 
     @action remove(childToRemove: CT) {
-        const children = this.getDirectly()
+        const children = this.getRaw()
         const index = children.indexOf(childToRemove)
         if (index > -1) {
             if (children.length === 1) {
@@ -454,10 +454,10 @@ const removeFromContainment = (child: INodeBase): number => {
     }
     const valueManager = child.parent.getContainmentValueManager(child.containment)
     if (valueManager instanceof SingleContainmentValueManager) {
-        valueManager.setDirectly(undefined)
+        valueManager.setRaw(undefined)
         return 0
     } else if (valueManager instanceof MultiContainmentValueManager) {
-        return valueManager.removeDirectly(child)
+        return valueManager.removeRaw(child)
     } else {
         throw new Error(`don't know how to remove a child that's contained through a value manager of type ${valueManager.constructor.name}`)
     }

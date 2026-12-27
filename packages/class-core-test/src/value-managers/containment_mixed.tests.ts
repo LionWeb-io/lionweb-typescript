@@ -89,7 +89,7 @@ describe("containment (mixed)", () => {
         expect(topLTC.containment_0_1).to.equal(substitute)
     })
 
-    it(`.addDirectly of a single containment`, () => {
+    it(`.addRaw of a single containment`, () => {
         const newLTC = (id: LionWebId)=>
             LinkTestConcept.create(id)
         const parentLTC = newLTC("parent")
@@ -100,12 +100,12 @@ describe("containment (mixed)", () => {
 
         const valueManager = parentLTC.getContainmentValueManager(testLanguageBase.LinkTestConcept_containment_1)
         expect(valueManager).to.be.instanceof(SingleContainmentValueManager)
-        valueManager.addDirectly(childA)
+        valueManager.addRaw(childA)
         expect(parentLTC.containment_1).to.equal(childA)
-        valueManager.addDirectly(childA)   // (no problem)
+        valueManager.addRaw(childA)   // (no problem)
         expect(() => {
-            valueManager.addDirectly(childB)
-        }).to.throw(/replacing a child using addDirectly on a value manager for a single-valued containment isn't allowed/)
+            valueManager.addRaw(childB)
+        }).to.throw(/replacing a child using addRaw on a value manager for a single-valued containment isn't allowed/)
     })
 
 })

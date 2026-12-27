@@ -39,7 +39,7 @@ describe("resolveInfoFrom", () => {
         const node2 = LinkTestConcept.create("node2")
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
         expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
-        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")
+        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setRaw(node2, "bar")
         expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 })).to.equal("bar")
     })
 
@@ -48,7 +48,7 @@ describe("resolveInfoFrom", () => {
         const node2 = LinkTestConcept.create("node2")
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1)
         expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
-        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")
+        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setRaw(node2, "bar")
         expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_1, index: 0 })).to.equal("bar")
     })
 
@@ -59,8 +59,8 @@ describe("resolveInfoFrom", () => {
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n)
         expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
         const multiValueManager = valueManager as MultiReferenceValueManager<LinkTestConcept>
-        multiValueManager.addDirectly(node2, "bar")
-        multiValueManager.addDirectly(node3, null)  // no resolveInfo stored => null
+        multiValueManager.addRaw(node2, "bar")
+        multiValueManager.addRaw(node3, null)  // no resolveInfo stored => null
         expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 0 })).to.equal("bar")
         expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_0_n, index: 1 })).to.be.null
     })
@@ -70,7 +70,7 @@ describe("resolveInfoFrom", () => {
         const node2 = LinkTestConcept.create("node2")
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)
         expect(valueManager).to.be.instanceof(MultiReferenceValueManager)
-        ;(valueManager as MultiReferenceValueManager<LinkTestConcept>).addDirectly(node2, "bar")
+        ;(valueManager as MultiReferenceValueManager<LinkTestConcept>).addRaw(node2, "bar")
         expect(resolveInfoFrom({ container: node1, link: testLanguageBase.LinkTestConcept_reference_1_n, index: 0 })).to.equal("bar")
     })
 
@@ -90,7 +90,7 @@ describe("nodeBaseResolveInfoDeducer", () => {
         node2.name = "foo"
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1)
         expect(valueManager).to.be.instanceof(SingleReferenceValueManager)
-        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setDirectly(node2, "bar")  // resolveInfo !== "foo" === name of node2
+        ;(valueManager as SingleReferenceValueManager<LinkTestConcept>).setRaw(node2, "bar")  // resolveInfo !== "foo" === name of node2
         expect(nodeBaseResolveInfoDeducer(node2, { container: node1, link: testLanguageBase.LinkTestConcept_reference_0_1, index: 0 })).to.equal("bar")
     })
 
@@ -142,7 +142,7 @@ describe("nodeBaseResolveInfoDeducer", () => {
         }
         const target = new SyntheticNamedNode()
         expect("name" in target).to.be.false  // (so the `"name" in target` branch can't apply, and the last if-statement must)
-        target.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).setDirectly("synthetic-name")
+        target.getPropertyValueManager(LionCore_builtinsBase.INSTANCE.INamed_name).setRaw("synthetic-name")
         expect(nodeBaseResolveInfoDeducer(target, fakeCoordinates)).to.equal("synthetic-name")
     })
 

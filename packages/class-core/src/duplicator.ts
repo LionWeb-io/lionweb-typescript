@@ -76,7 +76,7 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
             const duplicateFeatureValue = (feature: Feature) => {
                 const value = getFeatureValue(node, feature)
                 if (feature instanceof Property) {
-                    duplicatedNode.getPropertyValueManager(feature).setDirectly(value)
+                    duplicatedNode.getPropertyValueManager(feature).setRaw(value)
                 } else if (feature instanceof Link) {
                     if (feature instanceof Containment) {
                         containmentsToDuplicate.push([
@@ -112,7 +112,7 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
             const valueManager = duplicatedNode.getContainmentValueManager(containment)
             for (const id of targetIds) {
                 const nodeToInstall = duplicatedNodesByOriginalId[id]
-                valueManager.addDirectly(nodeToInstall)
+                valueManager.addRaw(nodeToInstall)
                 nodeToInstall.attachTo(duplicatedNode, containment)
             }
         }
@@ -122,12 +122,12 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
             for (let index = 0; index < originalReferenceTargets.length; index++) {
                 const originalReferenceTarget = originalReferenceTargets[index]
                 if (isReferenceToSet(originalReferenceTarget)) {
-                    valueManager.addDirectly(referenceToSet, resolveInfoFrom({ container: originalNode, link: reference, index }) ?? null)
+                    valueManager.addRaw(referenceToSet, resolveInfoFrom({ container: originalNode, link: reference, index }) ?? null)
                 } else if (isUnresolvedReference(originalReferenceTarget)) {
-                    valueManager.addDirectly(new UnresolvedReference(originalReferenceTarget.targetId, originalReferenceTarget.resolveInfo), originalReferenceTarget.resolveInfo)
+                    valueManager.addRaw(new UnresolvedReference(originalReferenceTarget.targetId, originalReferenceTarget.resolveInfo), originalReferenceTarget.resolveInfo)
                 } else {
                     const targetToInstall = duplicatedNodesByOriginalId[originalReferenceTarget.id] ?? originalReferenceTarget
-                    valueManager.addDirectly(targetToInstall, nodeBaseResolveInfoDeducer(targetToInstall, { container: originalNode, link: reference, index }))
+                    valueManager.addRaw(targetToInstall, nodeBaseResolveInfoDeducer(targetToInstall, { container: originalNode, link: reference, index }))
                 }
             }
         }
@@ -136,7 +136,7 @@ export const deepDuplicateWith = (duplicateNode: NodeDuplicator): Duplicator =>
             const valueManager = duplicatedNode.annotationsValueManager
             for (const id of targetIds) {
                 const nodeToInstall = duplicatedNodesByOriginalId[id]
-                valueManager.addDirectly(nodeToInstall)
+                valueManager.addRaw(nodeToInstall)
             }
         }
 

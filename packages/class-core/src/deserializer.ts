@@ -140,7 +140,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                 if (feature === undefined) {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${propertyMetaPointer.key} in ${languageMessage}: feature not found on classifier ${classifierMetaPointer.key} in language (${classifierMetaPointer.language}, ${classifierMetaPointer.version}) - skipping`)
                 } else if (feature instanceof Property) {
-                    node.getPropertyValueManager(feature).setDirectly(value === null ? undefined : propertyValueDeserializer(feature, value))
+                    node.getPropertyValueManager(feature).setRaw(value === null ? undefined : propertyValueDeserializer(feature, value))
                 } else {
                     problemReporter.reportProblem(`can't deserialize value for feature with key ${propertyMetaPointer.key} in ${languageMessage}: feature is not a property - skipping`)
                 }
@@ -193,7 +193,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                 if (nodeToInstall === undefined) {
                     problemReporter.reportProblem(`couldn't resolve the child with id=${childId} of the "${containment.name}" containment feature on the node with id=${node.id}`)
                 } else {
-                    valueManager.addDirectly(nodeToInstall)
+                    valueManager.addRaw(nodeToInstall)
                     nodeToInstall.attachTo(node, containment)
                 }
             }
@@ -223,7 +223,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                         unresolvedReferencesByRefId[refId].push([ resolveInfo, { container: node, link: reference, index } ])
                     }
                 }
-                valueManager.addDirectly(target ?? new UnresolvedReference(refId === null ? undefined : refId, resolveInfo), resolveInfo)
+                valueManager.addRaw(target ?? new UnresolvedReference(refId === null ? undefined : refId, resolveInfo), resolveInfo)
             }
         }
 
@@ -234,7 +234,7 @@ export const nodeBaseDetailedDeserializerWith = (configuration: Omit<NodeBaseSer
                 if (nodeToInstall === undefined) {
                     problemReporter.reportProblem(`couldn't resolve the annotation with id=${annoId} on the node with id=${node.id}`)
                 } else {
-                    valueManager.addDirectly(nodeToInstall)
+                    valueManager.addRaw(nodeToInstall)
                     nodeToInstall.attachTo(node, null)
                 }
             }

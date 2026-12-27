@@ -44,13 +44,13 @@ import {
  */
 export const getFeatureValue = (node: INodeBase, feature: Feature) => {
     if (feature instanceof Property) {
-        return node.getPropertyValueManager(feature).getDirectly()
+        return node.getPropertyValueManager(feature).getRaw()
     }
     if (feature instanceof Containment) {
-        return node.getContainmentValueManager(feature).getDirectly()
+        return node.getContainmentValueManager(feature).getRaw()
     }
     if (feature instanceof Reference) {
-        return node.getReferenceValueManager(feature).getDirectly()
+        return node.getReferenceValueManager(feature).getRaw()
     }
     throw new Error(`unhandled Feature sub type ${feature.constructor.name}`)
 }
@@ -62,12 +62,12 @@ export const getFeatureValue = (node: INodeBase, feature: Feature) => {
 export const resolveInfoFrom = ({ container, link, index }: LinkSettingCoordinates<Reference, INodeBase>) => {
     const valueManager = container.getReferenceValueManager(link)
     if (valueManager instanceof SingleReferenceValueManager) {
-        const resolveInfo = valueManager.getResolveInfoDirectly()
+        const resolveInfo = valueManager.getResolveInfoRaw()
         if (resolveInfo !== undefined) {
             return resolveInfo
         }
     } else if (valueManager instanceof MultiReferenceValueManager) {
-        const retrievedResolveInfo = valueManager.getResolveInfosDirectly()[index]
+        const retrievedResolveInfo = valueManager.getResolveInfosRaw()[index]
         if (retrievedResolveInfo !== undefined) {
             return retrievedResolveInfo
         }
@@ -94,7 +94,7 @@ export const nameOn = (node: Node): string | undefined => {
     }
     if (node instanceof NodeBase) {
         const propertyValueAsStringOrUndefined = (property: Property): (string | undefined) =>
-            (node.getPropertyValueManager(property).getDirectly() as (string | undefined))
+            (node.getPropertyValueManager(property).getRaw() as (string | undefined))
         const allSupertypes = allSuperTypesOf(node.classifier)
         if (allSupertypes.indexOf(LionCore_builtinsBase.INSTANCE.INamed) > -1) {
             return propertyValueAsStringOrUndefined(LionCore_builtinsBase.INSTANCE.INamed_name)
