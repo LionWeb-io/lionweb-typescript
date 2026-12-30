@@ -112,15 +112,15 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 return
             }
             if (delta instanceof PropertyAddedDelta) {
-                lookupNodeFrom(delta.node).getPropertyValueManager(delta.property).setDirectly(delta.value)
+                lookupNodeFrom(delta.node).getPropertyValueManager(delta.property).setRaw(delta.value)
                 return
             }
             if (delta instanceof PropertyDeletedDelta) {
-                lookupNodeFrom(delta.node).getPropertyValueManager(delta.property).setDirectly(undefined)
+                lookupNodeFrom(delta.node).getPropertyValueManager(delta.property).setRaw(undefined)
                 return
             }
             if (delta instanceof PropertyChangedDelta) {
-                lookupNodeFrom(delta.node).getPropertyValueManager(delta.property).setDirectly(delta.newValue)
+                lookupNodeFrom(delta.node).getPropertyValueManager(delta.property).setRaw(delta.newValue)
                 return
             }
             if (delta instanceof ChildAddedDelta) {
@@ -128,9 +128,9 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const valueManager = parent.getContainmentValueManager(delta.containment)
                 const newChild = lookupNodeFrom(delta.newChild)
                 if (delta.containment.multiple) {
-                    (valueManager as MultiContainmentValueManager<INodeBase>).insertAtIndexDirectly(newChild, delta.index)
+                    (valueManager as MultiContainmentValueManager<INodeBase>).insertAtIndexRaw(newChild, delta.index)
                 } else {
-                    (valueManager as SingleContainmentValueManager<INodeBase>).setDirectly(newChild)
+                    (valueManager as SingleContainmentValueManager<INodeBase>).setRaw(newChild)
                 }
                 newChild.attachTo(parent, delta.containment)
                 return
@@ -138,9 +138,9 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
             if (delta instanceof ChildDeletedDelta) {
                 const valueManager = lookupNodeFrom(delta.parent).getContainmentValueManager(delta.containment)
                 if (delta.containment.multiple) {
-                    (valueManager as MultiContainmentValueManager<INodeBase>).removeDirectly(lookupNodeFrom(delta.deletedChild))
+                    (valueManager as MultiContainmentValueManager<INodeBase>).removeRaw(lookupNodeFrom(delta.deletedChild))
                 } else {
-                    (valueManager as SingleContainmentValueManager<INodeBase>).setDirectly(undefined)
+                    (valueManager as SingleContainmentValueManager<INodeBase>).setRaw(undefined)
                 }
                 delta.deletedChild.detach()
                 return
@@ -152,10 +152,10 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const newChild = lookupNodeFrom(delta.newChild)
                 if (delta.containment.multiple) {
                     const multiValueManager = valueManager as MultiContainmentValueManager<INodeBase>
-                    multiValueManager.removeDirectly(replacedChild) // should be at index delta.index
-                    multiValueManager.insertAtIndexDirectly(newChild, delta.index)
+                    multiValueManager.removeRaw(replacedChild) // should be at index delta.index
+                    multiValueManager.insertAtIndexRaw(newChild, delta.index)
                 } else {
-                    (valueManager as SingleContainmentValueManager<INodeBase>).setDirectly(newChild)
+                    (valueManager as SingleContainmentValueManager<INodeBase>).setRaw(newChild)
                 }
                 replacedChild.detach()
                 newChild.attachTo(parent, delta.containment)
@@ -165,16 +165,16 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const oldValueManager = lookupNodeFrom(delta.oldParent).getContainmentValueManager(delta.oldContainment)
                 const movedChild = lookupNodeFrom(delta.movedChild)
                 if (delta.oldContainment.multiple) {
-                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeDirectly(movedChild) // should be at index delta.oldIndex
+                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeRaw(movedChild) // should be at index delta.oldIndex
                 } else {
-                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(undefined)
+                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setRaw(undefined)
                 }
                 const newParent = lookupNodeFrom(delta.newParent)
                 const newValueManager = newParent.getContainmentValueManager(delta.newContainment)
                 if (delta.newContainment.multiple) {
-                    (newValueManager as MultiContainmentValueManager<INodeBase>).insertAtIndexDirectly(movedChild, delta.newIndex)
+                    (newValueManager as MultiContainmentValueManager<INodeBase>).insertAtIndexRaw(movedChild, delta.newIndex)
                 } else {
-                    (newValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(movedChild)
+                    (newValueManager as SingleContainmentValueManager<INodeBase>).setRaw(movedChild)
                 }
                 movedChild.detach()
                 movedChild.attachTo(newParent, delta.newContainment)
@@ -185,40 +185,40 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const oldValueManager = parent.getContainmentValueManager(delta.oldContainment)
                 const movedChild = lookupNodeFrom(delta.movedChild)
                 if (delta.oldContainment.multiple) {
-                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeDirectly(movedChild) // should be at index delta.oldIndex
+                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeRaw(movedChild) // should be at index delta.oldIndex
                 } else {
-                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(undefined)
+                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setRaw(undefined)
                 }
                 const newValueManager = parent.getContainmentValueManager(delta.newContainment)
                 if (delta.newContainment.multiple) {
-                    (newValueManager as MultiContainmentValueManager<INodeBase>).insertAtIndexDirectly(movedChild, delta.newIndex)
+                    (newValueManager as MultiContainmentValueManager<INodeBase>).insertAtIndexRaw(movedChild, delta.newIndex)
                 } else {
-                    (newValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(movedChild)
+                    (newValueManager as SingleContainmentValueManager<INodeBase>).setRaw(movedChild)
                 }
                 return
             }
             if (delta instanceof ChildMovedInSameContainmentInSameParentDelta) {
                 const valueManager = lookupNodeFrom(delta.parent).getContainmentValueManager(delta.containment) as MultiContainmentValueManager<INodeBase>
-                valueManager.moveDirectly(delta.oldIndex, delta.indexOffset)
+                valueManager.moveRaw(delta.oldIndex, delta.indexOffset)
                 return
             }
             if (delta instanceof ChildMovedAndReplacedFromContainmentInOtherParentDelta) {
                 const oldValueManager = delta.oldParent.getContainmentValueManager(delta.oldContainment)
                 const movedChild = lookupNodeFrom(delta.movedChild)
                 if (delta.oldContainment.multiple) {
-                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeDirectly(movedChild) // should be at index delta.oldIndex
+                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeRaw(movedChild) // should be at index delta.oldIndex
                 } else {
-                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(undefined)
+                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setRaw(undefined)
                 }
                 const newParent = lookupNodeFrom(delta.newParent)
                 const newValueManager = newParent.getContainmentValueManager(delta.newContainment)
                 if (delta.newContainment.multiple) {
                     const valueManager = newValueManager as MultiContainmentValueManager<INodeBase>
-                    valueManager.removeAtIndexDirectly(delta.newIndex)
-                    valueManager.insertAtIndexDirectly(movedChild, delta.newIndex)
+                    valueManager.removeAtIndexRaw(delta.newIndex)
+                    valueManager.insertAtIndexRaw(movedChild, delta.newIndex)
                     // TODO  make separate API for this?
                 } else {
-                    (newValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(movedChild)
+                    (newValueManager as SingleContainmentValueManager<INodeBase>).setRaw(movedChild)
                 }
                 movedChild.detach()
                 movedChild.attachTo(newParent, delta.newContainment)
@@ -228,25 +228,25 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const oldValueManager = delta.parent.getContainmentValueManager(delta.oldContainment)
                 const movedChild = lookupNodeFrom(delta.movedChild)
                 if (delta.oldContainment.multiple) {
-                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeDirectly(movedChild) // should be at index delta.oldIndex
+                    (oldValueManager as MultiContainmentValueManager<INodeBase>).removeRaw(movedChild) // should be at index delta.oldIndex
                 } else {
-                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(undefined)
+                    (oldValueManager as SingleContainmentValueManager<INodeBase>).setRaw(undefined)
                 }
                 const newValueManager = delta.parent.getContainmentValueManager(delta.newContainment)
                 if (delta.newContainment.multiple) {
                     const valueManager = newValueManager as MultiContainmentValueManager<INodeBase>
-                    valueManager.removeAtIndexDirectly(delta.newIndex) // should be delta.replacedChild
-                    valueManager.insertAtIndexDirectly(movedChild, delta.newIndex)
+                    valueManager.removeAtIndexRaw(delta.newIndex) // should be delta.replacedChild
+                    valueManager.insertAtIndexRaw(movedChild, delta.newIndex)
                     // TODO  make separate API for this?
                 } else {
-                    (newValueManager as SingleContainmentValueManager<INodeBase>).setDirectly(movedChild)
+                    (newValueManager as SingleContainmentValueManager<INodeBase>).setRaw(movedChild)
                 }
                 return
             }
             if (delta instanceof ChildMovedAndReplacedInSameContainmentInSameParentDelta) {
                 const valueManager = delta.parent.getContainmentValueManager(delta.containment)
                 if (delta.containment.multiple) {
-                    (valueManager as MultiContainmentValueManager<INodeBase>).moveAndReplaceDirectly(delta.oldIndex, delta.indexOffset)
+                    (valueManager as MultiContainmentValueManager<INodeBase>).moveAndReplaceRaw(delta.oldIndex, delta.indexOffset)
                 } else {
                     // shouldn’t happen: can’t move+replace with <= 1 children
                 }
@@ -254,62 +254,62 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
             }
             if (delta instanceof AnnotationAddedDelta) {
                 const parent = lookupNodeFrom(delta.parent)
-                parent.annotationsValueManager.insertAtIndexDirectly(delta.newAnnotation, delta.index)
+                parent.annotationsValueManager.insertAtIndexRaw(delta.newAnnotation, delta.index)
                 delta.newAnnotation.attachTo(parent, null)
                 return
             }
             if (delta instanceof AnnotationDeletedDelta) {
-                lookupNodeFrom(delta.parent).annotationsValueManager.removeDirectly(delta.deletedAnnotation)    // should be at index delta.index
+                lookupNodeFrom(delta.parent).annotationsValueManager.removeRaw(delta.deletedAnnotation)    // should be at index delta.index
                 delta.deletedAnnotation.detach()
                 return
             }
             if (delta instanceof AnnotationReplacedDelta) {
                 const parent = lookupNodeFrom(delta.parent)
                 const valueManager = parent.annotationsValueManager
-                valueManager.removeDirectly(delta.replacedAnnotation)  // should be at index delta.index
+                valueManager.removeRaw(delta.replacedAnnotation)  // should be at index delta.index
                 delta.replacedAnnotation.detach()
-                valueManager.insertAtIndexDirectly(delta.newAnnotation, delta.index)
+                valueManager.insertAtIndexRaw(delta.newAnnotation, delta.index)
                 delta.newAnnotation.attachTo(parent, null)
                 return
             }
             if (delta instanceof AnnotationMovedFromOtherParentDelta) {
                 const movedAnnotation = lookupNodeFrom(delta.movedAnnotation)
-                lookupNodeFrom(delta.oldParent).annotationsValueManager.removeDirectly(movedAnnotation)  // should be at index delta.index
+                lookupNodeFrom(delta.oldParent).annotationsValueManager.removeRaw(movedAnnotation)  // should be at index delta.index
                 movedAnnotation.detach()
                 const newParent = lookupNodeFrom(delta.newParent)
-                newParent.annotationsValueManager.insertAtIndexDirectly(delta.movedAnnotation, delta.newIndex)
+                newParent.annotationsValueManager.insertAtIndexRaw(delta.movedAnnotation, delta.newIndex)
                 movedAnnotation.attachTo(newParent, null)
                 return
             }
             if (delta instanceof AnnotationMovedInSameParentDelta) {
                 const valueManager = lookupNodeFrom(delta.parent).annotationsValueManager
-                valueManager.moveDirectly(delta.oldIndex, delta.indexOffset)
+                valueManager.moveRaw(delta.oldIndex, delta.indexOffset)
                 return
             }
             if (delta instanceof AnnotationMovedAndReplacedFromOtherParentDelta) {
                 const movedAnnotation = lookupNodeFrom(delta.movedAnnotation)
-                lookupNodeFrom(delta.oldParent).annotationsValueManager.removeDirectly(delta.movedAnnotation)  // should be at index delta.index
+                lookupNodeFrom(delta.oldParent).annotationsValueManager.removeRaw(delta.movedAnnotation)  // should be at index delta.index
                 delta.movedAnnotation.detach()
                 const newParent = lookupNodeFrom(delta.newParent)
                 const newValueManager = newParent.annotationsValueManager
-                newValueManager.removeDirectly(delta.replacedAnnotation)
+                newValueManager.removeRaw(delta.replacedAnnotation)
                 delta.replacedAnnotation.detach()
-                newValueManager.insertAtIndexDirectly(movedAnnotation, delta.newIndex)
+                newValueManager.insertAtIndexRaw(movedAnnotation, delta.newIndex)
                 movedAnnotation.attachTo(newParent, null)
                 return
             }
             if (delta instanceof AnnotationMovedAndReplacedInSameParentDelta) {
                 const valueManager = lookupNodeFrom(delta.parent).annotationsValueManager
-                valueManager.moveAndReplaceDirectly(delta.oldIndex, delta.indexOffset)
+                valueManager.moveAndReplaceRaw(delta.oldIndex, delta.indexOffset)
                 return
             }
             if (delta instanceof ReferenceAddedDelta) {
                 const valueManager = lookupNodeFrom(delta.parent).getReferenceValueManager(delta.reference)
                 const newTarget = lookupNodeRefFrom(delta.newReference)
                 if (delta.reference.multiple) {
-                    (valueManager as MultiReferenceValueManager<Node>).insertAtIndexDirectly(newTarget, delta.index, delta.newResolveInfo)
+                    (valueManager as MultiReferenceValueManager<Node>).insertAtIndexRaw(newTarget, delta.index, delta.newResolveInfo)
                 } else {
-                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(newTarget, delta.newResolveInfo)
+                    (valueManager as SingleReferenceValueManager<Node>).setRaw(newTarget, delta.newResolveInfo)
                 }
                 return
             }
@@ -317,12 +317,12 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const valueManager = lookupNodeFrom(delta.parent).getReferenceValueManager(delta.reference)
                 if (delta.reference.multiple) {
                     const multiValueManager = valueManager as MultiReferenceValueManager<Node>
-                    if (multiValueManager.getDirectly()[delta.index] !== delta.deletedReference) {
+                    if (multiValueManager.getRaw()[delta.index] !== delta.deletedReference) {
                         throw new Error(`index ${delta.index} doesn’t match deleted reference`)
                     }
-                    multiValueManager.removeAtIndexDirectly(delta.index)
+                    multiValueManager.removeAtIndexRaw(delta.index)
                 } else {
-                    (valueManager as SingleReferenceValueManager<Node>).unsetDirectly()
+                    (valueManager as SingleReferenceValueManager<Node>).unsetRaw()
                 }
                 return
             }
@@ -331,10 +331,10 @@ const deltaApplier = (idMapping?: IdMapping, updatablePartitions?: () => INodeBa
                 const newTarget = lookupNodeRefFrom(delta.newReference)
                 if (delta.reference.multiple) {
                     const multiValueManager = valueManager as MultiReferenceValueManager<Node>
-                    multiValueManager.removeAtIndexDirectly(delta.index) // should be delta.oldTarget
-                    multiValueManager.insertAtIndexDirectly(newTarget, delta.index, delta.newResolveInfo)
+                    multiValueManager.removeAtIndexRaw(delta.index) // should be delta.oldTarget
+                    multiValueManager.insertAtIndexRaw(newTarget, delta.index, delta.newResolveInfo)
                 } else {
-                    (valueManager as SingleReferenceValueManager<Node>).setDirectly(newTarget, delta.newResolveInfo)
+                    (valueManager as SingleReferenceValueManager<Node>).setRaw(newTarget, delta.newResolveInfo)
                 }
                 return
             }

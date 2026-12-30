@@ -1,0 +1,64 @@
+@startuml
+
+hide empty members
+
+package "base" {
+    abstract class ValueManager
+    abstract class "FeatureValueManager<FT extends Feature>" as FeatureValueManager
+}
+
+package "annotations" {
+    class AnnotationsValueManager
+}
+
+package "containments" {
+    abstract class "ContainmentValueManager<CT extends INodeBase>" as ContainmentValueManager
+    abstract class "SingleContainmentValueManager<CT>" as SingleContainmentValueManager
+    abstract class "MultiContainmentValueManager<CT>" as MultiContainmentValueManager
+    class "OptionalSingleContainmentValueManager<CT>" as OptionalSingleContainmentValueManager
+    class "RequiredSingleContainmentValueManager<CT>" as RequiredSingleContainmentValueManager
+    class "OptionalMultiContainmentValueManager<CT>" as OptionalMultiContainmentValueManager
+    class "RequiredMultiContainmentValueManager<CT>" as RequiredMultiContainmentValueManager
+}
+
+package "properties" {
+    abstract class "PropertyValueManager<PT>" as PropertyValueManager
+    class "OptionalPropertyValueManager<PT>" as OptionalPropertyValueManager
+    class "RequiredPropertyValueManager<PT>" as RequiredPropertyValueManager
+}
+
+package "references" {
+    abstract class "ReferenceValueManager<RT extends Node>" as ReferenceValueManager
+    abstract class "SingleReferenceValueManager<RT>" as SingleReferenceValueManager
+    abstract class "MultiReferenceValueManager<RT>" as MultiReferenceValueManager
+    class "OptionalSingleReferenceValueManager<RT>" as OptionalSingleReferenceValueManager
+    class "RequiredSingleReferenceValueManager<RT>" as RequiredSingleReferenceValueManager
+    class "OptionalMultiReferenceValueManager<RT>" as OptionalMultiReferenceValueManager
+    class "RequiredMultiReferenceValueManager<RT>" as RequiredMultiReferenceValueManager
+}
+
+ValueManager <|-- FeatureValueManager
+ValueManager <|-- AnnotationsValueManager
+
+FeatureValueManager <|-- ContainmentValueManager
+FeatureValueManager <|-- PropertyValueManager
+FeatureValueManager <|-- ReferenceValueManager
+
+ContainmentValueManager <|-- SingleContainmentValueManager
+ContainmentValueManager <|-- MultiContainmentValueManager
+SingleContainmentValueManager <|-- OptionalSingleContainmentValueManager
+SingleContainmentValueManager <|-- RequiredSingleContainmentValueManager
+MultiContainmentValueManager <|-- OptionalMultiContainmentValueManager
+MultiContainmentValueManager <|-- RequiredMultiContainmentValueManager
+
+PropertyValueManager <|-- OptionalPropertyValueManager
+PropertyValueManager <|-- RequiredPropertyValueManager
+
+ReferenceValueManager <|-- SingleReferenceValueManager
+ReferenceValueManager <|-- MultiReferenceValueManager
+SingleReferenceValueManager <|-- OptionalSingleReferenceValueManager
+SingleReferenceValueManager <|-- RequiredSingleReferenceValueManager
+MultiReferenceValueManager <|-- OptionalMultiReferenceValueManager
+MultiReferenceValueManager <|-- RequiredMultiReferenceValueManager
+
+@enduml

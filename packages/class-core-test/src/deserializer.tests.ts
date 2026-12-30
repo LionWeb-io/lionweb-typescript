@@ -67,10 +67,10 @@ describe("deserializer", () => {
         const link3 = LinkTestConcept.create("link3")
         link3.name = "third"
         const reference_0_1 = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>
-        reference_0_1.setDirectly(link2, "bar")  // resolveInfo !== "second" === name of link2
+        reference_0_1.setRaw(link2, "bar")  // resolveInfo !== "second" === name of link2
         const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        reference_0_n.addDirectly(link2, "second")
-        reference_0_n.addDirectly(link3, "third")
+        reference_0_n.addRaw(link2, "second")
+        reference_0_n.addRaw(link3, "third")
 
         const chunk = serializeNodeBases([link1, link2, link3])
         chunk.nodes = chunk.nodes.filter(({ id }) => id !== "link3")  // => the reference target "link3" becomes unresolvable
@@ -92,7 +92,7 @@ describe("deserializer", () => {
         // the unresolved reference is still installed on the reference value manager, and the resolvable target got resolved:
         const deserializedLink1 = idMapping.fromId("link1") as LinkTestConcept
         const deserializedReference_0_n = deserializedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        const targets = deserializedReference_0_n.getDirectly()
+        const targets = deserializedReference_0_n.getRaw()
         expect(targets[0]).to.equal(idMapping.fromId("link2"))
         expect(isUnresolvedReference(targets[1])).to.be.true
         expect((targets[1] as UnresolvedReference).targetId).to.equal("link3")
@@ -108,9 +108,9 @@ describe("deserializer", () => {
         link3.name = "third"
         // two references to the same (missing) target link3: one multi-valued at index 1, one single-valued:
         const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        reference_0_n.addDirectly(link2, null)
-        reference_0_n.addDirectly(link3, "third")
-        ;(link2.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link3, "fromLink2")
+        reference_0_n.addRaw(link2, null)
+        reference_0_n.addRaw(link3, "third")
+        ;(link2.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setRaw(link3, "fromLink2")
 
         const chunk = serializeNodeBases([link1, link2, link3])
         chunk.nodes = chunk.nodes.filter(({ id }) => id !== "link3")  // => both references to "link3" become unresolvable
@@ -137,7 +137,7 @@ describe("deserializer", () => {
         link1.name = "first"
         const link2 = LinkTestConcept.create("link2")
         link2.name = "second"
-        ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link2, "bar")
+        ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setRaw(link2, "bar")
 
         const chunk = serializeNodeBases([link1, link2])
 
@@ -146,7 +146,7 @@ describe("deserializer", () => {
 
         expect(unresolvedReferencesByRefId).to.deep.equal({})
         expect(problemReporter.allProblems()).to.deep.equal({})
-        expect((idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getDirectly()).to.equal(idMapping.fromId("link2"))
+        expect((idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getRaw()).to.equal(idMapping.fromId("link2"))
     })
 
     it("doesn’t collect reference targets without an ID (reference=null) as unresolved", () => {
@@ -154,7 +154,7 @@ describe("deserializer", () => {
         link1.name = "first"
         const link2 = LinkTestConcept.create("link2")
         link2.name = "second"
-        ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setDirectly(link2, "bar")
+        ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>).setRaw(link2, "bar")
 
         const chunk = serializeNodeBases([link1, link2])
         // replace the resolvable target by an ID-less one that doesn’t correspond to a builtin LionCore node:
@@ -169,7 +169,7 @@ describe("deserializer", () => {
 
         expect(unresolvedReferencesByRefId).to.deep.equal({})  // (there’s no ID to link post-deserialization)
         expect(Object.keys(problemReporter.allProblems()).length).to.equal(1)  // (but a problem was reported)
-        const target = (idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getDirectly()
+        const target = (idMapping.fromId("link1") as LinkTestConcept).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1).getRaw()
         expect(isUnresolvedReference(target as SingleRef<Node> | undefined)).to.be.true
         expect((target as UnresolvedReference).targetId).to.be.undefined
         expect((target as UnresolvedReference).resolveInfo).to.equal("no-such-builtin")

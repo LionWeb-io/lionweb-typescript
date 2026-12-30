@@ -226,30 +226,30 @@ describe("[1..n] reference", () => {
         expect(deltas.length).to.equal(nChildren + 3)
     })
 
-    it("replaceAtIndexDirectly replaces the target and resolveInfo at the given index, without emitting a delta", () => {
+    it("replaceAtIndexRaw replaces the target and resolveInfo at the given index, without emitting a delta", () => {
         const node1 = LinkTestConcept.create("node1")
         const node2 = LinkTestConcept.create("node2")
         const node3 = LinkTestConcept.create("node3")
         const node4 = LinkTestConcept.create("node4")
         expect(node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)).to.be.instanceof(RequiredMultiReferenceValueManager)
         const valueManager = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
-        valueManager.addDirectly(node2, "ri2")  // index = 0
-        valueManager.addDirectly(node3, null)             // index = 1
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri2", null])
+        valueManager.addRaw(node2, "ri2")  // index = 0
+        valueManager.addRaw(node3, null)             // index = 1
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri2", null])
 
         // action:
-        valueManager.setAtIndexDirectly(node4, 1, "ri4")
-        expect(valueManager.getDirectly()[0]).to.equal(node2)
-        expect(valueManager.getDirectly()[1]).to.equal(node4)
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri2", "ri4"])
+        valueManager.setAtIndexRaw(node4, 1, "ri4")
+        expect(valueManager.getRaw()[0]).to.equal(node2)
+        expect(valueManager.getRaw()[1]).to.equal(node4)
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri2", "ri4"])
 
-        expect(() => valueManager.setAtIndexDirectly(node4, 5, null)).to.throw(`the largest valid index for an array with 2 elements is 1, but got: 5`)
+        expect(() => valueManager.setAtIndexRaw(node4, 5, null)).to.throw(`the largest valid index for an array with 2 elements is 1, but got: 5`)
     })
 
 })
 
 
-describe("move and moveDirectly on a [1..n] reference", () => {
+describe("move and moveRaw on a [1..n] reference", () => {
 
     const setup = (nTargets = 4) => {
         const [receiveDelta, deltas] = collectingDeltaReceiver()
@@ -258,21 +258,21 @@ describe("move and moveDirectly on a [1..n] reference", () => {
         const referenceValueManager = parent.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)
         expect(referenceValueManager).to.be.instanceof(RequiredMultiReferenceValueManager)
         const valueManager = referenceValueManager as RequiredMultiReferenceValueManager<LinkTestConcept>
-        targets.forEach((target, i) => valueManager.addDirectly(target, `ri${i}`))
+        targets.forEach((target, i) => valueManager.addRaw(target, `ri${i}`))
         return { receiveDelta, deltas, parent, targets, valueManager }
     }
 
-    describe("moveDirectly", () => {
+    describe("moveRaw", () => {
 
         it("moves a target forward, returns it, preserves its resolveInfo, and emits no delta", () => {
             const { deltas, targets, valueManager } = setup()
             const preDeltaCount = deltas.length
 
-            const moved = valueManager.moveDirectly(1, 3)
+            const moved = valueManager.moveRaw(1, 3)
 
             expect(moved).to.equal(targets[1])
-            expect(valueManager.getDirectly()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
-            expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri0", "ri2", "ri3", "ri1"])
+            expect(valueManager.getRaw()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
+            expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri0", "ri2", "ri3", "ri1"])
             expect(deltas.length).to.equal(preDeltaCount)
         })
 
@@ -280,10 +280,10 @@ describe("move and moveDirectly on a [1..n] reference", () => {
             const { deltas, targets, valueManager } = setup()
             const preDeltaCount = deltas.length
 
-            const moved = valueManager.moveDirectly(3, 0)
+            const moved = valueManager.moveRaw(3, 0)
 
             expect(moved).to.equal(targets[3])
-            expect(valueManager.getDirectly()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
+            expect(valueManager.getRaw()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
             expect(deltas.length).to.equal(preDeltaCount)
         })
 
@@ -291,26 +291,26 @@ describe("move and moveDirectly on a [1..n] reference", () => {
             const { deltas, targets, valueManager } = setup()
             const preDeltaCount = deltas.length
 
-            const moved = valueManager.moveDirectly(2, 2)
+            const moved = valueManager.moveRaw(2, 2)
 
             expect(moved).to.be.undefined
-            expect(valueManager.getDirectly()).to.deep.equal(targets)
+            expect(valueManager.getRaw()).to.deep.equal(targets)
             expect(deltas.length).to.equal(preDeltaCount)
         })
 
         it("throws on invalid indices", () => {
             const { valueManager } = setup()
-            expect(() => valueManager.moveDirectly(4, 0)).to.throw(`the largest valid index for an array with 4 elements is 3, but got: 4`)
-            expect(() => valueManager.moveDirectly(0, 4)).to.throw(`the largest valid index for an array with 4 elements is 3, but got: 4`)
-            expect(() => valueManager.moveDirectly(-1, 0)).to.throw(`an array index must be a non-negative integer, but got: -1`)
-            expect(() => valueManager.moveDirectly(0, 1.5)).to.throw(`an array index must be an integer, but got: 1.5`)
+            expect(() => valueManager.moveRaw(4, 0)).to.throw(`the largest valid index for an array with 4 elements is 3, but got: 4`)
+            expect(() => valueManager.moveRaw(0, 4)).to.throw(`the largest valid index for an array with 4 elements is 3, but got: 4`)
+            expect(() => valueManager.moveRaw(-1, 0)).to.throw(`an array index must be a non-negative integer, but got: -1`)
+            expect(() => valueManager.moveRaw(0, 1.5)).to.throw(`an array index must be an integer, but got: 1.5`)
         })
 
         it("throws on an empty reference", () => {
             const [receiveDelta] = collectingDeltaReceiver()
             const parent = attachedLinkTestConcept("parent", receiveDelta)
             const valueManager = parent.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
-            expect(() => valueManager.moveDirectly(0, 0)).to.throw(`an empty array has no valid indices (got: 0)`)
+            expect(() => valueManager.moveRaw(0, 0)).to.throw(`an empty array has no valid indices (got: 0)`)
         })
 
     })
@@ -323,7 +323,7 @@ describe("move and moveDirectly on a [1..n] reference", () => {
 
             valueManager.move(1, 3)
 
-            expect(valueManager.getDirectly()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
+            expect(valueManager.getRaw()).to.deep.equal([targets[0], targets[2], targets[3], targets[1]])
             expect(deltas.length).to.equal(preDeltaCount + 1)
             expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
                 new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 1, targets[1], "ri1"),
@@ -337,7 +337,7 @@ describe("move and moveDirectly on a [1..n] reference", () => {
 
             valueManager.move(3, 0)
 
-            expect(valueManager.getDirectly()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
+            expect(valueManager.getRaw()).to.deep.equal([targets[3], targets[0], targets[1], targets[2]])
             expect(deltas.length).to.equal(preDeltaCount + 1)
             expect(deltas[preDeltaCount]).to.deep.equal(new CompositeDelta([
                 new ReferenceDeletedDelta(parent, testLanguageBase.LinkTestConcept_reference_1_n, 3, targets[3], "ri3"),
@@ -351,7 +351,7 @@ describe("move and moveDirectly on a [1..n] reference", () => {
 
             valueManager.move(2, 2)
 
-            expect(valueManager.getDirectly()).to.deep.equal(targets)
+            expect(valueManager.getRaw()).to.deep.equal(targets)
             expect(deltas.length).to.equal(preDeltaCount)
         })
 
@@ -377,12 +377,12 @@ describe("storing of resolveInfo on a [1..n] reference", () => {
         const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)
         expect(valueManager1).to.be.instanceof(RequiredMultiReferenceValueManager)
         const reference_1_nValueManager1 = valueManager1 as RequiredMultiReferenceValueManager<LinkTestConcept>
-        expect(reference_1_nValueManager1.getDirectly()).to.deep.equal([])
-        expect(reference_1_nValueManager1.getResolveInfosDirectly()).to.deep.equal([])
+        expect(reference_1_nValueManager1.getRaw()).to.deep.equal([])
+        expect(reference_1_nValueManager1.getResolveInfosRaw()).to.deep.equal([])
 
-        reference_1_nValueManager1.addDirectly(node2, "bar") // resolveInfo !== "foo" === name of node2
-        expect(reference_1_nValueManager1.getDirectly()).to.deep.equal([node2])
-        expect(reference_1_nValueManager1.getResolveInfosDirectly()).to.deep.equal(["bar"])
+        reference_1_nValueManager1.addRaw(node2, "bar") // resolveInfo !== "foo" === name of node2
+        expect(reference_1_nValueManager1.getRaw()).to.deep.equal([node2])
+        expect(reference_1_nValueManager1.getResolveInfosRaw()).to.deep.equal(["bar"])
 
         const chunk = serializeNodeBases([node1, node2])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -403,8 +403,8 @@ describe("storing of resolveInfo on a [1..n] reference", () => {
         const valueManager2 = (deserializedNode1 as NodeBase).getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)
         expect(valueManager2).to.be.instanceof(RequiredMultiReferenceValueManager)
         const reference_1_nValueManager2 = valueManager2 as RequiredMultiReferenceValueManager<LinkTestConcept>
-        expect(reference_1_nValueManager2.getDirectly()).to.deep.equal([deserialization.idMapping.fromId("node2")])
-        expect(reference_1_nValueManager2.getResolveInfosDirectly()).to.deep.equal(["bar"])
+        expect(reference_1_nValueManager2.getRaw()).to.deep.equal([deserialization.idMapping.fromId("node2")])
+        expect(reference_1_nValueManager2.getResolveInfosRaw()).to.deep.equal(["bar"])
     })
 
 })
@@ -422,19 +422,19 @@ describe("resolveInfo on a [1..n] reference via the delta-emitting API", () => {
 
         // pre-check:
         expect(deltas.length).to.equal(1)
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal([])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal([])
 
         // action+check:
         src.addReference_1_n(dst1, "ri-1")
         expect(src.reference_1_n).to.deep.equal([dst1])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-1"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-1"])
         expect(deltas.length).to.equal(2)
         expect(deltas[1]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1, "ri-1"))
 
         // action+check:
         src.addReference_1_n(dst2)
         expect(src.reference_1_n).to.deep.equal([dst1, dst2])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-1", null])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-1", null])
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new ReferenceAddedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 1, dst2, null))
     })
@@ -447,7 +447,7 @@ describe("resolveInfo on a [1..n] reference via the delta-emitting API", () => {
         const valueManager = src.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
 
         src.addReference_1_n(dst)
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal([null])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal([null])
     })
 
     it("moving a target moves its resolveInfo along", () => {
@@ -463,12 +463,12 @@ describe("resolveInfo on a [1..n] reference via the delta-emitting API", () => {
         src.addReference_1_n(dst1, "ri-1")
         src.addReference_1_n(dst2, "ri-2")
         src.addReference_1_n(dst3, "ri-3")
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-1", "ri-2", "ri-3"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-1", "ri-2", "ri-3"])
 
         // action+check:
         src.moveReference_1_n(0, 2)
         expect(src.reference_1_n).to.deep.equal([dst2, dst3, dst1])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-2", "ri-3", "ri-1"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-2", "ri-3", "ri-1"])
     })
 
     it("serializes and deserializes multiple resolveInfos in order", () => {
@@ -477,9 +477,9 @@ describe("resolveInfo on a [1..n] reference via the delta-emitting API", () => {
         const node3 = LinkTestConcept.create("node3")
         expect(node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)).to.be.instanceof(RequiredMultiReferenceValueManager)
         const valueManager1 = node1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
-        valueManager1.addDirectly(node2, "ri-2")
-        valueManager1.addDirectly(node3, "ri-3")
-        expect(valueManager1.getResolveInfosDirectly()).to.deep.equal(["ri-2", "ri-3"])
+        valueManager1.addRaw(node2, "ri-2")
+        valueManager1.addRaw(node3, "ri-3")
+        expect(valueManager1.getResolveInfosRaw()).to.deep.equal(["ri-2", "ri-3"])
 
         const chunk = serializeNodeBases([node1, node2, node3])
         const serializedNode1 = chunk.nodes.find(({ id }) => id === "node1")
@@ -499,8 +499,8 @@ describe("resolveInfo on a [1..n] reference via the delta-emitting API", () => {
         const deserializedNode1 = deserialization.idMapping.fromId("node1") as NodeBase
         expect(deserializedNode1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n)).to.be.instanceof(RequiredMultiReferenceValueManager)
         const valueManager2 = deserializedNode1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
-        expect(valueManager2.getDirectly()).to.deep.equal(["node2", "node3"].map((id) => deserialization.idMapping.fromId(id)))
-        expect(valueManager2.getResolveInfosDirectly()).to.deep.equal(["ri-2", "ri-3"])
+        expect(valueManager2.getRaw()).to.deep.equal(["node2", "node3"].map((id) => deserialization.idMapping.fromId(id)))
+        expect(valueManager2.getResolveInfosRaw()).to.deep.equal(["ri-2", "ri-3"])
     })
 
 })
@@ -525,7 +525,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
         // action+check:
         valueManager.setAtIndex(dst3, 0, "ri-3")
         expect(src.reference_1_n).to.deep.equal([dst3, dst2])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-3", "ri-2"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-3", "ri-2"])
         expect(deltas.length).to.equal(4)
         expect(deltas[3]).to.deep.equal(new CompositeDelta([
                 new ReferenceDeletedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1, "ri-1"),
@@ -547,7 +547,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
         // action+check:
         valueManager.setAtIndex(dst1, 0, "ri-2")
         expect(src.reference_1_n).to.deep.equal([dst1])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-2"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-2"])
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1, "ri-2", dst1, "ri-1"))
     })
@@ -565,7 +565,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
 
         // action+check:
         valueManager.setAtIndex(dst1, 0, "ri-1")
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-1"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-1"])
         expect(deltas.length).to.equal(2)    // (no new delta)
     })
 
@@ -583,7 +583,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
         // action+check:
         valueManager.setAtIndex(dst1, 0, null)
         expect(src.reference_1_n).to.deep.equal([dst1])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal([null])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal([null])
         expect(deltas.length).to.equal(3)
         expect(deltas[2]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1, null, dst1, "ri-1"))
     })
@@ -619,7 +619,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
         // action+check (via the generated API):
         src.setResolveInfoForReference_1_nAtIndex(0, "ri-1b")
         expect(src.reference_1_n).to.deep.equal([dst1, dst2])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-1b", "ri-2"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-1b", "ri-2"])
         expect(deltas.length).to.equal(4)
         expect(deltas[3]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1, "ri-1b", dst1, "ri-1"))
     })
@@ -640,7 +640,7 @@ describe("setAtIndex and setResolveInfoAtIndex on a [1..n] reference", () => {
         // action+check (via the generated API):
         src.setResolveInfoForReference_1_nAtIndex(0, null)
         expect(src.reference_1_n).to.deep.equal([dst1, dst2])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal([null, "ri-2"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal([null, "ri-2"])
         expect(deltas.length).to.equal(4)
         expect(deltas[3]).to.deep.equal(new ReferenceChangedDelta(src, testLanguageBase.LinkTestConcept_reference_1_n, 0, dst1, null, dst1, "ri-1"))
     })
@@ -668,25 +668,25 @@ describe("the (target, resolveInfo) invariant on a [1..n] reference value manage
     const valueManagerOf = (node: LinkTestConcept) =>
         node.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as RequiredMultiReferenceValueManager<LinkTestConcept>
 
-    it("addDirectly accepts an unresolved reference when the given resolveInfo equals its own resolveInfo", () => {
+    it("addRaw accepts an unresolved reference when the given resolveInfo equals its own resolveInfo", () => {
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
         const unresolved = new UnresolvedReference("target-id", "ri")
 
-        valueManager.addDirectly(unresolved, "ri")
+        valueManager.addRaw(unresolved, "ri")
 
-        expect(valueManager.getDirectly()).to.deep.equal([unresolved])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri"])
+        expect(valueManager.getRaw()).to.deep.equal([unresolved])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri"])
     })
 
-    it("addDirectly throws on an unresolved reference with a differing resolveInfo, leaving the reference empty", () => {
+    it("addRaw throws on an unresolved reference with a differing resolveInfo, leaving the reference empty", () => {
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
 
-        expect(() => valueManager.addDirectly(new UnresolvedReference("target-id", "ri"), null)).to.throw(
+        expect(() => valueManager.addRaw(new UnresolvedReference("target-id", "ri"), null)).to.throw(
             `expected resolveInfo="null" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
         )
 
-        expect(valueManager.getDirectly()).to.deep.equal([])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal([])
+        expect(valueManager.getRaw()).to.deep.equal([])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal([])
     })
 
     it("add throws on an unresolved reference with a differing resolveInfo, without emitting a delta", () => {
@@ -701,34 +701,34 @@ describe("the (target, resolveInfo) invariant on a [1..n] reference value manage
             `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
         )
 
-        expect(valueManager.getDirectly()).to.deep.equal([])
+        expect(valueManager.getRaw()).to.deep.equal([])
         expect(deltas.length).to.equal(1)  // (no delta emitted)
     })
 
-    it("insertAtIndexDirectly throws on a mismatching unresolved reference, leaving the existing entries unchanged", () => {
+    it("insertAtIndexRaw throws on a mismatching unresolved reference, leaving the existing entries unchanged", () => {
         const dst = LinkTestConcept.create("dst")
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
-        valueManager.addDirectly(dst, "ri-dst")
+        valueManager.addRaw(dst, "ri-dst")
 
-        expect(() => valueManager.insertAtIndexDirectly(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
+        expect(() => valueManager.insertAtIndexRaw(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
             `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
         )
 
-        expect(valueManager.getDirectly()).to.deep.equal([dst])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-dst"])
+        expect(valueManager.getRaw()).to.deep.equal([dst])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-dst"])
     })
 
-    it("setAtIndexDirectly throws on a mismatching unresolved reference, leaving the entry unchanged", () => {
+    it("setAtIndexRaw throws on a mismatching unresolved reference, leaving the entry unchanged", () => {
         const dst = LinkTestConcept.create("dst")
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
-        valueManager.addDirectly(dst, "ri-dst")
+        valueManager.addRaw(dst, "ri-dst")
 
-        expect(() => valueManager.setAtIndexDirectly(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
+        expect(() => valueManager.setAtIndexRaw(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
             `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
         )
 
-        expect(valueManager.getDirectly()).to.deep.equal([dst])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri-dst"])
+        expect(valueManager.getRaw()).to.deep.equal([dst])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri-dst"])
     })
 
     it("setAtIndex throws on a mismatching unresolved reference, without emitting a delta", () => {
@@ -736,37 +736,37 @@ describe("the (target, resolveInfo) invariant on a [1..n] reference value manage
         const src = attachedLinkTestConcept("src", receiveDelta)
         const valueManager = valueManagerOf(src)
         const dst = LinkTestConcept.create("dst", receiveDelta)
-        valueManager.addDirectly(dst, null)
-        expect(deltas.length).to.equal(1)  // (attaching src; addDirectly emits no delta)
+        valueManager.addRaw(dst, null)
+        expect(deltas.length).to.equal(1)  // (attaching src; addRaw emits no delta)
 
         expect(() => valueManager.setAtIndex(new UnresolvedReference("target-id", "ri"), 0, "other")).to.throw(
             `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
         )
 
-        expect(valueManager.getDirectly()).to.deep.equal([dst])
+        expect(valueManager.getRaw()).to.deep.equal([dst])
         expect(deltas.length).to.equal(1)  // (no delta emitted)
     })
 
     it("setResolveInfoAtIndex throws when changing the resolveInfo of an unresolved-reference entry to a differing value", () => {
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
-        valueManager.addDirectly(new UnresolvedReference("target-id", "ri"), "ri")
+        valueManager.addRaw(new UnresolvedReference("target-id", "ri"), "ri")
 
         expect(() => valueManager.setResolveInfoAtIndex(0, "other")).to.throw(
             `expected resolveInfo="other" in ReferenceData to be equal to resolveInfo="ri" of unresolved reference`
         )
 
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri"])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri"])
     })
 
     it("setResolveInfoAtIndex with the same resolveInfo as the unresolved reference's is accepted", () => {
         const valueManager = valueManagerOf(LinkTestConcept.create("node"))
         const unresolved = new UnresolvedReference("target-id", "ri")
-        valueManager.addDirectly(unresolved, "ri")
+        valueManager.addRaw(unresolved, "ri")
 
         valueManager.setResolveInfoAtIndex(0, "ri")
 
-        expect(valueManager.getDirectly()).to.deep.equal([unresolved])
-        expect(valueManager.getResolveInfosDirectly()).to.deep.equal(["ri"])
+        expect(valueManager.getRaw()).to.deep.equal([unresolved])
+        expect(valueManager.getResolveInfosRaw()).to.deep.equal(["ri"])
     })
 
 })

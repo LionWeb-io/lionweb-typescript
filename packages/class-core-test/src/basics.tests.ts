@@ -75,9 +75,9 @@ describe("getting and setting", () => {
 
     it("getting and setting .stringValue_1 via a value manager", () => {
         const instance = DataTypeTestConcept.create("foo")
-        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly()).to.be.undefined
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getRaw()).to.be.undefined
         instance.stringValue_1 = "bar"
-        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getDirectly()).to.equal("bar")
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_stringValue_1).getRaw()).to.equal("bar")
     })
 
     it("getting and setting .enumValue_1", () => {
@@ -91,9 +91,9 @@ describe("getting and setting", () => {
 
     it("getting and setting .newValue via a value manager", () => {
         const instance = DataTypeTestConcept.create("foo")
-        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly()).to.be.undefined
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getRaw()).to.be.undefined
         instance.enumValue_1 = TestEnumeration.literal3
-        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getDirectly()).to.equal(TestEnumeration.literal3)
+        expect(instance.getPropertyValueManager(testLanguageBase.DataTypeTestConcept_enumValue_1).getRaw()).to.equal(TestEnumeration.literal3)
     })
 
     it("receiving ∂s when changing .stringValue_1", done => {

@@ -48,7 +48,7 @@ export class AnnotationsValueManager extends ValueManager {
         return this.annotations.slice()
     }
 
-    @action addDirectly(newAnnotation: INodeBase) {
+    @action addRaw(newAnnotation: INodeBase) {
         this.annotations.push(newAnnotation)
         newAnnotation.attachTo(this.container, null)
     }
@@ -61,7 +61,7 @@ export class AnnotationsValueManager extends ValueManager {
      * @return `false` if the given `newAnnotation` wasn't contained before,
      *  otherwise an array tuple with the old – i.e.: previous – parent of the inserted annotation, and the index it was contained at.
      */
-    @action insertAtIndexDirectly(newAnnotation: INodeBase, index: number): false | [oldParent: INodeBase, oldIndex: number] {
+    @action insertAtIndexRaw(newAnnotation: INodeBase, index: number): false | [oldParent: INodeBase, oldIndex: number] {
         checkIndex(index, this.annotations.length, true)
         this.annotations.splice(index, 0, newAnnotation)
         const oldParent = newAnnotation.parent
@@ -69,14 +69,14 @@ export class AnnotationsValueManager extends ValueManager {
             newAnnotation.attachTo(this.container, null)
             return false
         } else {
-            const oldIndex = oldParent.annotationsValueManager.removeDirectly(newAnnotation)
+            const oldIndex = oldParent.annotationsValueManager.removeRaw(newAnnotation)
             newAnnotation.attachTo(this.container, null)
             return [oldParent, oldIndex]
         }
     }
 
     @action insertAtIndex(newAnnotation: INodeBase, index: number) {
-        const oldParentage = this.insertAtIndexDirectly(newAnnotation, index)
+        const oldParentage = this.insertAtIndexRaw(newAnnotation, index)
         if (oldParentage === false) {
             this.emitDelta(() => new AnnotationAddedDelta(this.container, index, newAnnotation))
         } else {
@@ -87,7 +87,7 @@ export class AnnotationsValueManager extends ValueManager {
     /**
      * @return the replaced annotation.
      */
-    @action replaceAtIndexDirectly(movedAnnotation: INodeBase, index: number): INodeBase {
+    @action replaceAtIndexRaw(movedAnnotation: INodeBase, index: number): INodeBase {
         checkIndex(index, this.annotations.length, false)
         const replacedAnnotation = this.annotations[index]
         this.annotations.splice(index, 1, movedAnnotation)
@@ -98,17 +98,17 @@ export class AnnotationsValueManager extends ValueManager {
 
     @action replaceAtIndex(movedAnnotation: INodeBase, index: number) {
         if (movedAnnotation.parent === undefined) {
-            const replacedAnnotation = this.replaceAtIndexDirectly(movedAnnotation, index)
+            const replacedAnnotation = this.replaceAtIndexRaw(movedAnnotation, index)
             this.emitDelta(() => new AnnotationReplacedDelta(this.container, index, replacedAnnotation, movedAnnotation))
         } else {
             const oldParent = movedAnnotation.parent
             const oldIndex = oldParent.annotationsValueManager.get().indexOf(movedAnnotation)
-            const replacedAnnotation = this.replaceAtIndexDirectly(movedAnnotation, index)
+            const replacedAnnotation = this.replaceAtIndexRaw(movedAnnotation, index)
             this.emitDelta(() => new AnnotationMovedAndReplacedFromOtherParentDelta(oldParent, oldIndex, replacedAnnotation, this.container, index, movedAnnotation))
         }
     }
 
-    @action removeDirectly(annotationToRemove: INodeBase): number {
+    @action removeRaw(annotationToRemove: INodeBase): number {
         const index = this.annotations.indexOf(annotationToRemove)
         if (index > -1) {
             this.annotations.splice(index, 1)
@@ -118,7 +118,7 @@ export class AnnotationsValueManager extends ValueManager {
     }
 
     @action remove(annotationToRemove: INodeBase) {
-        const removeIndex = this.removeDirectly(annotationToRemove)
+        const removeIndex = this.removeRaw(annotationToRemove)
         if (removeIndex > -1) {
             this.emitDelta(() => new AnnotationDeletedDelta(this.container, removeIndex, annotationToRemove))
         }
@@ -128,7 +128,7 @@ export class AnnotationsValueManager extends ValueManager {
     /**
      * @return the moved annotation, or `undefined` if `indexOffset` = 0.
      */
-    @action moveDirectly(oldIndex: number, indexOffset: number): INodeBase | undefined {
+    @action moveRaw(oldIndex: number, indexOffset: number): INodeBase | undefined {
         if (indexOffset === 0) {
             return undefined
         }
@@ -137,7 +137,7 @@ export class AnnotationsValueManager extends ValueManager {
     }
 
     @action move(oldIndex: number, indexOffset: number) {
-        const annotation = this.moveDirectly(oldIndex, indexOffset)
+        const annotation = this.moveRaw(oldIndex, indexOffset)
         if (annotation !== undefined) {
             this.emitDelta(() => new AnnotationMovedInSameParentDelta(this.container, oldIndex, indexOffset, annotation))
         }
@@ -147,7 +147,7 @@ export class AnnotationsValueManager extends ValueManager {
     /**
      * @return a tuple with the (moved, replaced) annotations, or `undefined` if `indexOffset` = 0.
      */
-    @action moveAndReplaceDirectly(oldIndex: number, indexOffset: number): [movedAnnotation: INodeBase, replacedAnnotation: INodeBase] | undefined {
+    @action moveAndReplaceRaw(oldIndex: number, indexOffset: number): [movedAnnotation: INodeBase, replacedAnnotation: INodeBase] | undefined {
         if (indexOffset === 0) {
             return undefined
         }
@@ -157,7 +157,7 @@ export class AnnotationsValueManager extends ValueManager {
     }
 
     @action moveAndReplace(oldIndex: number, indexOffset: number) {
-        const participants = this.moveAndReplaceDirectly(oldIndex, indexOffset)
+        const participants = this.moveAndReplaceRaw(oldIndex, indexOffset)
         if (participants !== undefined) {
             const [movedAnnotation, replacedAnnotation] = participants
             this.emitDelta(() => new AnnotationMovedAndReplacedInSameParentDelta(this.container, oldIndex, indexOffset, replacedAnnotation, movedAnnotation))

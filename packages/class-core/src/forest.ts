@@ -143,10 +143,10 @@ export class Forest {
                             `unexpected index ${index} for a pending "${link.name}" reference on the node with ID="${container.id}": the reference is single-valued, so only index 0 is possible - ignoring the index`
                         )
                     }
-                    const currentValue = valueManager.getDirectly()
+                    const currentValue = valueManager.getRaw()
                     if (isUnresolvedReference(currentValue)) {
                         if (currentValue.targetId === target.id && currentValue.resolveInfo === resolveInfo) {
-                            valueManager.setDirectly(target, resolveInfo)
+                            valueManager.setRaw(target, resolveInfo)
                             continue
                         } else if (this.problemReporter !== undefined) {
                             this.problemReporter.reportProblem(
@@ -155,10 +155,10 @@ export class Forest {
                         }
                     }
                 } else if (valueManager instanceof MultiReferenceValueManager) {
-                    const currentValue = valueManager.getDirectly()[index]
+                    const currentValue = valueManager.getRaw()[index]
                     if (isUnresolvedReference(currentValue)) {
                         if (currentValue.targetId === target.id && currentValue.resolveInfo === resolveInfo) {
-                            valueManager.setAtIndexDirectly(target, index, resolveInfo)
+                            valueManager.setAtIndexRaw(target, index, resolveInfo)
                             continue
                         } else if (this.problemReporter !== undefined) {
                             this.problemReporter.reportProblem(

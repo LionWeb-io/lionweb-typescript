@@ -25,21 +25,23 @@ import { FeatureValueManager } from "./base.js"
 
 /**
  * An instance manages the value of a particular property feature on a particular instance of a classifier.
+ *
+ * @typeParam PT = **p**roperty(’s) **t**ype
  */
-export abstract class PropertyValueManager<T> extends FeatureValueManager<Property> {
+export abstract class PropertyValueManager<PT> extends FeatureValueManager<Property> {
 
-    private readonly observableValue: IObservableValue<T | undefined> = observable.box<T | undefined>(undefined, {deep: false})
+    private readonly observableValue: IObservableValue<PT | undefined> = observable.box<PT | undefined>(undefined, {deep: false})
         // TODO  could replace T with a sum types of the exact types we know a property's value can have
 
     protected get property(): Property {
         return this.feature
     }
 
-    getDirectly(): T | undefined {
+    getRaw(): PT | undefined {
         return this.observableValue.get()
     }
 
-    @action setDirectly(newValue: T | undefined) {
+    @action setRaw(newValue: PT | undefined) {
         this.observableValue.set(newValue)
     }
 
@@ -50,27 +52,27 @@ export abstract class PropertyValueManager<T> extends FeatureValueManager<Proper
 }
 
 
-export class RequiredPropertyValueManager<T> extends PropertyValueManager<T> {
+export class RequiredPropertyValueManager<PT> extends PropertyValueManager<PT> {
 
     constructor(property: Property, container: INodeBase) {
         super(property, container)
         this.checkRequired(true)
     }
 
-    get(): T {
-        const value = this.getDirectly()
+    get(): PT {
+        const value = this.getRaw()
         if (value === undefined) {
             this.throwOnReadOfUnset()
         }
         return value
     }
 
-    @action set(newValue: T) {
-        const oldValue = this.getDirectly()
+    @action set(newValue: PT) {
+        const oldValue = this.getRaw()
         if (oldValue === newValue) {
             return
         }
-        this.setDirectly(newValue)
+        this.setRaw(newValue)
         if (oldValue === undefined) {
             if (newValue === undefined) {
                 // (doesn't happen)
@@ -89,33 +91,33 @@ export class RequiredPropertyValueManager<T> extends PropertyValueManager<T> {
 }
 
 
-export class OptionalPropertyValueManager<T> extends PropertyValueManager<T> {
+export class OptionalPropertyValueManager<PT> extends PropertyValueManager<PT> {
 
     constructor(property: Property, container: INodeBase) {
         super(property, container)
         this.checkRequired(false)
     }
 
-    get(): T | undefined {
-        return this.getDirectly()
+    get(): PT | undefined {
+        return this.getRaw()
     }
 
-    @action set(newValue: T | undefined) {
-        const oldValue = this.getDirectly()
+    @action set(newValue: PT | undefined) {
+        const oldValue = this.getRaw()
         if (oldValue === undefined) {
             if (newValue === undefined) {
                 // do nothing
             } else {
-                this.setDirectly(newValue)
+                this.setRaw(newValue)
                 this.emitDelta(() => new PropertyAddedDelta(this.container, this.property, newValue))
             }
         } else {
             if (newValue === undefined) {
-                this.setDirectly(undefined)
+                this.setRaw(undefined)
                 this.emitDelta(() => new PropertyDeletedDelta(this.container, this.property, oldValue))
             } else {
                 if (oldValue !== newValue) {
-                    this.setDirectly(newValue)
+                    this.setRaw(newValue)
                     this.emitDelta(() => new PropertyChangedDelta(this.container, this.property, oldValue, newValue))
                 } else {
                     // do nothing

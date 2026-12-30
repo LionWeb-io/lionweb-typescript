@@ -211,7 +211,7 @@ npm run lint
 *Note* that this does not catch TypeScript compilation errors!
 (That’s because linting only does parsing, not full compilation.)
 
-To perform a _“quick check”, run the following command:
+To perform a _“quick check”_, run the following command:
 
 ```shell
 npm run quick-check

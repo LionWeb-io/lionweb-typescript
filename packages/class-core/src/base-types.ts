@@ -287,7 +287,7 @@ export abstract class NodeBase implements INodeBase {
                 .flatMap((feature) => {
                     const valueManager = this.getContainmentValueManager(feature as Containment)
                     if (valueManager instanceof SingleContainmentValueManager) {
-                        return valueManager.isSet() ? [valueManager.getDirectly()] : []
+                        return valueManager.isSet() ? [valueManager.getRaw()] : []
                     }
                     if (valueManager instanceof MultiContainmentValueManager) {
                         return valueManager.get()
@@ -305,7 +305,7 @@ export abstract class NodeBase implements INodeBase {
                 .flatMap((feature) => {
                     const valueManager = this.getReferenceValueManager(feature as Reference)
                     if (valueManager instanceof SingleReferenceValueManager) {
-                        return valueManager.isSet() ? [valueManager.getDirectly()] : []
+                        return valueManager.isSet() ? [valueManager.getRaw()] : []
                     }
                     if (valueManager instanceof MultiReferenceValueManager) {
                         return valueManager.get()

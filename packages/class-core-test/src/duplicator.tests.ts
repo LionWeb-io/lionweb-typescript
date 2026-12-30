@@ -78,23 +78,23 @@ const testModel = () => {
 
     // reference_0_1: in-forest target with an explicit resolveInfo that differs from the target's name ("second"):
     ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>)
-        .setDirectly(link2, "customResolveInfo")
+        .setRaw(link2, "customResolveInfo")
     // reference_0_n: in-forest target without explicit resolveInfo, plus an unresolved reference:
     const reference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-    reference_0_n.addDirectly(link2, "second")
-    reference_0_n.addDirectly(new UnresolvedReference("unresolved-target", "unresolved-resolveInfo"), "unresolved-resolveInfo")
+    reference_0_n.addRaw(link2, "second")
+    reference_0_n.addRaw(new UnresolvedReference("unresolved-target", "unresolved-resolveInfo"), "unresolved-resolveInfo")
     // reference_1: referenceToSet:
     ;(link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1) as SingleReferenceValueManager<LinkTestConcept>)
-        .setDirectly(referenceToSet, "pendingResolveInfo")
+        .setRaw(referenceToSet, "pendingResolveInfo")
     // reference_1_n: an unresolved reference with only a resolveInfo, plus an external target with explicit resolveInfo:
     const reference_1_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as MultiReferenceValueManager<LinkTestConcept>
-    reference_1_n.addDirectly(new UnresolvedReference(undefined, "onlyResolveInfo"), "onlyResolveInfo")
-    reference_1_n.addDirectly(outside, "externalResolveInfo")
+    reference_1_n.addRaw(new UnresolvedReference(undefined, "onlyResolveInfo"), "onlyResolveInfo")
+    reference_1_n.addRaw(outside, "externalResolveInfo")
 
     const annotation = TestAnnotation.create("annotation")
     annotation.name = "theAnnotation"
     ;(annotation.getReferenceValueManager(testLanguageBase.TestAnnotation_ref) as SingleReferenceValueManager<LinkTestConcept>)
-        .setDirectly(link2, "annotationResolveInfo")
+        .setRaw(link2, "annotationResolveInfo")
     partition.addAnnotation(annotation)
 
     return { partition, data, link1, link2, child, outside, annotation }
@@ -150,19 +150,19 @@ describe("deepDuplicateWith", () => {
 
         // single reference with an explicit resolveInfo ("customResolveInfo") that differs from the target's name ("second"):
         const reference_0_1 = duplicatedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_1) as SingleReferenceValueManager<LinkTestConcept>
-        expect(reference_0_1.getDirectly()).to.equal(duplicatedLink2)  // the duplicate, not the original link2
-        expect(reference_0_1.getResolveInfoDirectly()).to.equal("customResolveInfo")
+        expect(reference_0_1.getRaw()).to.equal(duplicatedLink2)  // the duplicate, not the original link2
+        expect(reference_0_1.getResolveInfoRaw()).to.equal("customResolveInfo")
         expect(duplicatedLink2.name).to.equal("second")  // i.e., resolveInfo !== name
 
         const reference_0_n = duplicatedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        expect(reference_0_n.getDirectly()[0]).to.equal(duplicatedLink2)
-        expect(reference_0_n.getResolveInfosDirectly()[0]).to.equal("second")
+        expect(reference_0_n.getRaw()[0]).to.equal(duplicatedLink2)
+        expect(reference_0_n.getResolveInfosRaw()[0]).to.equal("second")
 
         // the annotation's reference is re-pointed as well, with its explicit resolveInfo preserved:
         const duplicatedAnnotation = duplicatedPartition.annotations[0] as TestAnnotation
         const annotationRef = duplicatedAnnotation.getReferenceValueManager(testLanguageBase.TestAnnotation_ref) as SingleReferenceValueManager<LinkTestConcept>
-        expect(annotationRef.getDirectly()).to.equal(duplicatedLink2)
-        expect(annotationRef.getResolveInfoDirectly()).to.equal("annotationResolveInfo")
+        expect(annotationRef.getRaw()).to.equal(duplicatedLink2)
+        expect(annotationRef.getResolveInfoRaw()).to.equal("annotationResolveInfo")
     })
 
     it("duplicates a referenceToSet as referenceToSet", () => {
@@ -172,12 +172,12 @@ describe("deepDuplicateWith", () => {
         const duplicatedLink1 = (duplicatedPartition as TestPartition).links[0]
 
         const originalReference_1 = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1) as SingleReferenceValueManager<LinkTestConcept>
-        expect(isReferenceToSet(originalReference_1.getDirectly())).to.be.true
-        expect(originalReference_1.getResolveInfoDirectly()).to.equal("pendingResolveInfo")
+        expect(isReferenceToSet(originalReference_1.getRaw())).to.be.true
+        expect(originalReference_1.getResolveInfoRaw()).to.equal("pendingResolveInfo")
 
         const duplicatedReference_1 = duplicatedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1) as SingleReferenceValueManager<LinkTestConcept>
-        expect(isReferenceToSet(duplicatedReference_1.getDirectly())).to.be.true
-        expect(duplicatedReference_1.getResolveInfoDirectly()).to.equal("pendingResolveInfo")
+        expect(isReferenceToSet(duplicatedReference_1.getRaw())).to.be.true
+        expect(duplicatedReference_1.getResolveInfoRaw()).to.equal("pendingResolveInfo")
     })
 
     it("duplicates unresolved references, preserving their targetId and resolveInfo", () => {
@@ -187,21 +187,21 @@ describe("deepDuplicateWith", () => {
         const duplicatedLink1 = (duplicatedPartition as TestPartition).links[0]
 
         const originalReference_0_n = link1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        const originalUnresolved = originalReference_0_n.getDirectly()[1]
+        const originalUnresolved = originalReference_0_n.getRaw()[1]
         expect(isUnresolvedReference(originalUnresolved)).to.be.true
 
         const reference_0_n = duplicatedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_0_n) as MultiReferenceValueManager<LinkTestConcept>
-        const duplicatedTargets = reference_0_n.getDirectly()
+        const duplicatedTargets = reference_0_n.getRaw()
         const duplicatedUnresolved = duplicatedTargets[1]
         expect(isUnresolvedReference(duplicatedUnresolved)).to.be.true
         expect(duplicatedUnresolved).to.not.equal(originalUnresolved)  // a new UnresolvedReference instance...
         expect((duplicatedUnresolved as UnresolvedReference).targetId).to.equal("unresolved-target")  // ...with the same data
         expect((duplicatedUnresolved as UnresolvedReference).resolveInfo).to.equal("unresolved-resolveInfo")
-        expect(reference_0_n.getResolveInfosDirectly()[1]).to.equal("unresolved-resolveInfo")
+        expect(reference_0_n.getResolveInfosRaw()[1]).to.equal("unresolved-resolveInfo")
 
         // an unresolved reference with only a resolveInfo (no targetId):
         const reference_1_n = duplicatedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as MultiReferenceValueManager<LinkTestConcept>
-        const duplicatedOnlyResolveInfo = reference_1_n.getDirectly()[0]
+        const duplicatedOnlyResolveInfo = reference_1_n.getRaw()[0]
         expect(isUnresolvedReference(duplicatedOnlyResolveInfo)).to.be.true
         expect((duplicatedOnlyResolveInfo as UnresolvedReference).targetId).to.be.undefined
         expect((duplicatedOnlyResolveInfo as UnresolvedReference).resolveInfo).to.equal("onlyResolveInfo")
@@ -216,9 +216,9 @@ describe("deepDuplicateWith", () => {
         expect(outside.parent).to.be.undefined  // sanity: `outside` is not part of the duplicated forest
 
         const reference_1_n = duplicatedLink1.getReferenceValueManager(testLanguageBase.LinkTestConcept_reference_1_n) as MultiReferenceValueManager<LinkTestConcept>
-        const duplicatedTargets = reference_1_n.getDirectly()
+        const duplicatedTargets = reference_1_n.getRaw()
         expect(duplicatedTargets[1]).to.equal(outside)  // the original node, not a duplicate
-        expect(reference_1_n.getResolveInfosDirectly()[1]).to.equal("externalResolveInfo")
+        expect(reference_1_n.getResolveInfosRaw()[1]).to.equal("externalResolveInfo")
         expect(outside.name).to.equal("outsideName")  // i.e., resolveInfo !== name
     })
 

@@ -53,7 +53,7 @@ export const asTreeTextWith = (identificationFor: (node: Node) => string): ((nod
                     if (!valueManager.isSet()) {
                         return `<not set>`
                     }
-                    const value = valueManager.getDirectly()
+                    const value = valueManager.getRaw()
                     if (feature.type === LionCore_builtinsBase.INSTANCE.String) {
                         return `"${value}"`
                     }
@@ -64,7 +64,7 @@ export const asTreeTextWith = (identificationFor: (node: Node) => string): ((nod
             const nothing = `<${(feature as Link).multiple ? "none" : "not set"}>`
             if (feature instanceof Containment) {
                 const valueManager = node.getContainmentValueManager(feature)
-                const children = keepDefineds(asArray<INodeBase | undefined>(valueManager.getDirectly()))
+                const children = keepDefineds(asArray<INodeBase | undefined>(valueManager.getRaw()))
                 return [
                     `${feature.name}:${children.length === 0 ? ` ${nothing}` : ""}`,
                     indent(children.map(asText))
@@ -72,7 +72,7 @@ export const asTreeTextWith = (identificationFor: (node: Node) => string): ((nod
             }
             if (feature instanceof Reference) {
                 const valueManager= node.getReferenceValueManager(feature)
-                const references = keepDefineds(asArray<SingleRef<Node>>(valueManager.getDirectly()))
+                const references = keepDefineds(asArray<SingleRef<Node>>(valueManager.getRaw()))
                 const singleRefAsText = (ref: SingleRef<Node>): string => {
                     if (isReferenceToSet(ref)) {
                         return "<not set>"
